@@ -385,6 +385,12 @@
       <h1>${esc(g.title)}</h1>
       ${g.summary ? `<p class="muted">${esc(g.summary)}</p>` : ""}
       ${related.length ? `<div class="chips">${related.map((p) => `<a class="chip" href="#/product/${encodeURIComponent(p.id)}">${esc(p.name)}</a>`).join("")}</div>` : ""}
+      ${g.highlights && g.highlights.length ? `<div class="hl-grid">${g.highlights.map((h) => `
+        <div class="hl">
+          ${h.icon ? `<span class="hl-icon">${esc(h.icon)}</span>` : ""}
+          <b>${esc(h.title || "")}</b>
+          <p>${nl2br(h.text || "")}</p>
+        </div>`).join("")}</div>` : ""}
       ${vid ? `<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${vid}" title="${esc(g.title)}" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>` : ""}
       ${g.pdf ? `<a class="btn ghost block mt8" href="${esc(g.pdf)}" target="_blank" rel="noopener">PDF 설명서 열기</a>` : ""}
       ${g.parts && g.parts.length ? `<div class="box"><div class="box-title">준비물 · 구성품</div><ul class="parts">${g.parts.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}

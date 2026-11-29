@@ -349,6 +349,11 @@ main { min-height: 70vh; }
 .guide-link:hover { background: var(--accent); color: var(--on-accent); }
 .guide-link:hover i { color: var(--on-accent); }
 
+.hl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 8px 0 18px; }
+.hl { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+.hl-icon { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; background: var(--accent-soft); font-size: 20px; margin-bottom: 10px; }
+.hl b { display: block; font-size: 15px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 4px; }
+.hl p { margin: 0; font-size: 13.5px; color: var(--text2); line-height: 1.6; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 16px; }
 .chip { font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--surface); }
 .chip:hover { border-color: var(--accent); color: var(--accent); }
@@ -412,6 +417,7 @@ main { min-height: 70vh; }
   .guide-grid { grid-template-columns: 1fr; }
   .gs-body { padding: 12px 14px; }
   .kv-row { grid-template-columns: 1fr; gap: 2px; }
+  .hl-grid { grid-template-columns: 1fr; }
   .hero-inner::after { width: 160px; height: 160px; right: -50px; bottom: -50px; }
   .grid { gap: 12px; }
   .card-body h3 { font-size: 15px; }
@@ -426,7 +432,7 @@ main { min-height: 70vh; }
 }
 .gs-body p + p { margin-top: 6px; }
 .gs-body .gs-title { font-weight: 800; font-size: 16px; letter-spacing: -0.02em; }
-.gs-img img { max-height: 720px; width: 100%; object-fit: contain; }
+.gs-img img { width: 100%; height: auto; }   /* 사진은 본문 폭에 맞춰 늘림 */
 
 /* ---------- 구매 전 유의사항 (면책 안내) ---------- */
 .disc-line { display: flex; gap: 8px; align-items: flex-start; margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--bg); font-size: 13px; color: var(--sub); }
