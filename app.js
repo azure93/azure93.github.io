@@ -1,0 +1,798 @@
+(function () {
+  "use strict";
+
+  const CFG = window.SHOP_CONFIG || {};
+  const PRODUCTS = window.PRODUCTS || [];
+  const GUIDES = window.GUIDES || [];
+  const app = document.getElementById("app");
+
+  const CART_KEY = "shop_cart_v1";
+  const ORDERS_KEY = "shop_orders_v1";
+  const LAST_KEY = "shop_last_order_v1";
+  const STATUS_STEPS = ["입금 대기", "입금 확인", "제작 중", "배송 중", "배송 완료"];
+
+  // ---------- 공통 유틸 ----------
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const $all = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+  const won = (n) => Number(n || 0).toLocaleString("ko-KR") + "원";
+  const esc = (s) =>
+    String(s == null ? "" : s).replace(/[&<>"']/g, (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])
+    );
+  const nl2br = (s) => esc(s).replace(/\n/g, "<br>");
+  const digits = (s) => String(s || "").replace(/\D/g, "");
+  const findProduct = (id) => PRODUCTS.find((p) => p.id === id) || null;
+  const row = (k, v) => `<div class="row"><span>${k}</span><span>${v}</span></div>`;
+
+  const store = {
+    get(key, def) {
+      try {
+        const v = JSON.parse(localStorage.getItem(key));
+        return v == null ? def : v;
+      } catch (e) {
+        return def;
+      }
+    },
+    set(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+  };
+
+  function toast(msg) {
+    const t = $("#toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => t.classList.remove("show"), 1800);
+  }
+
+  function imgTag(src, alt) {
+    if (!src) return '<span class="ph">NO IMAGE</span>';
+    return `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy">`;
+  }
+
+  function formatPhone(s) {
+    const d = digits(s);
+    if (d.length === 11) return d.replace(/(\d{3})(\d{4})(\d{4})/, "$1-$2-$3");
+    if (d.length === 10) return d.replace(/(\d{3})(\d{3})(\d{4})/, "$1-$2-$3");
+    return s;
+  }
+
+  function fmtDate(iso) {
+    try {
+      return new Date(iso).toLocaleString("ko-KR", {
+        year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit"
+      });
+    } catch (e) {
+      return "";
+    }
+  }
+
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast("복사했어요");
+    } catch (e) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); toast("복사했어요"); } catch (_) { toast("복사에 실패했어요"); }
+      ta.remove();
+    }
+  }
+
+  function stepper(val) {
+    return `<div class="stepper"><button type="button" data-d="-1" aria-label="감소">−</button><span>${val}</span><button type="button" data-d="1" aria-label="증가">+</button></div>`;
+  }
+
+  function bindStepper(el, onChange) {
+    const span = el.querySelector("span");
+    el.addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      const v = Math.max(1, Math.min(99, Number(span.textContent) + Number(b.dataset.d)));
+      span.textContent = v;
+      onChange(v);
+    });
+  }
+
+  // ---------- 구매 전 유의사항 (면책 안내) ----------
+  const DISC = CFG.disclaimer || null;
+
+  function disclaimerLine() {
+    if (!DISC || !DISC.short) return "";
+    return `<div class="disc-line"><span>⚠️</span><p>${esc(DISC.short)} <a href="#/notice">자세히 보기</a></p></div>`;
+  }
+
+  function disclaimerList() {
+    return `<ol class="disc-list">${(DISC.items || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`;
+  }
+
+  function renderNotice() {
+    if (!DISC) { renderHome(); return; }
+    app.innerHTML = `<div class="wrap narrow">
+      <h1>${esc(DISC.title || "구매 전 유의사항")}</h1>
+      <div class="box disc-box">${disclaimerList()}</div>
+      <a class="btn ghost block mt24" href="#/">상품 보러 가기</a>
+    </div>`;
+  }
+
+  // ---------- 장바구니 ----------
+  let cart = store.get(CART_KEY, []).filter((c) => findProduct(c.pid));
+
+  function saveCart() {
+    store.set(CART_KEY, cart);
+    updateBadge();
+  }
+
+  function updateBadge() {
+    const n = cart.reduce((a, c) => a + c.qty, 0);
+    const el = $("#cartCount");
+    el.textContent = n;
+    el.classList.toggle("zero", n === 0);
+  }
+
+  function unitPrice(p, sel) {
+    let total = p.price;
+    (p.options || []).forEach((o) => {
+      const c = o.choices.find((x) => x.label === sel[o.name]);
+      if (c) total += c.add || 0;
+    });
+    return total;
+  }
+
+  const hasExtraCost = (p) => (p.options || []).some((o) => o.choices.some((c) => (c.add || 0) > 0));
+  const optText = (sel) => Object.keys(sel).map((k) => k + ": " + sel[k]).join(" / ");
+
+  function addToCart(p, sel, qty) {
+    const ordered = {};
+    (p.options || []).forEach((o) => { ordered[o.name] = sel[o.name]; });
+    const key = p.id + "|" + Object.keys(ordered).map((k) => k + "=" + ordered[k]).join("&");
+    const found = cart.find((c) => c.key === key);
+    if (found) found.qty = Math.min(99, found.qty + qty);
+    else cart.push({ key, pid: p.id, sel: ordered, qty });
+    saveCart();
+  }
+
+  function cartLines() {
+    return cart
+      .map((c) => {
+        const p = findProduct(c.pid);
+        if (!p) return null;
+        const unit = unitPrice(p, c.sel);
+        return { c, p, unit, sub: unit * c.qty };
+      })
+      .filter(Boolean);
+  }
+
+  function totals(lines) {
+    const sub = lines.reduce((a, l) => a + l.sub, 0);
+    let ship = lines.length ? CFG.shippingFee || 0 : 0;
+    if (CFG.freeShippingOver && sub >= CFG.freeShippingOver) ship = 0;
+    return { sub, ship, total: sub + ship };
+  }
+
+  function summaryBox(t) {
+    return `<div class="summary">
+      ${row("상품 금액", won(t.sub))}
+      ${row("배송비", t.ship ? won(t.ship) : "무료")}
+      <div class="row total"><span>총 결제금액</span><b>${won(t.total)}</b></div>
+      ${CFG.freeShippingOver ? `<p class="muted small">${won(CFG.freeShippingOver)} 이상 구매 시 무료배송</p>` : ""}
+    </div>`;
+  }
+
+  // ---------- 화면: 홈 ----------
+  function renderHome() {
+    const cards = PRODUCTS.map((p) => `
+      <a class="card" href="#/product/${encodeURIComponent(p.id)}">
+        <div class="thumb">
+          ${imgTag(p.images && p.images[0], p.name)}
+          ${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ""}
+          ${p.soldOut ? '<span class="soldout">품절</span>' : ""}
+        </div>
+        <div class="card-body">
+          <h3>${esc(p.name)}</h3>
+          ${p.subtitle ? `<p class="sub">${esc(p.subtitle)}</p>` : ""}
+          <p class="price">${won(p.price)}${hasExtraCost(p) ? " <small>부터</small>" : ""}</p>
+        </div>
+      </a>`).join("");
+
+    app.innerHTML = `
+      <section class="hero">
+        <div class="hero-inner">
+          ${CFG.logoImage ? `<img class="hero-logo" src="${esc(CFG.logoImage)}" alt="" data-hide-on-error>` : ""}
+          ${CFG.heroText ? `<span class="eyebrow">${esc(CFG.heroText)}</span>` : ""}
+          <h1>${esc(CFG.tagline || "")}</h1>
+          ${CFG.heroSub ? `<p>${nl2br(CFG.heroSub)}</p>` : ""}
+        </div>
+      </section>
+      <div class="wrap">
+        ${CFG.homeNotice ? `<div class="notice">${nl2br(CFG.homeNotice)}</div>` : ""}
+        <div class="section-head"><h2>제품</h2><span>${PRODUCTS.length}개</span></div>
+        <div class="grid">${cards || '<p class="muted">등록된 상품이 없습니다.</p>'}</div>
+      </div>`;
+  }
+
+  // ---------- 화면: 상품 상세 ----------
+  function renderProduct(id) {
+    const p = findProduct(id);
+    if (!p) {
+      app.innerHTML = `<div class="wrap empty"><p>상품을 찾을 수 없어요.</p><a class="btn" href="#/">상품 목록으로</a></div>`;
+      return;
+    }
+    const sel = {};
+    let qty = 1;
+    const imgs = p.images || [];
+    const options = p.options || [];
+
+    const optHtml = options.map((o, oi) => {
+      const withImg = o.choices.some((c) => c.image);
+      return `<div class="opt" data-oi="${oi}">
+        <div class="opt-name">${esc(o.name)} <span class="opt-picked" id="picked${oi}"></span></div>
+        <div class="choices${withImg ? " img-choices" : ""}">
+          ${o.choices.map((c, ci) => `
+            <button type="button" class="choice" data-oi="${oi}" data-ci="${ci}"${c.soldOut ? " disabled" : ""}>
+              ${withImg ? `<span class="choice-img">${imgTag(c.image, c.label)}</span>` : ""}
+              <span class="choice-label">${esc(c.label)}${c.add ? ` (+${won(c.add)})` : ""}${c.soldOut ? " · 품절" : ""}</span>
+            </button>`).join("")}
+        </div>
+        <div class="err">옵션을 선택해주세요</div>
+      </div>`;
+    }).join("");
+
+    const hasMore = (p.details && p.details.length) || (p.descImages && p.descImages.length);
+    const guides = GUIDES.filter((g) => (g.products || []).indexOf(p.id) !== -1);
+    const guideLinks = guides.length
+      ? `<div class="guide-links">${guides.map((g) => `<a class="guide-link" href="#/guide/${encodeURIComponent(g.id)}"><span>📘</span>${esc(g.title)}<i>→</i></a>`).join("")}</div>`
+      : "";
+
+    app.innerHTML = `<div class="wrap">
+      <a class="back" href="#/">← 상품 목록</a>
+      <div class="detail">
+        <div class="gallery">
+          <div class="main-img" id="mainImg">${imgTag(imgs[0], p.name)}</div>
+          ${imgs.length > 1 ? `<div class="thumbs">${imgs.map((s, i) => `<button type="button" class="tb${i === 0 ? " on" : ""}" data-src="${esc(s)}">${imgTag(s, p.name)}</button>`).join("")}</div>` : ""}
+        </div>
+        <div class="info">
+          ${p.badge ? `<span class="badge inline">${esc(p.badge)}</span>` : ""}
+          <h1>${esc(p.name)}</h1>
+          ${p.subtitle ? `<p class="sub">${esc(p.subtitle)}</p>` : ""}
+          <p class="detail-price" id="price">${won(p.price)}</p>
+          ${p.description ? `<p class="desc">${nl2br(p.description)}</p>` : ""}
+          ${p.notice ? `<div class="notice">${nl2br(p.notice)}</div>` : ""}
+          ${guideLinks}
+          ${optHtml}
+          <div class="qty-row"><span>수량</span>${stepper(1)}</div>
+          <div class="sum-row"><span>합계</span><b id="sum">${won(p.price)}</b></div>
+          ${p.soldOut
+            ? '<button class="btn block" disabled>품절</button>'
+            : '<div class="btn-row"><button type="button" class="btn ghost" id="addCart">장바구니 담기</button><button type="button" class="btn" id="buyNow">바로 구매</button></div>'}
+          ${disclaimerLine()}
+        </div>
+      </div>
+      ${hasMore ? `<section class="more"><h2>상세 정보</h2>
+        ${p.details && p.details.length ? `<ul class="details">${p.details.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>` : ""}
+        ${(p.descImages || []).map((s) => `<div class="desc-img">${imgTag(s, p.name)}</div>`).join("")}
+      </section>` : ""}
+    </div>`;
+
+    const mainImg = $("#mainImg");
+    const setMain = (src) => {
+      mainImg.innerHTML = imgTag(src, p.name);
+      $all(".tb").forEach((t) => t.classList.toggle("on", t.dataset.src === src));
+    };
+    $all(".tb").forEach((t) => t.addEventListener("click", () => setMain(t.dataset.src)));
+
+    const refresh = () => {
+      const u = unitPrice(p, sel);
+      $("#price").textContent = won(u);
+      $("#sum").textContent = won(u * qty);
+    };
+
+    $all(".choice").forEach((b) => b.addEventListener("click", () => {
+      const oi = Number(b.dataset.oi);
+      const o = options[oi];
+      const c = o.choices[Number(b.dataset.ci)];
+      sel[o.name] = c.label;
+      $all(`.choice[data-oi="${oi}"]`).forEach((x) => x.classList.toggle("on", x === b));
+      $("#picked" + oi).textContent = c.label;
+      b.closest(".opt").classList.remove("need");
+      if (c.image) setMain(c.image);
+      refresh();
+    }));
+
+    bindStepper($(".qty-row .stepper"), (v) => { qty = v; refresh(); });
+
+    const validate = () => {
+      const missing = options.map((o, i) => (sel[o.name] ? -1 : i)).filter((i) => i >= 0);
+      missing.forEach((i) => $(`.opt[data-oi="${i}"]`).classList.add("need"));
+      if (missing.length) {
+        toast("옵션을 모두 선택해주세요");
+        $(`.opt[data-oi="${missing[0]}"]`).scrollIntoView({ behavior: "smooth", block: "center" });
+        return false;
+      }
+      return true;
+    };
+
+    const addBtn = $("#addCart");
+    const buyBtn = $("#buyNow");
+    if (addBtn) addBtn.addEventListener("click", () => {
+      if (!validate()) return;
+      addToCart(p, sel, qty);
+      toast("장바구니에 담았어요");
+    });
+    if (buyBtn) buyBtn.addEventListener("click", () => {
+      if (!validate()) return;
+      addToCart(p, sel, qty);
+      location.hash = "#/checkout";
+    });
+  }
+
+  // ---------- 화면: 설명서 ----------
+  function youtubeId(url) {
+    const m = String(url || "").match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);
+    return m ? m[1] : "";
+  }
+
+  function stepText(text) {
+    const t = String(text || "");
+    const i = t.indexOf("\n");
+    if (i === -1) return `<p>${esc(t)}</p>`;
+    return `<p class="gs-title">${esc(t.slice(0, i))}</p><p>${nl2br(t.slice(i + 1))}</p>`;
+  }
+
+  function renderGuideList() {
+    app.innerHTML = `<div class="wrap">
+      <h1>설명서</h1>
+      <p class="muted">제품 장착 방법과 사용법을 확인하세요.</p>
+      ${GUIDES.length ? `<div class="guide-grid">
+        ${GUIDES.map((g, i) => `
+          <a class="guide-card" href="#/guide/${encodeURIComponent(g.id)}">
+            <div class="guide-cover">${g.cover ? imgTag(g.cover, g.title) : `<span class="guide-no">${String(i + 1).padStart(2, "0")}</span>`}</div>
+            <div class="guide-body">
+              <h3>${esc(g.title)}</h3>
+              ${g.summary ? `<p class="muted small">${esc(g.summary)}</p>` : ""}
+              <div class="guide-meta">
+                <span>${(g.steps || []).length}단계</span>
+                ${g.video ? "<span>영상</span>" : ""}
+                ${g.pdf ? "<span>PDF</span>" : ""}
+              </div>
+            </div>
+          </a>`).join("")}
+      </div>` : '<p class="muted">등록된 설명서가 없어요.</p>'}
+    </div>`;
+  }
+
+  function renderGuide(id) {
+    const g = GUIDES.find((x) => x.id === id);
+    if (!g) { renderGuideList(); return; }
+    const vid = youtubeId(g.video);
+    const related = (g.products || []).map(findProduct).filter(Boolean);
+    const sectionsHtml = (g.sections || []).map((sec) => `
+        <div class="box">
+          <div class="box-title">${esc(sec.title || "")}</div>
+          <div class="kv">${(sec.items || []).map((it) => {
+            const i = String(it).indexOf("|");
+            return i === -1
+              ? `<div class="kv-row single"><span>${esc(it)}</span></div>`
+              : `<div class="kv-row"><b>${esc(String(it).slice(0, i).trim())}</b><span>${esc(String(it).slice(i + 1).trim())}</span></div>`;
+          }).join("")}</div>
+        </div>`).join("");
+
+    app.innerHTML = `<div class="wrap narrow">
+      <a class="back" href="#/guide">← 설명서 목록</a>
+      <h1>${esc(g.title)}</h1>
+      ${g.summary ? `<p class="muted">${esc(g.summary)}</p>` : ""}
+      ${related.length ? `<div class="chips">${related.map((p) => `<a class="chip" href="#/product/${encodeURIComponent(p.id)}">${esc(p.name)}</a>`).join("")}</div>` : ""}
+      ${vid ? `<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${vid}" title="${esc(g.title)}" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>` : ""}
+      ${g.pdf ? `<a class="btn ghost block mt8" href="${esc(g.pdf)}" target="_blank" rel="noopener">PDF 설명서 열기</a>` : ""}
+      ${g.parts && g.parts.length ? `<div class="box"><div class="box-title">준비물 · 구성품</div><ul class="parts">${g.parts.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
+      ${g.sectionsFirst ? sectionsHtml : ""}
+      ${g.steps && g.steps.length ? '<h2 class="steps-title">순서</h2>' : ""}
+      ${g.steps && g.steps.length ? `<ol class="guide-steps">
+        ${g.steps.map((s, i) => `
+          <li>
+            <div class="gs-no">${i + 1}</div>
+            <div class="gs-body">
+              ${stepText(s.text)}
+              ${s.image ? `<figure class="gs-img${s.phone ? " phone" : ""}">${imgTag(s.image, s.caption || "단계 " + (i + 1))}${s.caption ? `<figcaption>${esc(s.caption)}</figcaption>` : ""}</figure>` : ""}
+            </div>
+          </li>`).join("")}
+      </ol>` : ""}
+      ${g.sectionsFirst ? "" : sectionsHtml}
+      ${g.tips && g.tips.length ? `<div class="notice"><b>주의사항</b><ul class="tips">${g.tips.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>` : ""}
+      ${disclaimerLine()}
+      <a class="btn ghost block mt24" href="#/guide">다른 설명서 보기</a>
+    </div>`;
+  }
+
+  // ---------- 화면: 장바구니 ----------
+  function renderCart() {
+    const lines = cartLines();
+    if (!lines.length) {
+      app.innerHTML = `<div class="wrap narrow empty"><h1>장바구니</h1><p class="muted">장바구니가 비어 있어요.</p><a class="btn" href="#/">쇼핑 계속하기</a></div>`;
+      return;
+    }
+    const t = totals(lines);
+    app.innerHTML = `<div class="wrap narrow">
+      <h1>장바구니</h1>
+      <div class="cart-list">
+        ${lines.map((l) => `
+          <div class="cart-item" data-key="${esc(l.c.key)}">
+            <a class="ci-thumb" href="#/product/${encodeURIComponent(l.p.id)}">${imgTag(l.p.images && l.p.images[0], l.p.name)}</a>
+            <div class="ci-info">
+              <b>${esc(l.p.name)}</b>
+              ${Object.keys(l.c.sel).length ? `<p class="muted small">${esc(optText(l.c.sel))}</p>` : ""}
+              <p class="small">${won(l.unit)}</p>
+              <div class="ci-bottom">${stepper(l.c.qty)}<b>${won(l.sub)}</b></div>
+            </div>
+            <button type="button" class="ci-del" aria-label="삭제">✕</button>
+          </div>`).join("")}
+      </div>
+      ${summaryBox(t)}
+      <a class="btn block" href="#/checkout">주문하기</a>
+      <a class="btn ghost block mt8" href="#/">쇼핑 계속하기</a>
+    </div>`;
+
+    $all(".cart-item").forEach((el) => {
+      const key = el.dataset.key;
+      const item = cart.find((c) => c.key === key);
+      bindStepper(el.querySelector(".stepper"), (v) => { item.qty = v; saveCart(); renderCart(); });
+      el.querySelector(".ci-del").addEventListener("click", () => {
+        cart = cart.filter((c) => c.key !== key);
+        saveCart();
+        renderCart();
+      });
+    });
+  }
+
+  // ---------- 화면: 주문서 ----------
+  function field(name, label, type, ph, required, err, autocomplete) {
+    return `<div class="field">
+      <label for="f_${name}">${esc(label)}${required ? '<span class="req">*</span>' : ""}</label>
+      <input id="f_${name}" name="${name}" type="${type}" placeholder="${esc(ph)}" autocomplete="${autocomplete}"${required ? " data-req" : ""}>
+      <div class="err">${esc(err)}</div>
+    </div>`;
+  }
+
+  function renderCheckout() {
+    const lines = cartLines();
+    if (!lines.length) { location.hash = "#/cart"; return; }
+    const t = totals(lines);
+    const ex = CFG.extraField;
+
+    app.innerHTML = `<div class="wrap narrow">
+      <h1>주문서 작성</h1>
+      <div class="box">
+        <div class="box-title">주문 상품</div>
+        ${lines.map((l) => `<div class="mini"><span>${esc(l.p.name)}${Object.keys(l.c.sel).length ? `<small>${esc(optText(l.c.sel))}</small>` : ""}</span><span>${l.c.qty}개 · ${won(l.sub)}</span></div>`).join("")}
+      </div>
+      ${summaryBox(t)}
+      <form id="orderForm" novalidate>
+        ${field("name", "이름", "text", "홍길동", true, "이름을 입력해주세요", "name")}
+        ${field("phone", "연락처", "tel", "010-1234-5678", true, "올바른 휴대폰 번호를 입력해주세요", "tel")}
+        ${field("address", "배송 주소", "text", "도로명 주소 + 상세 주소", true, "주소를 입력해주세요", "street-address")}
+        ${ex ? field("extra", ex.label, "text", ex.placeholder || "", !!ex.required, ex.label + "을(를) 입력해주세요", "off") : ""}
+        <div class="field">
+          <label for="f_request">요청사항</label>
+          <textarea id="f_request" name="request" rows="3" placeholder="배송/제작 관련 요청사항 (선택)"></textarea>
+        </div>
+        <div class="consent">
+          <div class="consent-text">${nl2br(CFG.privacyText || "")}</div>
+          <label class="check"><input type="checkbox" id="f_consent" name="consent"> 개인정보 수집·이용에 동의합니다 <span class="req">*</span></label>
+          <div class="err">동의가 필요합니다</div>
+        </div>
+        ${DISC ? `<div class="consent">
+          <details class="disc-details" open>
+            <summary>${esc(DISC.title || "구매 전 유의사항")}</summary>
+            ${disclaimerList()}
+          </details>
+          <label class="check"><input type="checkbox" id="f_agree" name="agree"> 구매 전 유의사항(면책 안내)을 확인했고 동의합니다 <span class="req">*</span></label>
+          <div class="err">유의사항 확인·동의가 필요합니다</div>
+        </div>` : ""}
+        <div class="notice">주문서 제출 후 안내되는 계좌로 <b>${won(t.total)}</b>을 입금하시면 주문이 확정됩니다.</div>
+        <button type="submit" class="btn block" id="submitBtn">주문서 제출하기</button>
+      </form>
+    </div>`;
+
+    const form = $("#orderForm");
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const v = {};
+      ["name", "phone", "address", "extra", "request"].forEach((k) => {
+        const el = form.elements[k];
+        v[k] = el ? el.value.trim() : "";
+      });
+
+      let first = null;
+      const mark = (el, bad) => {
+        el.closest(".field, .consent").classList.toggle("invalid", bad);
+        if (bad && !first) first = el;
+      };
+      $all("[data-req]", form).forEach((el) => mark(el, !el.value.trim()));
+      mark(form.elements.phone, !/^01[016789]\d{7,8}$/.test(digits(v.phone)));
+      const consent = $("#f_consent");
+      mark(consent, !consent.checked);
+      const agree = $("#f_agree");
+      if (agree) mark(agree, !agree.checked);
+
+      if (first) {
+        first.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+      v.phone = formatPhone(v.phone);
+      submitOrder(v, lines, t);
+    });
+  }
+
+  function makeOrderNo() {
+    const d = new Date();
+    const p = (n) => String(n).padStart(2, "0");
+    return (
+      String(d.getFullYear()).slice(2) + p(d.getMonth() + 1) + p(d.getDate()) + "-" +
+      p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) +
+      String(Math.floor(Math.random() * 90) + 10)
+    );
+  }
+
+  async function submitOrder(v, lines, t) {
+    const btn = $("#submitBtn");
+    btn.disabled = true;
+    btn.textContent = "제출 중...";
+
+    const items =
+      lines.map((l, i) =>
+        `${i + 1}. ${l.p.name}` +
+        (Object.keys(l.c.sel).length ? `\n   ${optText(l.c.sel)}` : "") +
+        `\n   수량 ${l.c.qty}개 / ${won(l.sub)}`
+      ).join("\n") +
+      `\n\n상품금액 ${won(t.sub)} + 배송비 ${won(t.ship)}` +
+      (DISC ? `\n※ 구매 전 유의사항(면책 안내) 확인·동의함` : "");
+
+    const order = {
+      no: makeOrderNo(),
+      name: v.name,
+      items,
+      total: t.total,
+      at: new Date().toISOString()
+    };
+
+    const F = CFG.form || {};
+    const E = F.entries || {};
+    // 폼 주소나 entry 번호가 예시값 그대로면 전송하지 않음 (빈 응답 방지)
+    const entryList = Object.keys(E).map((k) => E[k]);
+    const configured =
+      !!F.action &&
+      F.action.indexOf("YOUR_FORM_ID") === -1 &&
+      entryList.length > 0 &&
+      entryList.every((e) => /^entry\.\d+$/.test(e) && !/^entry\.0+\d$/.test(e));
+    order.test = !configured;
+
+    try {
+      if (configured) {
+        const body = new URLSearchParams();
+        const put = (k, val) => { if (E[k]) body.append(E[k], val); };
+        put("orderNo", order.no);
+        put("name", v.name);
+        put("phone", v.phone);
+        put("address", v.address);
+        put("extra", v.extra);
+        put("request", v.request);
+        put("items", items);
+        put("total", won(t.total));
+        // 구글폼은 CORS 응답을 주지 않으므로 no-cors 로 보냄 (결과는 읽을 수 없음)
+        await fetch(F.action, { method: "POST", mode: "no-cors", body });
+      }
+      store.set(LAST_KEY, order);
+      const list = store.get(ORDERS_KEY, []);
+      list.unshift(order);
+      store.set(ORDERS_KEY, list.slice(0, 30));
+      cart = [];
+      saveCart();
+      location.hash = "#/done";
+    } catch (err) {
+      btn.disabled = false;
+      btn.textContent = "주문서 제출하기";
+      toast("전송에 실패했어요. 네트워크를 확인하고 다시 시도해주세요.");
+    }
+  }
+
+  // ---------- 화면: 주문 완료 ----------
+  function renderDone() {
+    const o = store.get(LAST_KEY, null);
+    if (!o) { location.hash = "#/"; return; }
+    const b = CFG.bank || {};
+
+    app.innerHTML = `<div class="wrap narrow">
+      <div class="done"><div class="check">✓</div><h1>주문서가 접수되었어요</h1>
+        <p class="muted">아래 계좌로 입금해 주시면 확인 후 제작/발송이 진행됩니다.</p></div>
+      ${o.test ? '<div class="notice warn">테스트 모드: config.js 에 구글폼이 연결되지 않아 주문 내용이 전송되지 않았습니다.</div>' : ""}
+      <div class="box">
+        ${row("주문번호", `<b>${esc(o.no)}</b>`)}
+        ${row("입금 금액", `<b class="accent">${won(o.total)}</b>`)}
+        ${row("은행", esc(b.name))}
+        ${row("계좌번호", `<span class="copy"><b>${esc(b.number)}</b><button type="button" class="copy-btn" id="copyAcct">복사</button></span>`)}
+        ${row("예금주", esc(b.holder))}
+        ${row("입금자명", esc(o.name))}
+      </div>
+      <p class="muted small">입금자명은 주문자 이름과 같게 해주세요. ${esc(CFG.depositDeadline || "")}</p>
+      <div class="box"><div class="box-title">주문 내역</div><pre class="items">${esc(o.items)}</pre></div>
+      <a class="btn block" href="#/orders">주문내역 보기</a>
+      <a class="btn ghost block mt8" href="#/">홈으로</a>
+    </div>`;
+
+    $("#copyAcct").addEventListener("click", () => copyText(b.number || ""));
+  }
+
+  // ---------- 화면: 주문내역 / 조회 ----------
+  function renderOrders() {
+    const list = store.get(ORDERS_KEY, []);
+    app.innerHTML = `<div class="wrap narrow">
+      <h1>주문내역</h1>
+      ${CFG.lookupUrl ? `<div class="box">
+        <div class="box-title">주문 조회 (처리상태 · 배송정보)</div>
+        <form id="lookupForm" class="lookup" novalidate>
+          <input name="name" placeholder="주문자 이름" autocomplete="name">
+          <input name="phone" type="tel" placeholder="연락처" autocomplete="tel">
+          <button class="btn" type="submit">조회</button>
+        </form>
+        <div id="lookupResult"></div>
+      </div>` : ""}
+      <div class="box-title mt24">이 기기에서 주문한 내역</div>
+      ${list.length ? list.map((o) => `
+        <div class="box order">
+          <div class="row"><span>${esc(fmtDate(o.at))}</span><b>${esc(o.no)}</b></div>
+          <pre class="items">${esc(o.items)}</pre>
+          <div class="row total"><span>총 결제금액</span><b>${won(o.total)}</b></div>
+          ${o.test ? '<span class="tag">테스트</span>' : ""}
+          <button type="button" class="link-btn" data-del="${esc(o.no)}">이 기기에서 삭제</button>
+        </div>`).join("") : '<p class="muted">이 기기에 저장된 주문이 없어요.</p>'}
+    </div>`;
+
+    $all("[data-del]").forEach((b) => b.addEventListener("click", () => {
+      store.set(ORDERS_KEY, store.get(ORDERS_KEY, []).filter((o) => o.no !== b.dataset.del));
+      renderOrders();
+    }));
+
+    const lf = $("#lookupForm");
+    if (lf) lf.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = lf.elements.name.value.trim();
+      const phone = digits(lf.elements.phone.value);
+      if (!name || phone.length < 10) { toast("이름과 연락처를 정확히 입력해주세요"); return; }
+      lookup(name, phone, $("#lookupResult"));
+    });
+  }
+
+  async function lookup(name, phone, box) {
+    box.innerHTML = '<p class="muted">조회 중...</p>';
+    try {
+      const url = CFG.lookupUrl + (CFG.lookupUrl.indexOf("?") === -1 ? "?" : "&") +
+        "name=" + encodeURIComponent(name) + "&phone=" + encodeURIComponent(phone);
+      const d = await fetch(url).then((r) => r.json());
+      if (!d || !d.ok || !d.orders || !d.orders.length) {
+        box.innerHTML = '<div class="notice">일치하는 주문이 없어요. 이름과 연락처를 확인해주세요.<br>방금 주문했다면 잠시 후 다시 조회해보세요.</div>';
+        return;
+      }
+      box.innerHTML = d.orders.map(lookupCard).join("");
+    } catch (e) {
+      box.innerHTML = '<div class="notice">조회에 실패했어요. 잠시 후 다시 시도해주세요.</div>';
+    }
+  }
+
+  function lookupCard(o) {
+    const status = o.status || "입금 대기";
+    const idx = STATUS_STEPS.indexOf(status);
+    const steps = STATUS_STEPS.map((s, i) =>
+      `<li class="${idx === -1 ? "" : i < idx ? "done" : i === idx ? "now" : ""}"><i></i><span>${esc(s)}</span></li>`
+    ).join("");
+    const q = encodeURIComponent((o.carrier ? o.carrier + " " : "") + (o.tracking || ""));
+    const ship = o.tracking
+      ? row("택배", esc((o.carrier || "") + " " + o.tracking)) +
+        `<a class="btn ghost block mt8" target="_blank" rel="noopener" href="https://search.naver.com/search.naver?query=${q}">배송 조회</a>`
+      : row("택배", "발송 전");
+    return `<div class="lk">
+      <div class="row"><span>${esc(o.date || "")}</span><b>${esc(o.no || "")}</b></div>
+      <ol class="steps">${steps}</ol>
+      ${row("처리상태", `<b>${esc(status)}</b>`)}
+      ${row("주문자", esc(o.name || ""))}
+      ${row("결제금액", esc(o.total || ""))}
+      ${o.items ? `<pre class="items">${esc(o.items)}</pre>` : ""}
+      ${ship}
+    </div>`;
+  }
+
+  // ---------- 라우터 ----------
+  function route() {
+    const parts = location.hash.replace(/^#\/?/, "").split("/");
+    const page = parts[0] || "";
+    const arg = decodeURIComponent(parts[1] || "");
+    window.scrollTo(0, 0);
+    switch (page) {
+      case "product": renderProduct(arg); break;
+      case "guide": arg ? renderGuide(arg) : renderGuideList(); break;
+      case "cart": renderCart(); break;
+      case "checkout": renderCheckout(); break;
+      case "done": renderDone(); break;
+      case "orders": renderOrders(); break;
+      case "notice": renderNotice(); break;
+      default: renderHome();
+    }
+    const navPage = page === "product" || page === "checkout" || page === "done" ? (page === "product" ? "" : "cart") : page;
+    $all(".nav-link").forEach((a) => a.classList.toggle("active", a.dataset.page === navPage));
+  }
+
+  // ---------- 초기화 ----------
+  // 이미지가 없거나 깨지면 자리표시로 교체
+  document.addEventListener("error", (e) => {
+    const el = e.target;
+    if (!el || el.tagName !== "IMG") return;
+    if (el.hasAttribute("data-hide-on-error")) { el.remove(); return; }
+    if (el.closest(".logo")) { el.replaceWith(document.createTextNode(CFG.shopName || "SHOP")); return; }
+    const s = document.createElement("span");
+    s.className = "ph";
+    s.textContent = "NO IMAGE";
+    el.replaceWith(s);
+  }, true);
+
+  document.title = (CFG.shopName || "SHOP") + (CFG.tagline ? " | " + CFG.tagline : "");
+  const logo = $("#logo");
+  if (CFG.logoImage) logo.innerHTML = `<img src="${esc(CFG.logoImage)}" alt="${esc(CFG.shopName || "")}">`;
+  else logo.innerHTML = `<span class="logo-text">${esc(CFG.shopName || "SHOP")}</span>`;
+  $("#footerText").textContent = "© " + new Date().getFullYear() + " " + (CFG.shopName || "");
+  $("#footerNote").textContent = CFG.footerNote || "";
+  if (DISC) {
+    const fl = document.createElement("p");
+    fl.innerHTML = `<a class="footer-link" href="#/notice">${esc(DISC.title || "구매 전 유의사항")}</a>`;
+    $(".footer").appendChild(fl);
+  }
+
+  // ---------- 화면 테마 (S3XY Overlay 앱과 같은 시스템 / 라이트 / 다크) ----------
+  const THEME_KEY = "shop_theme";
+  const THEME_MODES = ["system", "light", "dark"];
+  const THEME_LABEL = { system: "시스템 설정", light: "라이트", dark: "다크" };
+  const THEME_ICON = { system: "◐", light: "☀", dark: "☾" };
+  const darkQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+
+  function themeMode() {
+    try {
+      const m = localStorage.getItem(THEME_KEY);
+      return THEME_MODES.indexOf(m) !== -1 ? m : "system";
+    } catch (e) {
+      return "system";
+    }
+  }
+
+  function applyTheme() {
+    const mode = themeMode();
+    const dark = mode === "dark" || (mode === "system" && !!darkQuery && darkQuery.matches);
+    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+    const meta = document.getElementById("metaTheme");
+    if (meta) meta.setAttribute("content", dark ? "#0F1115" : "#F4F6F9");
+    const btn = $("#themeBtn");
+    if (btn) {
+      btn.textContent = THEME_ICON[mode];
+      btn.title = "화면 테마: " + THEME_LABEL[mode];
+      btn.setAttribute("aria-label", "화면 테마: " + THEME_LABEL[mode]);
+    }
+  }
+
+  const themeBtn = $("#themeBtn");
+  if (themeBtn) themeBtn.addEventListener("click", () => {
+    const next = THEME_MODES[(THEME_MODES.indexOf(themeMode()) + 1) % THEME_MODES.length];
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+    applyTheme();
+    toast("화면 테마: " + THEME_LABEL[next]);
+  });
+  if (darkQuery) {
+    const onSys = () => { if (themeMode() === "system") applyTheme(); };
+    if (darkQuery.addEventListener) darkQuery.addEventListener("change", onSys);
+    else if (darkQuery.addListener) darkQuery.addListener(onSys);
+  }
+  applyTheme();
+
+  window.addEventListener("hashchange", route);
+  updateBadge();
+  route();
+})();

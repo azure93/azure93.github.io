@@ -1,0 +1,103 @@
+# 정적 주문 사이트 (GitHub Pages + 구글폼 + 구글 시트)
+
+서버 없이 동작하는 소규모 주문 사이트입니다.
+
+- 상품 목록 / 상세(옵션·추가금·옵션별 사진) / 장바구니
+- 주문서 → **구글폼으로 전송** (구글 시트에 자동 기록, 이메일 알림)
+- 주문 완료 화면에 **무통장 입금 계좌** 안내
+- 이름+연락처로 **주문 처리상태·송장 조회** (Apps Script)
+
+## 파일 구성
+
+| 파일 | 역할 |
+|---|---|
+| `index.html`, `style.css`, `app.js` | 화면과 기능 (보통 수정 불필요) |
+| `config.js` | 사이트 이름, 배송비, 계좌, 구글폼·조회 주소 |
+| `products.js` | 상품 추가/수정 |
+| `order-lookup.gs` | 주문 조회용 Apps Script (깃허브에 안 올려도 됨) |
+| `images/` | 상품 사진, 로고, favicon |
+
+---
+
+## 1. 구글폼 만들기 (주문 접수)
+
+1. https://forms.google.com 에서 새 폼을 만들고 질문을 **아래 제목 그대로** 추가
+   - 주문번호 (단답형)
+   - 이름 (단답형)
+   - 연락처 (단답형)
+   - 주소 (단답형)
+   - 카페 닉네임 (단답형) ← `config.js` 의 `extraField` 를 안 쓰면 생략
+   - 요청사항 (장문형)
+   - 주문내역 (장문형)
+   - 총 결제금액 (단답형)
+   > 질문을 "필수"로 설정하지 마세요. (빈 값이면 전송이 거부됨)
+2. 설정 → 응답: **로그인 필요 / 응답 1회 제한 끄기** (손님은 로그인하지 않음)
+3. 오른쪽 위 `⋮` → **미리 채워진 링크 가져오기** → 각 칸에 a, b, c … 처럼 입력 → **링크 가져오기 → 링크 복사**
+4. 복사된 주소 예시
+   `https://docs.google.com/forms/d/e/1FAIpQ...XYZ/viewform?usp=pp_url&entry.111=a&entry.222=b ...`
+5. `config.js` 수정
+   - `form.action` : `viewform` 을 `formResponse` 로 바꾼 주소 (`?` 뒤는 지움)
+     `https://docs.google.com/forms/d/e/1FAIpQ...XYZ/formResponse`
+   - `form.entries` : 입력한 글자(a, b, c…) 순서대로 `entry.숫자` 를 맞춰 넣기
+6. 응답 탭 → `⋮` → **새 응답에 대한 이메일 알림 받기**
+7. 응답 탭 → **스프레드시트에 연결** (4번 조회 기능에 필요)
+
+## 2. GitHub Pages 에 올리기 (github.com/azure93)
+
+1. github.com 로그인 → 오른쪽 위 `+` → **New repository**
+   - 이름 예: `myshop` / **Public** / Create
+2. 저장소 화면에서 **Add file → Upload files** → 이 폴더의 파일과 `images` 폴더를 드래그 → **Commit changes**
+3. **Settings → Pages** → Source: `Deploy from a branch`, Branch: `main` / `/(root)` → Save
+4. 1~2분 후 접속: `https://azure93.github.io/myshop/`
+
+> 저장소 이름을 `azure93.github.io` 로 만들면 주소가 `https://azure93.github.io/` 가 됩니다.
+
+git 을 쓴다면:
+```bash
+cd myshop
+git init
+git add .
+git commit -m "first commit"
+git branch -M main
+git remote add origin https://github.com/azure93/myshop.git
+git push -u origin main
+```
+
+## 3. 상품 등록
+
+`products.js` 에서 `{ ... }` 블록 하나를 복사해 붙이고 값만 바꿉니다.
+
+- `id` : 영문/숫자/하이픈, 겹치면 안 됨 (주소에 쓰임 `#/product/id`)
+- `price` : 기본 가격, 옵션 선택지의 `add` 는 추가금
+- `images` : `["images/a-1.jpg", "images/a-2.jpg"]` (첫 장이 대표 사진)
+- 옵션 선택지에 `image` 를 넣으면 사진 카드로 표시되고, 선택 시 큰 사진이 바뀜
+- `notice` : 구매 전 확인 문구 (노란 박스)
+- `details` : 상세 정보 목록, `descImages` : 상세 하단 긴 이미지
+- `soldOut: true` : 상품 품절 (선택지에 넣으면 그 선택지만 품절)
+
+사진 규칙: 파일명은 영문 소문자·숫자·하이픈, `.jpg`/`.png` (아이폰 `.heic` 불가), 1MB 이하 권장.
+파일명은 **대소문자까지 정확히** 일치해야 합니다.
+
+## 4. 주문 조회 (선택)
+
+1. 1-7에서 연결한 응답 시트 1행 맨 오른쪽에 열 3개 추가: `처리상태`, `택배사`, `송장번호`
+2. `처리상태` 열 선택 → **삽입 → 드롭다운** → `입금 대기`, `입금 확인`, `제작 중`, `배송 중`, `배송 완료`
+3. 시트 메뉴 **확장 프로그램 → Apps Script** → 기본 코드 지우고 `order-lookup.gs` 전체 붙여넣기 → 저장
+4. **배포 → 새 배포 → 유형: 웹 앱** / 실행 계정: **나** / 액세스: **모든 사용자** → 배포 → 권한 승인
+   (경고가 뜨면 "고급 → (안전하지 않음)으로 이동")
+5. 나온 웹 앱 URL(`.../exec`)을 `config.js` 의 `lookupUrl` 에 넣고 깃허브에 다시 올리기
+
+운영: 입금 확인되면 시트의 `처리상태` 를 바꾸고, 발송 후 `택배사`·`송장번호` 입력 → 사이트 조회에 즉시 반영.
+코드를 고친 뒤에는 **배포 → 배포 관리 → 연필 → 버전: 새 버전 → 배포** 해야 반영됩니다.
+
+## 5. 수정했는데 화면이 안 바뀔 때
+
+`index.html` 의 `?v=1` 을 `?v=2` 처럼 올려서 다시 커밋하세요. (브라우저 캐시 무효화)
+
+## 주의
+
+- 계좌번호는 주문 완료 화면에 공개됩니다.
+- 정적 사이트라 재고·입금 확인은 시트에서 직접 관리합니다.
+- 주문 전송은 구글폼에 no-cors 로 보내므로, 폼 설정이 잘못돼도 사이트에서는 성공으로 보입니다.
+  설정 후 **반드시 테스트 주문을 1건 넣고 시트에 들어오는지 확인**하세요.
+- 사업자로 판매하는 경우 통신판매업 신고, 사업자 정보 표시 등 관련 법규를 확인하세요.
