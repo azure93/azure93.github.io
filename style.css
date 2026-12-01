@@ -349,6 +349,22 @@ main { min-height: 70vh; }
 .guide-link:hover { background: var(--accent); color: var(--on-accent); }
 .guide-link:hover i { color: var(--on-accent); }
 
+.flasher { background: var(--surface); border: 1.5px solid var(--accent); border-radius: var(--radius-lg); padding: 18px; margin: 16px 0 20px; box-shadow: var(--shadow); }
+.fl-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+.fl-head b { font-size: 17px; font-weight: 800; margin-right: 8px; }
+.fl-meta, .fl-size { font-size: 13px; color: var(--sub); }
+.fl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.fl-box { background: var(--bg); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.fl-box p { margin: 0; font-size: 13.5px; color: var(--text2); line-height: 1.6; flex: 1; }
+.fl-title { font-weight: 800; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+.fl-no { font-size: 11px; font-weight: 800; letter-spacing: .06em; color: var(--on-accent); background: var(--accent); border-radius: 6px; padding: 2px 7px; }
+.fl-warn { font-size: 13px; font-weight: 600; color: var(--err-text); background: var(--err-bg); border-radius: 10px; padding: 10px 12px; line-height: 1.5; }
+.fl-note { font-size: 12.5px !important; color: var(--sub) !important; }
+.fl-hash { font-size: 11.5px !important; color: var(--sub) !important; word-break: break-all; }
+.fl-hash code { font-size: 11px; }
+esp-web-install-button { display: block; }
+esp-web-install-button:not(:defined) [slot="unsupported"],
+esp-web-install-button:not(:defined) [slot="not-allowed"] { display: none; }
 .hl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 8px 0 18px; }
 .hl { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
 .hl-icon { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; background: var(--accent-soft); font-size: 20px; margin-bottom: 10px; }
@@ -418,6 +434,7 @@ main { min-height: 70vh; }
   .gs-body { padding: 12px 14px; }
   .kv-row { grid-template-columns: 1fr; gap: 2px; }
   .hl-grid { grid-template-columns: 1fr; }
+  .fl-grid { grid-template-columns: 1fr; }
   .hero-inner::after { width: 160px; height: 160px; right: -50px; bottom: -50px; }
   .grid { gap: 12px; }
   .card-body h3 { font-size: 15px; }

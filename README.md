@@ -101,3 +101,20 @@ git push -u origin main
 - 주문 전송은 구글폼에 no-cors 로 보내므로, 폼 설정이 잘못돼도 사이트에서는 성공으로 보입니다.
   설정 후 **반드시 테스트 주문을 1건 넣고 시트에 들어오는지 확인**하세요.
 - 사업자로 판매하는 경우 통신판매업 신고, 사업자 정보 표시 등 관련 법규를 확인하세요.
+
+## 6. 펌웨어 새 버전 올리기 (S3XY-SHIFTER-BRIDGE)
+
+설명서 메뉴의 'S3XY-SHIFTER-BRIDGE 펌웨어 설치 · 업데이트' 페이지가 쓰는 파일은 `firmware/s3xy-shifter-bridge/` 에 있습니다.
+
+1. PlatformIO 로 빌드 (Build)
+2. `S3XY-SHIFTER-BRIDGE\.pio\build\esp32c3\` 의 아래 3개 파일을 `firmware/s3xy-shifter-bridge/` 에 덮어쓰기
+   - `bootloader.bin`, `partitions.bin`, `firmware.bin`
+   - `boot_app0.bin` 과 `manifest.json` 은 그대로 둡니다 (파티션 구성을 바꾼 경우만 manifest 확인)
+3. `manifest.json` 의 `version` 을 새 날짜로 변경 (예: `"2026.12.15"`)
+4. `guides.js` 의 `s3xy-shifter-bridge-firmware` 설명서에서 `flasher` 값 변경
+   - `build`: 빌드 날짜·시간, `downloadName`: 받을 파일 이름, `size`: 파일 크기
+   - `sha256`: PowerShell 에서 `Get-FileHash firmware.bin` 으로 확인한 값 (소문자로)
+   - 마지막 단계의 '펌웨어 빌드 날짜' 문구(예: `Dec 1 2026 18:40:52`)도 새 값으로
+5. `index.html` 의 `?v=숫자` 를 하나 올리고 커밋·push
+
+웹 설치(USB)는 [ESP Web Tools](https://github.com/esphome/esp-web-tools) 를 사용하며, PC 의 Chrome·Edge 에서 https 주소로 열어야 동작합니다.

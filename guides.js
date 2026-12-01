@@ -7,6 +7,8 @@
 //  - cover    : 목록에 보이는 대표 이미지 (없으면 "")
 //  - video    : 유튜브 주소 (없으면 "")
 //  - pdf      : PDF 설명서 파일 경로 (없으면 "")
+//  - notice   : 맨 위 경고 박스 문구 (없으면 생략, \n 줄바꿈)
+//  - flasher  : 펌웨어 웹 설치·다운로드 영역 { name, build, size, manifest, firmware, downloadName, sha256 }
 //  - highlights : 특징 카드 (설명서 맨 위). { icon: "⚡", title: "제목", text: "설명" } 를 여러 개 (없으면 [])
 //  - parts    : 준비물 / 구성품 목록 (없으면 [])
 //  - sectionsFirst : true 면 정리표를 '순서' 앞에, 없으면 뒤에 보여 줌
@@ -174,7 +176,8 @@ window.GUIDES = [
   // ----------------------------------------------------------
   {
     id: "s3xy-bridge-usage",
-    title: "S3XY-BRIDGE 사용법",
+    title: "S3XY-BRIDGE 사용법 (개발 중)",
+    notice: "S3XY-BRIDGE는 아직 개발 중인 기능입니다.\n계기판·차량 상태 등 표시 기능이 완벽하지 않을 수 있으며, 일부 값이 실제와 다르거나 늦게 표시될 수 있습니다. 표시 값에만 의존해 운전하지 마시고, 업데이트로 계속 개선될 예정입니다.",
     summary: "장치를 Wi-Fi 계기판으로 바꿔 휴대폰에서 속도·기어·배터리·문 상태를 보고 차량을 제어하는 숨김 기능입니다.",
     products: [],
     cover: "images/guides/s3xy-bridge-cluster.png",
@@ -239,6 +242,7 @@ window.GUIDES = [
       }
     ],
     tips: [
+      "BRIDGE는 개발 중인 기능이라 표시 기능이 완벽하지 않을 수 있습니다. 이상한 값이나 동작을 발견하면 BRIDGE 웹의 화면과 함께 알려 주세요.",
       "BRIDGE 웹에서는 문 잠금 해제, 트렁크 열기, 주행 제어까지 할 수 있습니다. Wi-Fi 비밀번호를 반드시 처음 값에서 바꾸세요.",
       "주행 제어는 주행에 직접 영향을 줍니다. 운전 중에는 운전자가 직접 조작하지 말고, 처음 쓰는 기능은 정차한 상태에서 먼저 시험하세요.",
       "기어 변경은 실험적 기능이며, 정차 중 브레이크를 밟은 상태에서만 동작합니다.",
@@ -398,6 +402,102 @@ window.GUIDES = [
       "공식 S3XY 앱과 동시에 쓸 수 없습니다. 공식 앱으로 설정을 바꿀 때는 이 앱을 먼저 종료하세요.",
       "외부 앱 Intent 허용이 켜져 있으면 설치된 다른 앱도 이 앱을 켜고 끌 수 있습니다. 쓰지 않는다면 꺼 두세요.",
       "화면 사진은 v1.1 기준 실제 화면입니다(처음 연결 승인 안내만 예시 화면). 버전에 따라 문구와 배치가 조금 다를 수 있습니다."
+    ]
+  },
+  // ----------------------------------------------------------
+  // 5. S3XY-SHIFTER-BRIDGE 펌웨어 설치 · 업데이트
+  // ----------------------------------------------------------
+  {
+    id: "s3xy-shifter-bridge-firmware",
+    title: "S3XY-SHIFTER-BRIDGE 펌웨어 설치 · 업데이트",
+    summary: "PC 브라우저에서 기기를 USB로 연결해 바로 설치하거나, 펌웨어 파일(.bin)만 받아 기기 설정 화면에서 Wi-Fi(OTA)로 업데이트할 수 있습니다.",
+    notice: "펌웨어에 포함된 S3XY-BRIDGE 모드는 아직 개발 중입니다.\n계기판·차량 상태 등 표시 기능이 완벽하지 않을 수 있습니다. S3XY-SHIFTER(버튼) 기능은 그대로 사용할 수 있습니다.",
+    products: [],
+    cover: "images/guides/s3xy-firmware-cover.png",
+    video: "",
+    pdf: "",
+    flasher: {
+      name: "S3XY-SHIFTER-BRIDGE",
+      build: "2026-12-01 18:40",
+      size: "1.13 MB",
+      manifest: "firmware/s3xy-shifter-bridge/manifest.json",
+      firmware: "firmware/s3xy-shifter-bridge/firmware.bin",
+      downloadName: "S3XY-SHIFTER-BRIDGE_2026-12-01.bin",
+      sha256: "69a57879e2ace020bf5bf7b3830f6e0ba7d108c47996e73c7b95ec635cdbe735"
+    },
+    parts: [
+      "USB 설치: Windows / macOS / Linux PC + Chrome 또는 Edge 브라우저",
+      "USB 설치: 데이터 전송이 되는 USB-C 케이블 (충전 전용 케이블은 인식 안 됨)",
+      "OTA 업데이트: 휴대폰 또는 PC (Wi-Fi 접속 가능한 기기면 브라우저 종류 상관없음)"
+    ],
+    sections: [
+      {
+        title: "어떤 방법을 쓸까요?",
+        items: [
+          "USB 설치 | 처음 설치, 기기가 켜지지 않거나 설정 화면에 들어갈 수 없을 때, 펌웨어를 완전히 새로 올리고 싶을 때",
+          "OTA 업데이트 | 이미 정상 동작하는 기기를 새 버전으로 바꿀 때 (케이스를 열거나 PC에 연결할 필요 없음)",
+          "설정 유지 | 두 방법 모두 기본적으로 버튼/LED 설정, Wi-Fi 이름·비밀번호, Commander 연결 정보를 그대로 둡니다 (USB 설치에서 'Erase device'를 체크한 경우만 초기화)"
+        ]
+      },
+      {
+        title: "USB 설치 때 기록되는 파일",
+        items: [
+          "0x0000 | bootloader.bin — 부트로더",
+          "0x8000 | partitions.bin — 파티션 표 (앱 1.9MB × 2, OTA 가능)",
+          "0xE000 | boot_app0.bin — 첫 번째 앱 영역으로 부팅하도록 OTA 기록 초기화",
+          "0x10000 | firmware.bin — S3XY-SHIFTER-BRIDGE 본체 (OTA 파일과 같은 파일)"
+        ]
+      },
+      {
+        title: "문제가 생겼을 때",
+        items: [
+          "설치 버튼이 안 보임 | PC의 Chrome·Edge가 아니거나 http 주소입니다. https://azure93.github.io 에서 여세요. 휴대폰·Safari·Firefox는 USB 설치를 지원하지 않습니다",
+          "포트 목록이 비어 있음 | 충전 전용 케이블인지 확인하고, 다른 USB 포트·케이블로 바꿔 보세요. 그래도 안 되면 BOOT 버튼을 누른 채 연결합니다",
+          "'Failed to connect' / 칩을 못 찾음 | BOOT를 누른 채 USB 연결(또는 BOOT를 누른 채 RST 한 번) → BOOT를 놓고 다시 설치",
+          "포트를 다른 프로그램이 사용 중 | VS Code(PlatformIO) 시리얼 모니터, Arduino IDE 등을 닫고 다시 시도",
+          "설치 후 반응이 없음 | RST 버튼을 누르거나 USB를 뺐다 다시 꽂으세요. 다운로드 모드로 들어간 경우 리셋해야 새 펌웨어가 시작됩니다",
+          "OTA에서 '업데이트 실패' | 받은 파일이 이 페이지의 firmware.bin인지(약 1.13MB) 확인하고 다시 올리세요. 실패해도 기존 펌웨어가 그대로 남습니다",
+          "설정 화면이 안 열림 (OTA) | 휴대폰 모바일 데이터를 끄고 Wi-Fi 'S3XYSHIFTER'에 다시 접속한 뒤 192.168.0.1 을 직접 입력하세요"
+        ]
+      }
+    ],
+    steps: [
+      {
+        text: "[USB 설치 ①] PC를 준비합니다.\nWindows·macOS·Linux PC에서 Chrome 또는 Edge로 이 페이지를 엽니다. Windows 10/11은 별도 드라이버 없이 인식됩니다.\nVS Code(PlatformIO)나 Arduino IDE의 시리얼 모니터가 열려 있으면 먼저 닫으세요. 같은 포트를 동시에 쓸 수 없습니다."
+      },
+      {
+        text: "[USB 설치 ②] 기기를 PC에 연결합니다.\n차량에서 분리한 기기의 ESP32-C3 보드를 데이터용 USB-C 케이블로 PC에 연결합니다.\n위의 '기기 연결하고 설치'를 누르면 포트 선택 창이 뜹니다. 'USB JTAG/serial debug unit'(Windows는 'USB 직렬 장치 (COM숫자)')를 고르고 '연결'을 누르세요."
+      },
+      {
+        text: "[USB 설치 ③] 연결이 안 되면 다운로드 모드로 들어갑니다.\n포트가 안 보이거나 'Failed to connect'가 나오면, 보드의 BOOT 버튼을 누른 채로 USB를 꽂고(또는 BOOT를 누른 채 RST를 한 번 누르고) BOOT를 놓은 뒤 다시 '기기 연결하고 설치'를 누르세요.\nBOOT·RST 버튼은 보드에 붙어 있어서, 케이스에 들어 있다면 꺼내야 할 수 있습니다."
+      },
+      {
+        text: "[USB 설치 ④] 펌웨어를 설치합니다.\n설치 창(영어)에서 'INSTALL S3XY-SHIFTER-BRIDGE'를 누릅니다.\n'Erase device'를 묻는 화면이 나오면 — 업데이트라면 체크하지 말고 '다음(Next)', 처음 설치하거나 문제가 있어 완전히 초기화하려면 체크하세요. (체크하면 버튼/LED 설정, Wi-Fi 이름·비밀번호, Commander 연결 정보가 모두 지워집니다.)\n'Install'을 누르면 진행률이 표시됩니다. 1~2분 정도 걸리며, 끝날 때까지 케이블을 빼지 마세요."
+      },
+      {
+        text: "[USB 설치 ⑤] 마무리합니다.\n'Installation complete!'가 나오면 창을 닫고, 보드의 RST 버튼을 누르거나 USB를 뺐다 다시 꽂으세요.\n처음 설치했다면 S3XY-SHIFTER 조립법의 'Commander에 버튼으로 등록' 단계를 진행합니다."
+      },
+      {
+        text: "[OTA ①] 펌웨어 파일을 받습니다.\n위의 '펌웨어 다운로드 (.bin)' 버튼으로 파일을 받습니다. 휴대폰에서 받아도 됩니다. 파일 이름은 바꿔도 상관없지만 압축을 풀거나 다른 형식으로 바꾸면 안 됩니다."
+      },
+      {
+        text: "[OTA ②] 기기를 설정 모드로 바꿉니다.\n기기 버튼 3을 3.5초 길게 누르면 LED가 3번씩 깜박이며 설정 모드가 됩니다.\n휴대폰 Wi-Fi에서 'S3XYSHIFTER'(바꿨다면 그 이름)에 접속하고 브라우저에서 192.168.0.1 을 엽니다. (휴대폰 모바일 데이터를 잠시 끄면 접속이 잘 됩니다.)\nBRIDGE 모드로 쓰고 있다면 업데이트 메뉴가 없으니, 먼저 BRIDGE 웹 아래 '설정 → BRIDGE 모드 끄기'로 버튼 모드로 돌아온 뒤 진행하세요."
+      },
+      {
+        text: "[OTA ③] 펌웨어를 올립니다.\n설정 화면 '5. 펌웨어 업데이트 (OTA)'에서 파일 선택 → 받은 .bin 파일을 고르고 업로드합니다.\n'펌웨어를 올리는 중입니다… 전원을 끄지 마세요'가 나오고, 끝나면 '업데이트 성공! 재부팅합니다…' 후 기기가 다시 시작됩니다.\n실패하면 기존 펌웨어가 그대로 남으니 파일을 확인하고 다시 시도하면 됩니다."
+      },
+      {
+        text: "[확인] 새 버전이 설치됐는지 봅니다.\n다시 설정 모드로 들어가 설정 화면 위쪽 '펌웨어 빌드 날짜'가 'Dec 1 2026 18:40:52'(이 페이지의 빌드 2026-12-01 18:40)로 바뀌었는지 확인하세요.\n확인이 끝나면 '저장하고 설정 모드 끝내기' 또는 버튼 3 길게 누르기로 설정 모드를 끝냅니다.",
+        image: "images/guides/s3xy-shifter-settings.png",
+        caption: "S3XY-SHIFTER 설정 화면 — 위쪽 장치 상태에 '펌웨어 빌드 날짜'가 나옵니다"
+      }
+    ],
+    tips: [
+      "설치·업데이트 중에는 USB를 빼거나 전원을 끄지 마세요. USB 설치가 중간에 끊기면 다시 USB 설치를 하면 복구됩니다.",
+      "차량에 연결된 상태로 USB 설치를 하지 마세요. 기기를 분리해 PC에서 진행합니다.",
+      "OTA 메뉴는 SHIFTER 설정 모드에만 있습니다. BRIDGE 모드에서는 먼저 BRIDGE 모드를 끄세요.",
+      "새 버전이 나오면 이 페이지의 빌드 날짜와 파일이 바뀝니다. 기기 화면의 '펌웨어 빌드 날짜'와 비교해 최신인지 확인하세요.",
+      "다운로드한 파일이 손상됐는지 확인하려면 SHA-256 값을 비교하세요. (Windows: PowerShell에서 Get-FileHash 파일이름.bin)"
     ]
   }
 ];

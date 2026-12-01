@@ -342,6 +342,46 @@
     return `<p class="gs-title">${esc(t.slice(0, i))}</p><p>${nl2br(t.slice(i + 1))}</p>`;
   }
 
+  // ---------- 펌웨어 웹 설치 (ESP Web Tools) ----------
+  const ESP_WEB_TOOLS = "https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module";
+
+  function loadEspWebTools() {
+    if (loadEspWebTools.done) return;
+    loadEspWebTools.done = true;
+    const sc = document.createElement("script");
+    sc.type = "module";
+    sc.src = ESP_WEB_TOOLS;
+    document.head.appendChild(sc);
+  }
+
+  function flasherHtml(f) {
+    const serialOk = "serial" in navigator;
+    return `<div class="flasher">
+      <div class="fl-head">
+        <div><b>${esc(f.name || "펌웨어")}</b><span class="fl-meta">빌드 ${esc(f.build || "")}</span></div>
+        ${f.size ? `<span class="fl-size">${esc(f.size)}</span>` : ""}
+      </div>
+      <div class="fl-grid">
+        <div class="fl-box">
+          <div class="fl-title"><span class="fl-no">USB</span>기기를 연결해 바로 설치</div>
+          <p>PC의 <b>Chrome</b> 또는 <b>Edge</b>에서 USB-C 케이블로 연결해 설치합니다. 처음 설치, 고장 복구에 씁니다.</p>
+          <esp-web-install-button manifest="${esc(f.manifest)}">
+            <button slot="activate" class="btn block" type="button">기기 연결하고 설치</button>
+            <div slot="unsupported" class="fl-warn">이 브라우저는 USB 설치를 지원하지 않습니다. PC의 Chrome 또는 Edge에서 이 페이지를 열어 주세요. (휴대폰·Safari·Firefox 불가)</div>
+            <div slot="not-allowed" class="fl-warn">USB 설치는 https 주소에서만 됩니다. azure93.github.io 주소로 열어 주세요.</div>
+          </esp-web-install-button>
+          ${serialOk ? "" : '<p class="fl-note">지금 브라우저에서는 USB 설치 버튼이 나오지 않습니다. PC의 Chrome·Edge에서 열어 주세요.</p>'}
+        </div>
+        <div class="fl-box">
+          <div class="fl-title"><span class="fl-no">OTA</span>펌웨어 파일만 받기</div>
+          <p>기기 설정 화면의 <b>펌웨어 업데이트(OTA)</b>에 올릴 파일입니다. 휴대폰에서도 받을 수 있습니다.</p>
+          <a class="btn ghost block" href="${esc(f.firmware)}" download="${esc(f.downloadName || "firmware.bin")}">펌웨어 다운로드 (.bin)</a>
+          ${f.sha256 ? `<p class="fl-hash">SHA-256 <code>${esc(f.sha256)}</code></p>` : ""}
+        </div>
+      </div>
+    </div>`;
+  }
+
   function renderGuideList() {
     app.innerHTML = `<div class="wrap">
       <h1>설명서</h1>
@@ -384,6 +424,8 @@
       <a class="back" href="#/guide">← 설명서 목록</a>
       <h1>${esc(g.title)}</h1>
       ${g.summary ? `<p class="muted">${esc(g.summary)}</p>` : ""}
+      ${g.notice ? `<div class="notice warn">${nl2br(g.notice)}</div>` : ""}
+      ${g.flasher ? flasherHtml(g.flasher) : ""}
       ${related.length ? `<div class="chips">${related.map((p) => `<a class="chip" href="#/product/${encodeURIComponent(p.id)}">${esc(p.name)}</a>`).join("")}</div>` : ""}
       ${g.highlights && g.highlights.length ? `<div class="hl-grid">${g.highlights.map((h) => `
         <div class="hl">
@@ -411,6 +453,7 @@
       ${disclaimerLine()}
       <a class="btn ghost block mt24" href="#/guide">다른 설명서 보기</a>
     </div>`;
+    if (g.flasher) loadEspWebTools();
   }
 
   // ---------- 화면: 장바구니 ----------
