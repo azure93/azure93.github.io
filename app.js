@@ -382,6 +382,19 @@
     </div>`;
   }
 
+  // 단계 목록 (묶음마다 1번부터 번호)
+  function stepsHtml(steps) {
+    if (!steps.length) return "";
+    return `<ol class="guide-steps">${steps.map((st, i) => `
+      <li>
+        <div class="gs-no">${i + 1}</div>
+        <div class="gs-body">
+          ${stepText(st.text)}
+          ${st.image ? `<figure class="gs-img${st.phone ? " phone" : ""}">${imgTag(st.image, st.caption || "단계 " + (i + 1))}${st.caption ? `<figcaption>${esc(st.caption)}</figcaption>` : ""}</figure>` : ""}
+        </div>
+      </li>`).join("")}</ol>`;
+  }
+
   function renderGuideList() {
     app.innerHTML = `<div class="wrap">
       <h1>설명서</h1>
@@ -394,7 +407,7 @@
               <h3>${esc(g.title)}</h3>
               ${g.summary ? `<p class="muted small">${esc(g.summary)}</p>` : ""}
               <div class="guide-meta">
-                <span>${(g.steps || []).length}단계</span>
+                <span>${(g.steps || []).length + (g.stepSets || []).reduce((n, x) => n + (x.steps || []).length, 0)}단계</span>
                 ${g.video ? "<span>영상</span>" : ""}
                 ${g.pdf ? "<span>PDF</span>" : ""}
               </div>
@@ -437,17 +450,13 @@
       ${g.pdf ? `<a class="btn ghost block mt8" href="${esc(g.pdf)}" target="_blank" rel="noopener">PDF 설명서 열기</a>` : ""}
       ${g.parts && g.parts.length ? `<div class="box"><div class="box-title">준비물 · 구성품</div><ul class="parts">${g.parts.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
       ${g.sectionsFirst ? sectionsHtml : ""}
-      ${g.steps && g.steps.length ? '<h2 class="steps-title">순서</h2>' : ""}
-      ${g.steps && g.steps.length ? `<ol class="guide-steps">
-        ${g.steps.map((s, i) => `
-          <li>
-            <div class="gs-no">${i + 1}</div>
-            <div class="gs-body">
-              ${stepText(s.text)}
-              ${s.image ? `<figure class="gs-img${s.phone ? " phone" : ""}">${imgTag(s.image, s.caption || "단계 " + (i + 1))}${s.caption ? `<figcaption>${esc(s.caption)}</figcaption>` : ""}</figure>` : ""}
-            </div>
-          </li>`).join("")}
-      </ol>` : ""}
+      ${g.steps && g.steps.length ? '<h2 class="steps-title">순서</h2>' + stepsHtml(g.steps) : ""}
+      ${(g.stepSets || []).map((set) => `
+        <section class="step-set">
+          <h2 class="steps-title">${esc(set.title || "")}</h2>
+          ${set.intro ? `<p class="set-intro">${nl2br(set.intro)}</p>` : ""}
+          ${stepsHtml(set.steps || [])}
+        </section>`).join("")}
       ${g.sectionsFirst ? "" : sectionsHtml}
       ${g.tips && g.tips.length ? `<div class="notice"><b>주의사항</b><ul class="tips">${g.tips.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>` : ""}
       ${disclaimerLine()}

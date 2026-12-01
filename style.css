@@ -386,6 +386,8 @@ esp-web-install-button:not(:defined) [slot="not-allowed"] { display: none; }
 .kv-row.single { grid-template-columns: 1fr; }
 .steps-title { font-size: 20px; font-weight: 800; margin: 32px 0 0; display: flex; align-items: center; gap: 10px; }
 .steps-title::before { content: ""; width: 6px; height: 20px; border-radius: 3px; background: var(--accent); }
+.step-set + .step-set { margin-top: 36px; padding-top: 4px; border-top: 1px dashed var(--line); }
+.set-intro { margin: 10px 0 0; font-size: 14px; color: var(--text2); line-height: 1.65; background: var(--accent-soft); border-radius: 12px; padding: 12px 14px; }
 .guide-steps { list-style: none; padding: 0; margin: 18px 0 24px; position: relative; }
 .guide-steps li { position: relative; display: flex; gap: 16px; padding-bottom: 24px; }
 .guide-steps li:not(:last-child)::before { content: ""; position: absolute; left: 19px; top: 44px; bottom: 4px; width: 2px; background: var(--line); }
