@@ -1,79 +1,109 @@
 // ============================================================
 //  상품 데이터
 //  - 상품 추가: { ... } 블록 하나를 복사해 붙여넣고 값만 바꾸세요. (블록 사이 쉼표 주의)
-//  - id: 영문/숫자/하이픈, 상품끼리 겹치면 안 됨
+//  - id: 영문/숫자/하이픈, 상품끼리 겹치면 안 됨 (guides.js 의 products 에도 이 id 를 씀)
 //  - images: 첫 장이 목록 대표 이미지. 2장 이상이면 상세에 썸네일 표시
-//  - options: 옵션 그룹 자유롭게 추가/삭제. add = 추가금액, image = 선택 시 큰 사진 변경
+//  - options: 옵션 그룹 자유롭게 추가/삭제. add = 추가금액(빼려면 음수), image = 선택 시 큰 사진 변경
 //  - 품절: 상품에 soldOut: true / 선택지에 soldOut: true
 //  - description, notice 안에서 \n 은 줄바꿈
 // ============================================================
 window.PRODUCTS = [
   {
-    id: "console-2",
-    name: "센터콘솔 시프터 2구",
-    subtitle: "하이랜드 · 주니퍼 Y 용",
+    id: "s3xy-shifter",
+    name: "S3XY SHIFTER",
+    subtitle: "스토크(레버)형 3버튼 · S3XY Commander용",
     badge: "NEW",
-    price: 31000,
-    images: [],                 // 예: ["images/console2-1.jpg", "images/console2-2.jpg"]
-    description: "센터콘솔에 장착하는 시프터입니다.\n시프터와 버튼 2구로 구성되어 있습니다.",
-    notice: "구매 전 꼭 확인해주세요.\n차량 연식/옵션에 따라 장착이 불가할 수 있습니다.",
-    details: [
-      "소재: PETG",
-      "제작 방식: 주문 후 3D 프린팅 제작",
-      "제작 기간: 입금 확인 후 순차 제작 (약 3~7일)",
-      "3D 프린팅 특성상 적층 무늬가 있을 수 있습니다."
+    price: 31000,                       // 임시 가격
+    images: [
+      "images/guides/s3xy-shifter-usage-cover.png",
+      "images/guides/s3xy-shifter-settings.png"
     ],
-    descImages: [],             // 상세 하단 긴 이미지 (예: ["images/detail-1.jpg"])
+    description:
+      "S3XY Commander에 무선(BLE) 버튼으로 연결되는 3버튼 시프터입니다.\n" +
+      "3D 프린터로 스토크(레버) 모양을 그대로 살려, 평평한 버튼보다 손끝에 닿는 입력 감각이 확실합니다.\n\n" +
+      "한 번·두 번·길게 누르기 신호를 버튼 3개에 하나씩 나눠 담아, 기다림 없이 누르는 즉시 Commander로 신호가 전송됩니다. " +
+      "각 신호에 어떤 차량 기능을 실행할지는 S3XY 앱에서 자유롭게 지정할 수 있습니다.\n\n" +
+      "Wi-Fi로 접속하는 한국어 웹 설정 화면에서 LED와 버튼 동작(길게 누르는 시간, 뗄 때 보내기 등)을 바꾸고, 펌웨어도 무선(OTA)으로 업데이트할 수 있습니다.",
+    notice: "구매 전 꼭 확인해주세요.\nS3XY Commander(별매)가 장착된 차량에서만 사용할 수 있습니다. 이 제품은 Commander에 'S3XY 버튼'으로 등록되어 동작합니다.",
+    details: [
+      "호환: S3XY Commander(별매)가 장착된 테슬라 — Commander의 S3XY 버튼으로 등록",
+      "구성: ESP32-C3 Super Mini + 전용 PCB(20 × 34mm), 버튼 3개, 상태 LED, 3D 프린팅 케이스·레버",
+      "버튼 동작: 버튼 1 = 한 번 누름 / 버튼 2 = 두 번 누름 / 버튼 3 = 길게 누름 신호 (기능은 S3XY 앱에서 지정)",
+      "길게 누르기: 버튼 1·2(3초) LED 켜기·끄기, 버튼 3(3.5초) 설정 모드, 버튼 3 + 버튼 1 함께(3.5초) 버튼/LED 설정 초기화",
+      "설정: Wi-Fi 'S3XYSHIFTER' 접속 → 192.168.0.1 한국어 웹 설정 화면 (장치 상태, LED·버튼 설정, 백업/복원, 로그)",
+      "업데이트: 웹 설정 화면에서 OTA, 또는 설명서 페이지에서 PC로 USB 설치",
+      "절전: Commander 연결 없이 10분이 지나면 절전, 버튼을 누르면 다시 켜짐",
+      "전원: 차량 USB-C 포트",
+      "숨김 기능: S3XY-BRIDGE 모드(휴대폰 Wi-Fi 계기판·차량 제어) — 개발 중인 기능으로, 표시 기능이 완벽하지 않을 수 있습니다",
+      "제작: 주문 후 FDM 3D 프린팅·조립. 적층 무늬가 있을 수 있으며 사출품 같은 마감은 아닙니다",
+      "구성 옵션: 완제품(조립·펌웨어 설치 완료) / DIY 키트(직접 조립, 펌웨어는 설명서 페이지에서 USB 설치)"
+    ],
+    descImages: [],
     options: [
       {
-        name: "본체 색상",
+        name: "레버 색상",
         choices: [
           { label: "블랙", add: 0 },
-          { label: "화이트", add: 0 }
+          { label: "화이트", add: 0 },
+          { label: "레드", add: 0 }
         ]
       },
       {
-        name: "시프터 색상",
+        name: "구성",
         choices: [
-          { label: "반투명", add: 0 },
-          { label: "블랙", add: 0 },
-          { label: "레드", add: 1000 }
+          { label: "완제품 (조립·펌웨어 설치 완료)", add: 0 },
+          { label: "DIY 키트 (직접 조립)", add: 0 }      // 가격 차이가 정해지면 add 값 수정 (예: -5000)
         ]
       }
     ]
   },
 
   {
-    id: "console-3",
-    name: "센터콘솔 시프터 3구",
-    subtitle: "하이랜드 · 주니퍼 Y 용",
+    id: "s3xy-toggle-switch",
+    name: "S3XY TOGGLE SWITCH",
+    subtitle: "세로형 토글 레버 · 자석 클릭감 · S3XY Commander용",
     badge: "NEW",
-    price: 32000,
-    images: [],
-    description: "시프터와 버튼 3구로 구성되어 있습니다.",
-    details: [
-      "소재: PETG",
-      "제작 방식: 주문 후 3D 프린팅 제작"
+    price: 31000,                       // 임시 가격
+    images: [
+      "images/guides/s3xy-shifter-usage-cover.png",
+      "images/guides/s3xy-shifter-settings.png"
     ],
+    description:
+      "S3XY SHIFTER와 같은 기능을 세로형 토글 레버로 만든 버전입니다.\n" +
+      "레버 3개가 바닥면과 90°로 서 있어, 토글 스위치를 젖히듯 손가락으로 툭 밀어 입력합니다.\n\n" +
+      "레버마다 네오디움 자석 2개가 들어가 '딸깍' 하는 확실한 클릭감을 주고, 레버 축은 Ø3 황동관을 사용했습니다. " +
+      "레버 아래 택트 스위치(5 × 5 × 6)가 바닥에 끼워져 입력을 받습니다.\n\n" +
+      "한 번·두 번·길게 누르기 신호, 한국어 웹 설정 화면, OTA 업데이트 등 소프트웨어는 S3XY SHIFTER와 똑같습니다.",
+    notice: "구매 전 꼭 확인해주세요.\nS3XY Commander(별매)가 장착된 차량에서만 사용할 수 있습니다. 이 제품은 Commander에 'S3XY 버튼'으로 등록되어 동작합니다.",
+    details: [
+      "호환: S3XY Commander(별매)가 장착된 테슬라 — Commander의 S3XY 버튼으로 등록",
+      "구조: 세로형 레버 3개(바닥면과 90°), Ø3 황동관 축, 레버마다 Ø6 × 3T 네오디움 자석 2개로 클릭감, 택트 스위치 5 × 5 × 6 바닥 끼움",
+      "전자부: ESP32-C3 Super Mini + 전용 PCB(20 × 34mm), 상태 LED — S3XY SHIFTER와 동일",
+      "레버 동작: 레버 1 = 한 번 누름 / 레버 2 = 두 번 누름 / 레버 3 = 길게 누름 신호 (기능은 S3XY 앱에서 지정)",
+      "설정: Wi-Fi 'S3XYSHIFTER' 접속 → 192.168.0.1 한국어 웹 설정 화면",
+      "업데이트: 웹 설정 화면에서 OTA, 또는 설명서 페이지에서 PC로 USB 설치 (S3XY-SHIFTER-BRIDGE 펌웨어 공용)",
+      "전원: 차량 USB-C 포트",
+      "숨김 기능: S3XY-BRIDGE 모드 — 개발 중인 기능으로, 표시 기능이 완벽하지 않을 수 있습니다",
+      "제작: 주문 후 FDM 3D 프린팅·조립. 적층 무늬가 있을 수 있으며 사출품 같은 마감은 아닙니다",
+      "구성 옵션: 완제품(조립·펌웨어 설치 완료) / DIY 키트(직접 조립, 펌웨어는 설명서 페이지에서 USB 설치)"
+    ],
+    descImages: [],
     options: [
       {
-        name: "본체 색상",
+        name: "레버 색상",
         choices: [
           { label: "블랙", add: 0 },
-          { label: "화이트", add: 0 }
+          { label: "화이트", add: 0 },
+          { label: "레드", add: 0 }
+        ]
+      },
+      {
+        name: "구성",
+        choices: [
+          { label: "완제품 (조립·펌웨어 설치 완료)", add: 0 },
+          { label: "DIY 키트 (직접 조립)", add: 0 }      // 가격 차이가 정해지면 add 값 수정 (예: -5000)
         ]
       }
     ]
-  },
-
-  {
-    id: "valve-remover",
-    name: "타이어 에어밸브캡 리무버",
-    subtitle: "전 차종",
-    badge: "",
-    price: 5000,
-    images: [],
-    description: "에어밸브캡을 손쉽게 분리할 수 있는 도구입니다.",
-    options: []
   }
 ];

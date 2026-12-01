@@ -3,7 +3,6 @@
 //  - 설명서 추가: { ... } 블록을 복사해서 붙여넣고 값만 바꾸세요. (블록 사이 쉼표 주의)
 //  - id       : 영문/숫자/하이픈, 겹치면 안 됨 (주소 #/guide/id 에 쓰임)
 //  - products : 이 설명서가 해당하는 상품 id 목록 → 그 상품 상세 페이지에 "설명서" 버튼이 생김
-//               (products.js 에 S3XY-SHIFTER 상품을 만들면 그 id 를 여기에 적으세요)
 //  - cover    : 목록에 보이는 대표 이미지 (없으면 "")
 //  - video    : 유튜브 주소 (없으면 "")
 //  - pdf      : PDF 설명서 파일 경로 (없으면 "")
@@ -29,7 +28,7 @@ window.GUIDES = [
     sectionsFirst: true,       // 정리표(핀 연결표)를 순서보다 먼저 보여 줌
     title: "S3XY-SHIFTER 조립법",
     summary: "ESP32-C3 Super Mini에 버튼 3개와 LED를 연결하고, 펌웨어를 올린 뒤 S3XY Commander에 버튼으로 등록하는 과정입니다.",
-    products: [],
+    products: ["s3xy-shifter", "s3xy-toggle-switch"],
     cover: "images/guides/s3xy-shifter-assembly-cover.png",
     video: "",
     pdf: "",
@@ -106,7 +105,7 @@ window.GUIDES = [
         text: "장치의 Wi-Fi에 접속하면 앱 설치 없이 휴대폰 브라우저에서 장치 상태를 확인하고, LED와 버튼 동작(길게 누르는 시간, 뗄 때 보내기 등)을 한국어 화면으로 바로 바꿀 수 있습니다."
       }
     ],
-    products: [],
+    products: ["s3xy-shifter", "s3xy-toggle-switch"],
     cover: "images/guides/s3xy-shifter-usage-cover.png",
     video: "",
     pdf: "",
@@ -181,7 +180,7 @@ window.GUIDES = [
     title: "S3XY-BRIDGE 사용법 (개발 중)",
     notice: "S3XY-BRIDGE는 아직 개발 중인 기능입니다.\n계기판·차량 상태 등 표시 기능이 완벽하지 않을 수 있으며, 일부 값이 실제와 다르거나 늦게 표시될 수 있습니다. 표시 값에만 의존해 운전하지 마시고, 업데이트로 계속 개선될 예정입니다.",
     summary: "장치를 Wi-Fi 계기판으로 바꿔 휴대폰에서 속도·기어·배터리·문 상태를 보고 차량을 제어하는 숨김 기능입니다.",
-    products: [],
+    products: ["s3xy-shifter", "s3xy-toggle-switch"],
     cover: "images/guides/s3xy-bridge-cluster.png",
     video: "",
     pdf: "",
@@ -414,7 +413,7 @@ window.GUIDES = [
     title: "S3XY-SHIFTER-BRIDGE 펌웨어 설치 · 업데이트",
     summary: "PC 브라우저에서 기기를 USB로 연결해 바로 설치하거나, 펌웨어 파일(.bin)만 받아 기기 설정 화면에서 Wi-Fi(OTA)로 업데이트할 수 있습니다.",
     notice: "펌웨어에 포함된 S3XY-BRIDGE 모드는 아직 개발 중입니다.\n계기판·차량 상태 등 표시 기능이 완벽하지 않을 수 있습니다. S3XY-SHIFTER(버튼) 기능은 그대로 사용할 수 있습니다.",
-    products: [],
+    products: ["s3xy-shifter", "s3xy-toggle-switch"],
     cover: "images/guides/s3xy-firmware-cover.png",
     video: "",
     pdf: "",
