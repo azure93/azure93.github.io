@@ -366,7 +366,10 @@ main { min-height: 70vh; }
 esp-web-install-button { display: block; }
 esp-web-install-button:not(:defined) [slot="unsupported"],
 esp-web-install-button:not(:defined) [slot="not-allowed"] { display: none; }
-.hl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 8px 0 18px; }
+.hl-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin: 8px 0 18px; }
+.hl-grid > .hl { grid-column: span 2; }
+.hl-grid > .hl:nth-child(3n+1):nth-last-child(2), .hl-grid > .hl:nth-child(3n+2):last-child { grid-column: span 3; }   /* 마지막 줄이 2개면 반씩 */
+.hl-grid > .hl:nth-child(3n+1):last-child { grid-column: 1 / -1; }
 .hl { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
 .hl-icon { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; background: var(--accent-soft); font-size: 20px; margin-bottom: 10px; }
 .hl b { display: block; font-size: 15px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 4px; }
@@ -437,6 +440,7 @@ esp-web-install-button:not(:defined) [slot="not-allowed"] { display: none; }
   .gs-body { padding: 12px 14px; }
   .kv-row { grid-template-columns: 1fr; gap: 2px; }
   .hl-grid { grid-template-columns: 1fr; }
+  .hl-grid > .hl { grid-column: auto !important; }
   .fl-grid { grid-template-columns: 1fr; }
   .hero-inner::after { width: 160px; height: 160px; right: -50px; bottom: -50px; }
   .grid { gap: 12px; }

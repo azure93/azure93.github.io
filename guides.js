@@ -304,6 +304,33 @@ window.GUIDES = [
     id: "s3xy-overlay-usage",
     title: "S3XY Overlay 사용법 (안드로이드)",
     summary: "S3XY Commander에 블루투스로 직접 연결해 속도·FSD 상태·배터리·도어 같은 차량 정보를 다른 앱(내비 등) 위에 떠 있는 작은 창으로 보여 주는 안드로이드 앱입니다.",
+    highlights: [
+      {
+        icon: "🚗",
+        title: "내 맘대로 미니 계기판",
+        text: "S3XY Commander와 블루투스로 직접 연결해, 고른 차량 정보(속도·FSD 상태·배터리·도어 등)를 내비 같은 다른 앱 위에 작은 계기판으로 띄웁니다. 위치·글자·색·아이콘 크기까지 원하는 대로 바꿀 수 있습니다."
+      },
+      {
+        icon: "🧭",
+        title: "목적지 자동 연동",
+        text: "테슬라 차량에서 목적지를 정하면 지금 실행 중인 내비 앱(티맵·네이버 지도·카카오맵)의 길안내로 자동으로 넘겨 줍니다."
+      },
+      {
+        icon: "📸",
+        title: "과속카메라 자동 감속",
+        text: "FSD로 주행 중 과속카메라 구간에 들어서면 속도 단계를 표준(Standard)으로 낮추고, 지나면 원래 단계로 되돌립니다."
+      },
+      {
+        icon: "🔀",
+        title: "공식 앱과 충돌 방지",
+        text: "S3XY Gadgets for Tesla가 실행되면 자동으로 종료되어, 한 번에 한 앱만 연결되는 Commander를 공식 앱에 바로 넘겨 줍니다."
+      },
+      {
+        icon: "⚙️",
+        title: "Tasker · MacroDroid 연동",
+        text: "Intent를 지원해 외부 자동화 앱에서 오버레이 켜기·설정 열기·종료를 호출할 수 있습니다. 예: 차 블루투스에 연결되면 자동 실행."
+      }
+    ],
     products: [],
     cover: "images/guides/overlay-cover.jpg",
     video: "",
