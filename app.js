@@ -203,7 +203,7 @@
         <div class="hero-inner">
           ${CFG.logoImage ? `<img class="hero-logo" src="${esc(CFG.logoImage)}" alt="" data-hide-on-error>` : ""}
           ${CFG.heroText ? `<span class="eyebrow">${esc(CFG.heroText)}</span>` : ""}
-          <h1>${esc(CFG.tagline || "")}</h1>
+          <h1>${nl2br(CFG.tagline || "")}</h1>
           ${CFG.heroSub ? `<p>${nl2br(CFG.heroSub)}</p>` : ""}
         </div>
       </section>
@@ -794,7 +794,7 @@
     el.replaceWith(s);
   }, true);
 
-  document.title = (CFG.shopName || "SHOP") + (CFG.tagline ? " | " + CFG.tagline : "");
+  document.title = (CFG.shopName || "SHOP") + (CFG.tagline ? " | " + String(CFG.tagline).replace(/\s*\n\s*/g, " ") : "");
   const logo = $("#logo");
   if (CFG.logoImage) logo.innerHTML = `<img src="${esc(CFG.logoImage)}" alt="${esc(CFG.shopName || "")}">`;
   else logo.innerHTML = `<span class="logo-text">${esc(CFG.shopName || "SHOP")}</span>`;
