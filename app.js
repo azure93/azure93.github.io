@@ -82,16 +82,98 @@
     }
   }
 
+  // ---------- 재고 (stock.js) ----------
+  const STOCK = window.STOCK || {};
+  const STOCK_MSG = window.STOCK_MESSAGE || "현재 재고가 없습니다.\n빠른 시일 내에 재고를 확인하겠습니다.";
+  const STOCK_URL = CFG.stockUrl || CFG.lookupUrl || "";
+  let serverOrders = null;   // 시트에서 받은 주문 [{t, items:[[상품명, 수량]]}]
+  let serverAt = 0;          // 시트 값을 받은 시각 (이후 이 브라우저 주문은 따로 더함)
+
+  // "2026-12-02 13:00" → 한국 시간 기준 ms
+  function sinceMs(s) {
+    const m = String(s || "").match(/(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?/);
+    if (!m) return 0;
+    const p2 = (n) => String(n).padStart(2, "0");
+    const t = Date.parse(`${m[1]}-${p2(m[2])}-${p2(m[3])}T${p2(m[4] || 0)}:${m[5] || "00"}:00+09:00`);
+    return isNaN(t) ? 0 : t;
+  }
+
+  // 이 브라우저에 저장된 주문 중 from 이후 수량
+  function localSold(pid, from) {
+    return store.get(ORDERS_KEY, []).reduce((a, o) => {
+      if (!o.lines || !(Date.parse(o.at) >= from)) return a;
+      return a + o.lines.filter((l) => l.pid === pid).reduce((x, l) => x + (l.qty || 0), 0);
+    }, 0);
+  }
+
+  // 남은 재고 (재고 관리 안 하는 상품은 Infinity)
+  function stockLeft(pid) {
+    const st = STOCK[pid];
+    if (!st || typeof st.qty !== "number") return Infinity;
+    const p = findProduct(pid);
+    const from = sinceMs(st.since);
+    let sold;
+    if (serverOrders) {
+      sold = serverOrders.reduce((a, o) => {
+        if (o.t < from) return a;
+        return a + o.items.filter((it) => p && it[0] === p.name).reduce((x, it) => x + (Number(it[1]) || 0), 0);
+      }, 0) + localSold(pid, Math.max(from, serverAt));
+    } else {
+      sold = localSold(pid, from);
+    }
+    return Math.max(0, st.qty - sold);
+  }
+
+  const isSoldOut = (p) => !!p.soldOut || stockLeft(p.id) <= 0;
+
+  // 시트에서 판매 수량 받기 (lookupUrl 이 있을 때만)
+  async function fetchStock() {
+    if (!STOCK_URL || !Object.keys(STOCK).length) return false;
+    try {
+      const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = ctl ? setTimeout(() => ctl.abort(), 8000) : 0;
+      const url = STOCK_URL + (STOCK_URL.indexOf("?") === -1 ? "?" : "&") + "mode=stock&_=" + Date.now();
+      const d = await fetch(url, ctl ? { signal: ctl.signal } : {}).then((r) => r.json());
+      if (timer) clearTimeout(timer);
+      if (!d || !d.ok || !Array.isArray(d.orders)) return false;
+      serverOrders = d.orders;
+      serverAt = Date.now();
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // 장바구니 상품별 수량 합계가 재고를 넘는지
+  function stockProblems(lines) {
+    const need = {};
+    lines.forEach((l) => { need[l.p.id] = (need[l.p.id] || 0) + l.c.qty; });
+    return Object.keys(need)
+      .map((pid) => ({ p: findProduct(pid), need: need[pid], left: findProduct(pid).soldOut ? 0 : stockLeft(pid) }))
+      .filter((x) => x.need > x.left);
+  }
+
+  function stockLine(p) {
+    if (p.soldOut) return "";
+    const left = stockLeft(p.id);
+    if (left === Infinity) return "";
+    if (left <= 0) return "";
+    return `<p class="stock-left${left <= 3 ? " low" : ""}">남은 수량 <b>${left}개</b></p>`;
+  }
+
   function stepper(val) {
     return `<div class="stepper"><button type="button" data-d="-1" aria-label="감소">−</button><span>${val}</span><button type="button" data-d="1" aria-label="증가">+</button></div>`;
   }
 
-  function bindStepper(el, onChange) {
+  function bindStepper(el, onChange, maxFn) {
     const span = el.querySelector("span");
     el.addEventListener("click", (e) => {
       const b = e.target.closest("button");
       if (!b) return;
-      const v = Math.max(1, Math.min(99, Number(span.textContent) + Number(b.dataset.d)));
+      const max = Math.max(1, Math.min(99, maxFn ? maxFn() : 99));
+      const want = Number(span.textContent) + Number(b.dataset.d);
+      if (want > max && Number(b.dataset.d) > 0) { toast(`남은 수량이 ${max}개입니다`); return; }
+      const v = Math.max(1, Math.min(max, want));
       span.textContent = v;
       onChange(v);
     });
@@ -189,7 +271,7 @@
         <div class="thumb">
           ${imgTag(p.images && p.images[0], p.name)}
           ${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ""}
-          ${p.soldOut ? '<span class="soldout">품절</span>' : ""}
+          ${isSoldOut(p) ? '<span class="soldout">품절</span>' : ""}
         </div>
         <div class="card-body">
           <h3>${esc(p.name)}</h3>
@@ -255,7 +337,7 @@
           ${imgs.length > 1 ? `<div class="thumbs">${imgs.map((s, i) => `<button type="button" class="tb${i === 0 ? " on" : ""}" data-src="${esc(s)}">${imgTag(s, p.name)}</button>`).join("")}</div>` : ""}
         </div>
         <div class="info">
-          ${p.badge ? `<span class="badge inline">${esc(p.badge)}</span>` : ""}
+          ${isSoldOut(p) ? '<span class="badge inline soldout-badge">품절</span>' : p.badge ? `<span class="badge inline">${esc(p.badge)}</span>` : ""}
           <h1>${esc(p.name)}</h1>
           ${p.subtitle ? `<p class="sub">${esc(p.subtitle)}</p>` : ""}
           <p class="detail-price" id="price">${won(p.price)}</p>
@@ -263,9 +345,11 @@
           ${p.notice ? `<div class="notice">${nl2br(p.notice)}</div>` : ""}
           ${guideLinks}
           ${optHtml}
+          ${isSoldOut(p) ? `<div class="notice soldout-notice"><b>품절</b><br>${nl2br(STOCK_MSG)}</div>` : `
           <div class="qty-row"><span>수량</span>${stepper(1)}</div>
-          <div class="sum-row"><span>합계</span><b id="sum">${won(p.price)}</b></div>
-          ${p.soldOut
+          ${stockLine(p)}
+          <div class="sum-row"><span>합계</span><b id="sum">${won(p.price)}</b></div>`}
+          ${isSoldOut(p)
             ? '<button class="btn block" disabled>품절</button>'
             : '<div class="btn-row"><button type="button" class="btn ghost" id="addCart">장바구니 담기</button><button type="button" class="btn" id="buyNow">바로 구매</button></div>'}
           ${disclaimerLine()}
@@ -302,7 +386,10 @@
       refresh();
     }));
 
-    bindStepper($(".qty-row .stepper"), (v) => { qty = v; refresh(); });
+    // 이미 장바구니에 담긴 수량을 빼고 더 담을 수 있는 수량
+    const canAdd = () => stockLeft(p.id) - cart.filter((c) => c.pid === p.id).reduce((a, c) => a + c.qty, 0);
+    const qtyStepper = $(".qty-row .stepper");
+    if (qtyStepper) bindStepper(qtyStepper, (v) => { qty = v; refresh(); }, () => stockLeft(p.id));
 
     const validate = () => {
       const missing = options.map((o, i) => (sel[o.name] ? -1 : i)).filter((i) => i >= 0);
@@ -310,6 +397,12 @@
       if (missing.length) {
         toast("옵션을 모두 선택해주세요");
         $(`.opt[data-oi="${missing[0]}"]`).scrollIntoView({ behavior: "smooth", block: "center" });
+        return false;
+      }
+      if (isSoldOut(p)) { toast("품절된 상품입니다"); return false; }
+      const room = canAdd();
+      if (qty > room) {
+        toast(room > 0 ? `장바구니에 담긴 수량을 포함해 ${room}개까지 더 담을 수 있어요` : "남은 재고를 이미 장바구니에 모두 담았어요");
         return false;
       }
       return true;
@@ -473,8 +566,13 @@
       return;
     }
     const t = totals(lines);
+    const probs = stockProblems(lines);
+    const probIds = probs.map((x) => x.p.id);
     app.innerHTML = `<div class="wrap narrow">
       <h1>장바구니</h1>
+      ${probs.length ? `<div class="notice warn">${probs.map((x) => x.left <= 0
+        ? `<b>${esc(x.p.name)}</b> 품절 — ${esc(STOCK_MSG.split("\n").pop())}`
+        : `<b>${esc(x.p.name)}</b> 남은 수량은 ${x.left}개입니다. 수량을 줄여주세요.`).join("<br>")}</div>` : ""}
       <div class="cart-list">
         ${lines.map((l) => `
           <div class="cart-item" data-key="${esc(l.c.key)}">
@@ -482,21 +580,23 @@
             <div class="ci-info">
               <b>${esc(l.p.name)}</b>
               ${Object.keys(l.c.sel).length ? `<p class="muted small">${esc(optText(l.c.sel))}</p>` : ""}
-              <p class="small">${won(l.unit)}</p>
+              <p class="small">${won(l.unit)}${probIds.indexOf(l.p.id) !== -1 ? ' <span class="stock-warn">재고 부족</span>' : ""}</p>
               <div class="ci-bottom">${stepper(l.c.qty)}<b>${won(l.sub)}</b></div>
             </div>
             <button type="button" class="ci-del" aria-label="삭제">✕</button>
           </div>`).join("")}
       </div>
       ${summaryBox(t)}
-      <a class="btn block" href="#/checkout">주문하기</a>
+      ${probs.length ? '<button class="btn block" disabled>재고를 확인해주세요</button>' : '<a class="btn block" href="#/checkout">주문하기</a>'}
       <a class="btn ghost block mt8" href="#/">쇼핑 계속하기</a>
     </div>`;
 
     $all(".cart-item").forEach((el) => {
       const key = el.dataset.key;
       const item = cart.find((c) => c.key === key);
-      bindStepper(el.querySelector(".stepper"), (v) => { item.qty = v; saveCart(); renderCart(); });
+      const others = () => cart.filter((c) => c.pid === item.pid && c !== item).reduce((a, c) => a + c.qty, 0);
+      bindStepper(el.querySelector(".stepper"), (v) => { item.qty = v; saveCart(); renderCart(); },
+        () => Math.max(item.qty, stockLeft(item.pid) - others()));
       el.querySelector(".ci-del").addEventListener("click", () => {
         cart = cart.filter((c) => c.key !== key);
         saveCart();
@@ -516,7 +616,7 @@
 
   function renderCheckout() {
     const lines = cartLines();
-    if (!lines.length) { location.hash = "#/cart"; return; }
+    if (!lines.length || stockProblems(lines).length) { location.hash = "#/cart"; return; }
     const t = totals(lines);
     const ex = CFG.extraField;
 
@@ -580,7 +680,21 @@
         return;
       }
       v.phone = formatPhone(v.phone);
-      submitOrder(v, lines, t);
+      const btn = $("#submitBtn");
+      btn.disabled = true;
+      btn.textContent = "재고 확인 중...";
+      // 제출 직전에 최신 재고를 한 번 더 확인
+      fetchStock().then(() => {
+        const probs = stockProblems(lines);
+        if (probs.length) {
+          btn.disabled = false;
+          btn.textContent = "주문서 제출하기";
+          toast("그 사이 재고가 바뀌었어요. 장바구니를 확인해주세요.");
+          location.hash = "#/cart";
+          return;
+        }
+        submitOrder(v, lines, t);
+      });
     });
   }
 
@@ -613,6 +727,7 @@
       name: v.name,
       items,
       total: t.total,
+      lines: lines.map((l) => ({ pid: l.p.id, qty: l.c.qty })),
       at: new Date().toISOString()
     };
 
@@ -762,11 +877,11 @@
   }
 
   // ---------- 라우터 ----------
-  function route() {
+  function route(keepScroll) {
     const parts = location.hash.replace(/^#\/?/, "").split("/");
     const page = parts[0] || "";
     const arg = decodeURIComponent(parts[1] || "");
-    window.scrollTo(0, 0);
+    if (keepScroll !== true) window.scrollTo(0, 0);
     switch (page) {
       case "product": renderProduct(arg); break;
       case "guide": arg ? renderGuide(arg) : renderGuideList(); break;
@@ -853,4 +968,10 @@
   window.addEventListener("hashchange", route);
   updateBadge();
   route();
+  // 시트의 최신 재고를 받으면 목록·상품·장바구니 화면만 다시 그림 (주문서 입력 중엔 건드리지 않음)
+  fetchStock().then((ok) => {
+    if (!ok) return;
+    const page = location.hash.replace(/^#\/?/, "").split("/")[0] || "";
+    if (page === "" || page === "product" || page === "cart") route(true);
+  });
 })();
