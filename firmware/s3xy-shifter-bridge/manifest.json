@@ -1,6 +1,6 @@
 {
   "name": "S3XY-SHIFTER-BRIDGE",
-  "version": "2026.12.02",
+  "version": "2026.12.02.1303",
   "new_install_prompt_erase": true,
   "builds": [
     {
