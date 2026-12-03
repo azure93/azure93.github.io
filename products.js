@@ -62,8 +62,8 @@ window.PRODUCTS = [
 
   {
     id: "s3xy-toggle-switch",
-    name: "EVG TOGGLE SWITCH",
-    oldNames: ["S3XY TOGGLE SWITCH"],                 // 예전 이름 (재고 계산 때 예전 주문도 세기 위함)
+    name: "EVG TOGGLE",
+    oldNames: ["S3XY TOGGLE SWITCH", "EVG TOGGLE SWITCH"],           // 예전 이름 (재고 계산 때 예전 주문도 세기 위함)
     subtitle: "세로형 토글 레버 · 자석 클릭감 · S3XY Commander용",
     badge: "NEW",
     price: 31000,                       // 임시 가격
