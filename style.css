@@ -478,3 +478,6 @@ esp-web-install-button:not(:defined) [slot="not-allowed"] { display: none; }
 .badge.soldout-badge { background: var(--sub); }
 .soldout-notice { margin: 16px 0 12px; }
 .soldout-notice b { font-size: 15px; }
+
+/* 맨 아래 상표·면책 문구 */
+.footer .footer-tm { order: 10; flex-basis: 100%; margin-top: 6px; font-size: 11.5px; line-height: 1.65; color: var(--sub); opacity: .85; word-break: keep-all; }

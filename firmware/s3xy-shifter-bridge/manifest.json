@@ -1,6 +1,6 @@
 {
-  "name": "S3XY-SHIFTER-BRIDGE",
-  "version": "2026.12.02.1303",
+  "name": "EVG-SHIFTER",
+  "version": "2026.12.03.0906",
   "new_install_prompt_erase": true,
   "builds": [
     {

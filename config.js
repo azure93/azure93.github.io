@@ -8,7 +8,15 @@ window.SHOP_CONFIG = {
   heroText: "EV 공작소 · 3D Print & DIY",    // 메인 제목 위 작은 라벨
   heroSub: "주문이 들어오면 직접 프린팅하고 조립해서 보내드려요.\n센터콘솔 시프터부터 차량과 연결되는 기기까지, 손으로 만든 전기차 용품을 만나보세요.", // 메인 제목 아래 설명 (비우면 숨김)
   homeNotice: "",                            // 메인 상품 목록 위 공지 (비우면 숨김, \n 줄바꿈)
-  footerNote: "EV 공작소는 개인이 운영하는 자작품 판매 사이트이며, Tesla, Inc. 및 S3XY Commander 제조사와 관련이 없습니다.",
+  footerNote: "EVG-SHIFTER · EVG TOGGLE SWITCH · EVG 오버레이는 Enhance Ltd.의 S3XY Commander와 함께 쓰도록 만든 호환 제품입니다.",
+  // 맨 아래 상표·면책 문구 (\n 은 줄바꿈)
+  trademarkNote:
+    "면책: TESLA, TESLA MOTORS, MODEL S, MODEL 3, MODEL X, MODEL Y 및 TESLA·T 로고는 Tesla, Inc.의 등록 상표입니다. " +
+    "S3XY, S3XY Commander, S3XY Buttons는 Enhance Ltd.의 상표 또는 제품명입니다.\n" +
+    "EV 공작소는 개인이 운영하는 자작품 판매 사이트로, Tesla, Inc. 및 Enhance Ltd.와 제휴·후원 관계가 없습니다. " +
+    "이 사이트의 제품은 두 회사의 정품이 아니며 두 회사가 만들거나 승인한 제품도 아닙니다.\n" +
+    "이 사이트에서 MODEL 3, MODEL Y, S3XY Commander 등의 이름은 호환되는 차량과 기기를 알리기 위한 목적으로만 사용합니다. " +
+    "그 밖의 모든 상표와 등록 상표는 각 소유자의 자산입니다.",
 
   shippingFee: 3000,                         // 배송비 (원)
   freeShippingOver: 0,                       // 이 금액 이상이면 무료배송 (0 = 사용 안 함)

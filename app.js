@@ -116,7 +116,8 @@
     if (serverOrders) {
       sold = serverOrders.reduce((a, o) => {
         if (o.t < from) return a;
-        return a + o.items.filter((it) => p && it[0] === p.name).reduce((x, it) => x + (Number(it[1]) || 0), 0);
+        const names = p ? [p.name].concat(p.oldNames || []) : [];
+        return a + o.items.filter((it) => names.indexOf(it[0]) !== -1).reduce((x, it) => x + (Number(it[1]) || 0), 0);
       }, 0) + localSold(pid, Math.max(from, serverAt));
     } else {
       sold = localSold(pid, from);
@@ -913,15 +914,21 @@
   const logo = $("#logo");
   if (CFG.logoImage) logo.innerHTML = `<img src="${esc(CFG.logoImage)}" alt="${esc(CFG.shopName || "")}">`;
   else logo.innerHTML = `<span class="logo-text">${esc(CFG.shopName || "SHOP")}</span>`;
-  $("#footerText").textContent = "© " + new Date().getFullYear() + " " + (CFG.shopName || "");
+  $("#footerText").textContent = "Copyright © " + new Date().getFullYear() + " " + (CFG.shopName || "") + ". All Rights Reserved.";
   $("#footerNote").textContent = CFG.footerNote || "";
+  if (CFG.trademarkNote) {
+    const tm = document.createElement("p");
+    tm.className = "footer-tm";
+    tm.innerHTML = nl2br(CFG.trademarkNote);
+    $(".footer").appendChild(tm);
+  }
   if (DISC) {
     const fl = document.createElement("p");
     fl.innerHTML = `<a class="footer-link" href="#/notice">${esc(DISC.title || "구매 전 유의사항")}</a>`;
     $(".footer").appendChild(fl);
   }
 
-  // ---------- 화면 테마 (S3XY Overlay 앱과 같은 시스템 / 라이트 / 다크) ----------
+  // ---------- 화면 테마 (EVG 오버레이 앱과 같은 시스템 / 라이트 / 다크) ----------
   const THEME_KEY = "shop_theme";
   const THEME_MODES = ["system", "light", "dark"];
   const THEME_LABEL = { system: "시스템 설정", light: "라이트", dark: "다크" };
