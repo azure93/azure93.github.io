@@ -484,6 +484,7 @@
         <div class="gs-no">${i + 1}</div>
         <div class="gs-body">
           ${stepText(st.text)}
+          ${st.link && st.link.href ? `<a class="gs-link" href="${esc(st.link.href)}">${esc(st.link.text || "바로가기")} →</a>` : ""}
           ${st.image ? `<figure class="gs-img${st.phone ? " phone" : ""}">${imgTag(st.image, st.caption || "단계 " + (i + 1))}${st.caption ? `<figcaption>${esc(st.caption)}</figcaption>` : ""}</figure>` : ""}
         </div>
       </li>`).join("")}</ol>`;
@@ -511,7 +512,7 @@
     </div>`;
   }
 
-  function renderGuide(id) {
+  function renderGuide(id, anchor) {
     const g = GUIDES.find((x) => x.id === id);
     if (!g) { renderGuideList(); return; }
     const vid = youtubeId(g.video);
@@ -546,7 +547,7 @@
       ${g.sectionsFirst ? sectionsHtml : ""}
       ${g.steps && g.steps.length ? '<h2 class="steps-title">순서</h2>' + stepsHtml(g.steps) : ""}
       ${(g.stepSets || []).map((set) => `
-        <section class="step-set">
+        <section class="step-set"${set.id ? ` id="set-${esc(set.id)}"` : ""}>
           <h2 class="steps-title">${esc(set.title || "")}</h2>
           ${set.intro ? `<p class="set-intro">${nl2br(set.intro)}</p>` : ""}
           ${stepsHtml(set.steps || [])}
@@ -557,6 +558,11 @@
       <a class="btn ghost block mt24" href="#/guide">다른 설명서 보기</a>
     </div>`;
     if (g.flasher) loadEspWebTools();
+    // #/guide/설명서id/묶음id → 그 묶음으로 스크롤
+    if (anchor) {
+      const el = document.getElementById("set-" + anchor);
+      if (el) setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+    }
   }
 
   // ---------- 화면: 장바구니 ----------
@@ -885,7 +891,7 @@
     if (keepScroll !== true) window.scrollTo(0, 0);
     switch (page) {
       case "product": renderProduct(arg); break;
-      case "guide": arg ? renderGuide(arg) : renderGuideList(); break;
+      case "guide": arg ? renderGuide(arg, decodeURIComponent(parts[2] || "")) : renderGuideList(); break;
       case "cart": renderCart(); break;
       case "checkout": renderCheckout(); break;
       case "done": renderDone(); break;
