@@ -100,8 +100,8 @@ window.GUIDES = [
       name: "EVG-SHIFTER",
       build: "2026-12-04 20:16",
       size: "1.13 MB",
-      manifest: "firmware/s3xy-shifter-bridge/manifest.json",
-      firmware: "firmware/s3xy-shifter-bridge/firmware.bin",
+      manifest: "firmware/EVG-SHIFTER/manifest.json",
+      firmware: "firmware/EVG-SHIFTER/firmware.bin",
       downloadName: "EVG-SHIFTER_2026-12-04.bin",
       sha256: "067e8d957ee755d538ab3c6de9a483d448eebd6f31bba8c2677137ad20c0052b"
     },
@@ -198,7 +198,7 @@ window.GUIDES = [
         steps: [
           {
             text: "설치 파일을 내려받아 압축을 풉니다.\n아래 버튼으로 EVG-SHIFTER_flasher.zip(약 11MB)을 받은 뒤, 마우스 오른쪽 → '압축 풀기'로 폴더째 풉니다.\n폴더 안에 flash.bat, esptool.exe, bootloader.bin, partitions.bin, boot_app0.bin, firmware.bin, HOWTO.txt가 있어야 합니다. 파일 이름을 바꾸거나 따로 빼내지 마세요. 압축 파일 안에서 바로 실행하면 동작하지 않습니다.",
-            link: { text: "EVG-SHIFTER_flasher.zip 내려받기", href: "firmware/s3xy-shifter-bridge/EVG-SHIFTER_flasher.zip" }
+            link: { text: "EVG-SHIFTER_flasher.zip 내려받기", href: "firmware/EVG-SHIFTER/EVG-SHIFTER_flasher.zip" }
           },
           {
             text: "기기를 PC에 연결합니다.\n차량에서 분리한 기기의 ESP32-C3 보드를 데이터용 USB-C 케이블로 PC에 연결합니다.\nWindows [장치 관리자] → [포트(COM & LPT)]에 'USB 직렬 장치 (COM8)'처럼 COM 포트가 보이면 됩니다. VS Code·Arduino IDE 등 같은 포트를 쓰는 프로그램은 먼저 닫으세요."
