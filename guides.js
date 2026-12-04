@@ -199,7 +199,7 @@ window.GUIDES = [
         steps: [
           {
             text: "설치 파일을 내려받아 압축을 풉니다.\n아래 버튼으로 EVG-SHIFTER_flasher.zip(약 11MB)을 받은 뒤, 마우스 오른쪽 → '압축 풀기'로 폴더째 풉니다.\n폴더 안에 flash.bat, esptool.exe, bootloader.bin, partitions.bin, boot_app0.bin, firmware.bin, HOWTO.txt가 있어야 합니다. 파일 이름을 바꾸거나 따로 빼내지 마세요. 압축 파일 안에서 바로 실행하면 동작하지 않습니다.",
-            link: { text: "EVG-SHIFTER_flasher.zip 내려받기", href: "firmware/EVG-SHIFTER/EVG-SHIFTER_flasher.zip" }
+            link: { text: "EVG-SHIFTER_flasher.zip 내려받기", href: "https://github.com/azure93/azure93.github.io/releases/download/evg-shifter-2026.12.04/EVG-SHIFTER_flasher.zip" }
           },
           {
             text: "기기를 PC에 연결합니다.\n차량에서 분리한 기기의 ESP32-C3 보드를 데이터용 USB-C 케이블로 PC에 연결합니다.\nWindows [장치 관리자] → [포트(COM & LPT)]에 'USB 직렬 장치 (COM8)'처럼 COM 포트가 보이면 됩니다. VS Code·Arduino IDE 등 같은 포트를 쓰는 프로그램은 먼저 닫으세요."
@@ -578,7 +578,8 @@ window.GUIDES = [
     ],
     steps: [
       {
-        text: "앱을 설치합니다.\n받은 APK 파일을 휴대폰에서 열어 설치하세요. '출처를 알 수 없는 앱' 경고가 나오면 이 설치에 한해 허용합니다.\n폰 언어가 한국어면 한국어로, 그 밖의 언어면 영어로 표시됩니다."
+        text: "앱을 설치합니다.\n휴대폰에서 아래 버튼으로 EVG-Overlay.apk(약 44MB)를 받아 열고 설치하세요. '출처를 알 수 없는 앱' 경고가 나오면 이 설치에 한해 허용합니다.\n폰 언어가 한국어면 한국어로, 그 밖의 언어면 영어로 표시됩니다.\n이전에 다른 서명의 APK(테스트판)를 설치했다면 서명이 달라 덮어 설치되지 않습니다. 기존 앱을 지운 뒤 설치하세요 (앱 설정은 초기화됩니다).",
+        link: { text: "EVG-Overlay.apk 내려받기", href: "https://github.com/azure93/azure93.github.io/releases/latest/download/EVG-Overlay.apk" }
       },
       {
         text: "권한을 허용합니다.\n앱을 열고 연결 탭 '권한' 카드에서 '블루투스'와 '다른 앱 위에 표시'를 '허용하기'로 켜세요. 둘 다 '허용됨'이 되면 준비 완료입니다.\n(안드로이드 13 이상은 알림 권한도 함께 묻습니다. 실행 중 알림에 '종료' 버튼이 있으니 허용을 권장합니다.)"

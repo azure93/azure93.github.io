@@ -115,7 +115,7 @@ git push -u origin main
    - `build`: 빌드 날짜·시간, `downloadName`: 받을 파일 이름, `size`: 파일 크기
    - `sha256`: PowerShell 에서 `Get-FileHash firmware.bin` 으로 확인한 값 (소문자로)
    - 마지막 단계의 '펌웨어 빌드 날짜' 문구(예: `Dec 1 2026 18:40:52`)도 새 값으로
-5. `EVG-SHIFTER_flasher.zip`(Windows 설치 파일) 안의 `EVG-SHIFTER_flasher\` 폴더에도 같은 3개 `.bin` 을 덮어쓰고, `HOWTO.txt` 의 '들어 있는 펌웨어 빌드' 줄과 설명서 '방법 3' 안내의 빌드 날짜를 바꿉니다
+5. `EVG-SHIFTER_flasher.zip`(Windows 설치 파일)은 저장소가 아니라 **GitHub Releases**에 올립니다 (태그 예: `evg-shifter-2026.12.15`, 'Release label'은 None — APK 릴리스가 Latest 유지). 설명서의 zip 링크 태그도 새 태그로 바꿉니다. zip 안의 `EVG-SHIFTER_flasher\` 폴더에도 같은 3개 `.bin` 을 덮어쓰고, `HOWTO.txt` 의 '들어 있는 펌웨어 빌드' 줄과 설명서 '방법 3' 안내의 빌드 날짜를 바꿉니다
    - zip 안 구성: `flash.bat`, `esptool.exe`, `HOWTO.txt`, `bootloader.bin`, `partitions.bin`, `boot_app0.bin`, `firmware.bin`
    - `flash.bat` 은 0x0 / 0x8000 / 0xe000(boot_app0) / 0x10000 에 기록하고 설정(NVS)은 건드리지 않습니다
 6. `index.html` 의 `?v=숫자` 를 하나 올리고 커밋·push
@@ -131,3 +131,9 @@ git push -u origin main
 - `lookupUrl` 이 비어 있으면 **이 브라우저에서 넣은 주문만** 빠집니다 (테스트용).
 - 재고를 채울 때: `qty` 를 새 수량으로, `since` 를 지금 시각으로 바꾸고 `index.html` 의 `?v=` 숫자를 올린 뒤 커밋·푸시합니다.
 - 상품 이름(`products.js` 의 `name`)으로 주문을 세므로, 판매 중에 상품 이름을 바꾸면 그 전 주문은 세지 않습니다.
+
+## 8. 앱(APK) 배포
+
+- EVG 오버레이 APK는 GitHub Releases(태그 `v1.1` 등)에 `EVG-Overlay.apk` 이름으로 올리고 'Latest'로 둡니다.
+- 설명서의 다운로드 버튼은 `releases/latest/download/EVG-Overlay.apk` 고정 주소라, 새 버전도 같은 파일 이름으로 올리면 링크를 고칠 필요가 없습니다.
+- 펌웨어 릴리스는 'Latest'로 표시하지 않습니다 (APK 고정 링크가 바뀌지 않게).
