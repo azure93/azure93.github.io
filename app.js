@@ -484,7 +484,7 @@
         <div class="gs-no">${i + 1}</div>
         <div class="gs-body">
           ${stepText(st.text)}
-          ${st.link && st.link.href ? `<a class="gs-link" href="${esc(st.link.href)}">${esc(st.link.text || "바로가기")} →</a>` : ""}
+          ${st.link && st.link.href ? `<a class="gs-link" href="${esc(st.link.href)}"${st.link.href.charAt(0) === "#" ? "" : " download"}>${esc(st.link.text || "바로가기")} →</a>` : ""}
           ${st.image ? `<figure class="gs-img${st.phone ? " phone" : ""}">${imgTag(st.image, st.caption || "단계 " + (i + 1))}${st.caption ? `<figcaption>${esc(st.caption)}</figcaption>` : ""}</figure>` : ""}
         </div>
       </li>`).join("")}</ol>`;

@@ -90,7 +90,7 @@ window.GUIDES = [
   {
     id: "s3xy-shifter-bridge-firmware",
     title: "EVG-SHIFTER 펌웨어 설치 · 업데이트",
-    summary: "PC 브라우저에서 기기를 USB로 연결해 바로 설치하거나, 펌웨어 파일(.bin)만 받아 기기 설정 화면에서 Wi-Fi(OTA)로 업데이트할 수 있습니다.",
+    summary: "PC 브라우저에서 기기를 USB로 연결해 바로 설치하거나, Windows용 설치 파일(flash.bat)을 받아 설치하거나, 펌웨어 파일(.bin)만 받아 기기 설정 화면에서 Wi-Fi(OTA)로 업데이트할 수 있습니다.",
     notice: "펌웨어에 포함된 BRIDGE 모드는 아직 개발 중입니다.\n계기판·차량 상태 등 표시 기능이 완벽하지 않을 수 있습니다. EVG-SHIFTER(버튼) 기능은 그대로 사용할 수 있습니다.",
     products: ["s3xy-shifter", "s3xy-toggle-switch"],
     cover: "images/guides/s3xy-firmware-cover.png",
@@ -108,6 +108,7 @@ window.GUIDES = [
     parts: [
       "USB 설치: Windows / macOS / Linux PC + Chrome 또는 Edge 브라우저",
       "USB 설치: 데이터 전송이 되는 USB-C 케이블 (충전 전용 케이블은 인식 안 됨)",
+      "Windows 설치 파일: Windows 10/11 PC + 데이터 전송이 되는 USB-C 케이블 (브라우저 종류 상관없음)",
       "OTA 업데이트: 휴대폰 또는 PC (Wi-Fi 접속 가능한 기기면 브라우저 종류 상관없음)"
     ],
     sections: [
@@ -115,8 +116,9 @@ window.GUIDES = [
         title: "어떤 방법을 쓸까요?",
         items: [
           "USB 설치 | 처음 설치, 기기가 켜지지 않거나 설정 화면에 들어갈 수 없을 때, 펌웨어를 완전히 새로 올리고 싶을 때",
+          "Windows 설치 파일 | USB 설치와 같은 일을 하는 Windows 프로그램(flash.bat). Chrome·Edge가 없거나 브라우저 USB 설치가 잘 안 될 때",
           "OTA 업데이트 | 이미 정상 동작하는 기기를 새 버전으로 바꿀 때 (케이스를 열거나 PC에 연결할 필요 없음)",
-          "설정 유지 | 두 방법 모두 기본적으로 버튼/LED 설정, Wi-Fi 이름·비밀번호, Commander 연결 정보를 그대로 둡니다 (USB 설치에서 'Erase device'를 체크한 경우만 초기화)",
+          "설정 유지 | 세 방법 모두 기본적으로 버튼/LED 설정, Wi-Fi 이름·비밀번호, Commander 연결 정보를 그대로 둡니다 (USB 설치에서 'Erase device'를 체크한 경우만 초기화)",
           "최신 업데이트 (12/04 20:16) | BRIDGE 버튼 기능 지정에 '모드 지정' 추가 — 가속·조향·정지 모드, 트랙션 컨트롤을 누를 때마다 바꾸는 '토글' 외에 원하는 모드로 바로 바꾸는 항목(예: 가속 모드 - 스포츠)을 고를 수 있음. 기존 버튼 지정은 자동으로 옮겨짐",
           "12/03 09:06 업데이트 | 프로그램 이름을 EVG-SHIFTER로 변경 (웹 화면 제목, 로그, 처음 Wi-Fi 이름 EVG-SHIFTER). Commander에 보이는 버튼 이름 ENH_BTN은 그대로라 다시 등록할 필요 없음. 캡티브 포털(접속 시 자동으로 뜨는 화면) 제거 — 브라우저에서 192.168.0.1 을 직접 여세요",
           "12/02 13:03 업데이트 | Commander가 연결 후 몇 초 만에 끊기거나 S3XY 앱에서 버튼 등록이 실패하던 문제 수정 (연결 직후 보안 요청), 연결 끊김 이유·암호화 결과를 실시간 로그에 표시",
@@ -186,6 +188,26 @@ window.GUIDES = [
             image: "images/guides/shifter-web-05-ota.png",
             phone: true,
             caption: "설정 화면 5. 펌웨어 업데이트 (OTA)"
+          }
+        ]
+      },
+      {
+        id: "bat",
+        title: "방법 3. Windows 설치 파일 (flash.bat)",
+        intro: "USB 설치와 같은 일을 하는 Windows용 설치 프로그램입니다. 이 페이지의 최신 펌웨어(빌드 2026-12-04 20:16)가 함께 들어 있고, 개발 프로그램을 따로 깔 필요가 없습니다. 설정은 지워지지 않습니다.",
+        steps: [
+          {
+            text: "설치 파일을 내려받아 압축을 풉니다.\n아래 버튼으로 EVG-SHIFTER_flasher.zip(약 11MB)을 받은 뒤, 마우스 오른쪽 → '압축 풀기'로 폴더째 풉니다.\n폴더 안에 flash.bat, esptool.exe, bootloader.bin, partitions.bin, boot_app0.bin, firmware.bin, HOWTO.txt가 있어야 합니다. 파일 이름을 바꾸거나 따로 빼내지 마세요. 압축 파일 안에서 바로 실행하면 동작하지 않습니다.",
+            link: { text: "EVG-SHIFTER_flasher.zip 내려받기", href: "firmware/s3xy-shifter-bridge/EVG-SHIFTER_flasher.zip" }
+          },
+          {
+            text: "기기를 PC에 연결합니다.\n차량에서 분리한 기기의 ESP32-C3 보드를 데이터용 USB-C 케이블로 PC에 연결합니다.\nWindows [장치 관리자] → [포트(COM & LPT)]에 'USB 직렬 장치 (COM8)'처럼 COM 포트가 보이면 됩니다. VS Code·Arduino IDE 등 같은 포트를 쓰는 프로그램은 먼저 닫으세요."
+          },
+          {
+            text: "flash.bat을 실행합니다.\n폴더의 flash.bat을 더블클릭합니다. 'Windows의 PC 보호' 창이 뜨면 [추가 정보] → [실행]을 누르세요.\n검은 창에 연결된 COM 포트 목록이 나옵니다. 포트가 하나면 자동으로 골라 바로 시작하고, 여러 개면 화면의 번호(1, 2 …)를 입력하고 Enter를 누릅니다."
+          },
+          {
+            text: "업로드가 끝날 때까지 기다립니다.\n'펌웨어 업로드를 시작합니다...' 뒤에 진행률(Writing at 0x...)이 올라갑니다. 진행 중에는 USB를 뽑지 마세요.\n'[완료] 펌웨어 업로드가 성공적으로 끝났습니다!'가 나오면 아무 키나 눌러 창을 닫고, 보드의 RST 버튼을 누르거나 USB를 다시 꽂으세요.\n· 'Connecting...'에서 멈추면: BOOT 버튼을 누른 채 USB를 연결(또는 BOOT를 누른 채 RST 한 번)하고 다시 실행\n· 'esptool.exe를 찾을 수 없습니다': 백신이 지웠을 수 있으니 예외로 등록한 뒤 다시 압축을 푸세요"
           }
         ]
       },

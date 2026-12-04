@@ -115,7 +115,10 @@ git push -u origin main
    - `build`: 빌드 날짜·시간, `downloadName`: 받을 파일 이름, `size`: 파일 크기
    - `sha256`: PowerShell 에서 `Get-FileHash firmware.bin` 으로 확인한 값 (소문자로)
    - 마지막 단계의 '펌웨어 빌드 날짜' 문구(예: `Dec 1 2026 18:40:52`)도 새 값으로
-5. `index.html` 의 `?v=숫자` 를 하나 올리고 커밋·push
+5. `EVG-SHIFTER_flasher.zip`(Windows 설치 파일) 안의 `EVG-SHIFTER_flasher\` 폴더에도 같은 3개 `.bin` 을 덮어쓰고, `HOWTO.txt` 의 '들어 있는 펌웨어 빌드' 줄과 설명서 '방법 3' 안내의 빌드 날짜를 바꿉니다
+   - zip 안 구성: `flash.bat`, `esptool.exe`, `HOWTO.txt`, `bootloader.bin`, `partitions.bin`, `boot_app0.bin`, `firmware.bin`
+   - `flash.bat` 은 0x0 / 0x8000 / 0xe000(boot_app0) / 0x10000 에 기록하고 설정(NVS)은 건드리지 않습니다
+6. `index.html` 의 `?v=숫자` 를 하나 올리고 커밋·push
 
 웹 설치(USB)는 [ESP Web Tools](https://github.com/esphome/esp-web-tools) 를 사용하며, PC 의 Chrome·Edge 에서 https 주소로 열어야 동작합니다.
 
