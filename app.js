@@ -262,6 +262,7 @@
       ${row(CFG.shippingCarrier ? `배송비 (${esc(CFG.shippingCarrier)})` : "배송비", t.ship ? won(t.ship) : "무료")}
       <div class="row total"><span>총 결제금액</span><b>${won(t.total)}</b></div>
       ${CFG.freeShippingOver ? `<p class="muted small">${won(CFG.freeShippingOver)} 이상 구매 시 무료배송</p>` : ""}
+      ${CFG.shippingPolicy ? `<p class="muted small">🚚 ${nl2br(CFG.shippingPolicy)}</p>` : ""}
     </div>`;
   }
 
@@ -346,6 +347,7 @@
           ${p.subtitle ? `<p class="sub">${esc(p.subtitle)}</p>` : ""}
           <p class="detail-price" id="price">${won(p.price)}</p>
           ${CFG.shippingFee ? `<p class="ship-note">배송비 ${won(CFG.shippingFee)}${CFG.shippingCarrier ? " · " + esc(CFG.shippingCarrier) : ""} (주문당 1회)</p>` : ""}
+          ${CFG.shippingPolicy ? `<div class="ship-policy"><span>🚚</span><p>${nl2br(CFG.shippingPolicy)}</p></div>` : ""}
           ${p.description ? `<p class="desc">${nl2br(p.description)}</p>` : ""}
           ${p.notice ? `<div class="notice">${nl2br(p.notice)}</div>` : ""}
           ${guideLinks}
@@ -801,6 +803,7 @@
         ${row("입금자명", esc(o.name))}
       </div>
       <p class="muted small">입금자명은 주문자 이름과 같게 해주세요. ${esc(CFG.depositDeadline || "")}</p>
+      ${CFG.shippingPolicy ? `<div class="ship-policy"><span>🚚</span><p>${nl2br(CFG.shippingPolicy)}</p></div>` : ""}
       <div class="box"><div class="box-title">주문 내역</div><pre class="items">${esc(o.items)}</pre></div>
       <a class="btn block" href="#/orders">주문내역 보기</a>
       <a class="btn ghost block mt8" href="#/">홈으로</a>

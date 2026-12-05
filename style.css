@@ -221,6 +221,8 @@ main { min-height: 70vh; }
 .info h1 { margin: 0 0 4px; font-size: clamp(24px, 3.4vw, 30px); }
 .detail-price { font-size: 26px; font-weight: 900; margin: 14px 0; letter-spacing: -0.02em; }
 .ship-note { margin: -8px 0 14px; color: var(--sub); font-size: 14px; }
+.ship-policy { display: flex; gap: 10px; align-items: flex-start; background: var(--accent-soft); border-radius: 12px; padding: 12px 14px; margin: 0 0 16px; }
+.ship-policy p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ink); word-break: keep-all; }
 .desc { color: var(--text2); }
 
 .opt { margin: 22px 0; }
