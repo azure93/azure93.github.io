@@ -5,6 +5,8 @@ window.SHOP_CONFIG = {
   shopName: "EV 공작소",                         // 상단 로고 글자 / 브라우저 탭 제목
   logoImage: "",                             // 로고 이미지 경로 (예: "images/logo.png"), 비우면 글자 로고
   tagline: "테슬라를 위한\n3D 프린팅 · DIY 액세서리", // 메인 화면 큰 제목 (\n 은 줄바꿈)
+  heroImage: "images/evg-shifter-hero.webp",   // 메인 화면 오른쪽 제품 사진 (배경 없는 PNG/WebP, 비우면 숨김)
+  heroImageAlt: "EVG SHIFTER 블랙·레드",
   heroText: "EV 공작소 · 3D Print & DIY",    // 메인 제목 위 작은 라벨
   heroSub: "주문이 들어오면 직접 프린팅하고 조립해서 보내드려요.\n센터콘솔 시프터부터 차량과 연결되는 기기까지, 손으로 만든 전기차 용품을 만나보세요.", // 메인 제목 아래 설명 (비우면 숨김)
   homeNotice: "",                            // 메인 상품 목록 위 공지 (비우면 숨김, \n 줄바꿈)

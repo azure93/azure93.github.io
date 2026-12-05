@@ -141,6 +141,9 @@ main { min-height: 70vh; }
 .hero h1, .hero p { word-break: keep-all; overflow-wrap: anywhere; }
 .hero h1 { position: relative; z-index: 1; margin: 16px 0 10px; font-size: clamp(30px, 6vw, 56px); max-width: 640px; }
 .hero p { position: relative; z-index: 1; margin: 0; color: var(--sub); max-width: 460px; }
+.hero-inner.has-img { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr); align-items: center; gap: 12px; padding-top: clamp(28px, 5vw, 48px); padding-bottom: clamp(28px, 5vw, 48px); }
+.hero-text { position: relative; z-index: 1; min-width: 0; }
+.hero-img { position: relative; z-index: 1; width: 100%; max-width: 560px; height: auto; justify-self: end; filter: drop-shadow(0 18px 22px rgba(0, 0, 0, .18)); }
 
 .section-head { display: flex; align-items: baseline; justify-content: space-between; margin: 40px 0 18px; }
 .section-head h2 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
@@ -443,6 +446,8 @@ esp-web-install-button:not(:defined) [slot="not-allowed"] { display: none; }
   .hl-grid > .hl { grid-column: auto !important; }
   .fl-grid { grid-template-columns: 1fr; }
   .hero-inner::after { width: 160px; height: 160px; right: -50px; bottom: -50px; }
+  .hero-inner.has-img { grid-template-columns: 1fr; gap: 8px; }
+  .hero-img { max-width: 380px; justify-self: center; margin-top: 8px; }
   .grid { gap: 12px; }
   .card-body h3 { font-size: 15px; }
   .sub { font-size: 12px; }

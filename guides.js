@@ -27,10 +27,9 @@ window.GUIDES = [
   // ----------------------------------------------------------
   {
     id: "s3xy-shifter-assembly",
-    sectionsFirst: true,       // 정리표(핀 연결표)를 순서보다 먼저 보여 줌
     title: "EVG-SHIFTER 조립법",
     summary: "전용 PCB에 택트 스위치·LED·ESP32-C3 보드를 납땜하고, 펌웨어 설치와 버튼 확인 뒤 케이스를 조립해 S3XY Commander에 등록하는 과정입니다.",
-    products: ["s3xy-shifter", "s3xy-toggle-switch"],
+    products: ["s3xy-shifter", "evg-shifter-diy", "s3xy-toggle-switch"],
     cover: "images/guides/s3xy-shifter-assembly-cover.png",
     video: "",
     pdf: "",
@@ -40,18 +39,7 @@ window.GUIDES = [
       "따로 준비: ESP32-C3 Super Mini 보드, 핀헤더 8핀 2줄 (키트에 포함되지 않음)",
       "따로 준비: 납땜 도구, 니퍼, 육각 렌치, 데이터 전송이 되는 USB-C 케이블"
     ],
-    sections: [
-      {
-        title: "핀 연결표",
-        items: [
-          "버튼 1 | GPIO 1 ↔ GND",
-          "버튼 2 | GPIO 3 ↔ GND",
-          "버튼 3 | GPIO 4 ↔ GND",
-          "외장 LED (기본) | GPIO 2 → LED(+) → LED(−) → 저항 → GND",
-          "보드 내장 LED (선택) | GPIO 8 (배선 필요 없음, 설정에서 선택)"
-        ]
-      }
-    ],
+    sections: [],
     stepSets: [
       {
         id: "pcb",
@@ -185,7 +173,7 @@ window.GUIDES = [
     title: "EVG-SHIFTER 펌웨어 설치 · 업데이트",
     summary: "PC 브라우저에서 기기를 USB로 연결해 바로 설치하거나, Windows용 설치 파일(flash.bat)을 받아 설치하거나, 펌웨어 파일(.bin)만 받아 기기 설정 화면에서 Wi-Fi(OTA)로 업데이트할 수 있습니다.",
     notice: "펌웨어에 포함된 BRIDGE 모드는 아직 개발 중입니다.\n계기판·차량 상태 등 표시 기능이 완벽하지 않을 수 있습니다. EVG-SHIFTER(버튼) 기능은 그대로 사용할 수 있습니다.",
-    products: ["s3xy-shifter", "s3xy-toggle-switch"],
+    products: ["s3xy-shifter", "evg-shifter-diy", "s3xy-toggle-switch"],
     cover: "images/guides/s3xy-firmware-cover.png",
     video: "",
     pdf: "",
@@ -355,7 +343,7 @@ window.GUIDES = [
         text: "USB-C 케이블로 차량의 USB 포트에 직접 연결해 차에서 바로 전원을 받는 방식입니다. 배터리를 쓰지 않으므로 배터리를 교체할 필요가 없고, 배터리가 닳아 갑자기 동작하지 않을 걱정도 없습니다."
       }
     ],
-    products: ["s3xy-shifter", "s3xy-toggle-switch"],
+    products: ["s3xy-shifter", "evg-shifter-diy", "s3xy-toggle-switch"],
     cover: "images/guides/s3xy-shifter-usage-cover.png",
     video: "",
     pdf: "",
@@ -463,7 +451,7 @@ window.GUIDES = [
     title: "EVG-SHIFTER BRIDGE 모드 사용법 (개발 중)",
     notice: "BRIDGE 모드는 아직 개발 중인 기능입니다.\n계기판·차량 상태 등 표시 기능이 완벽하지 않을 수 있으며, 일부 값이 실제와 다르거나 늦게 표시될 수 있습니다. 표시 값에만 의존해 운전하지 마시고, 업데이트로 계속 개선될 예정입니다.\n※ BRIDGE 모드로 들어가면 S3XY Gadgets for Tesla(S3XY 앱)와의 쉬프터 버튼 연결이 초기화됩니다. SHIFTER 모드로 돌아온 뒤에는 S3XY 앱에서 버튼을 다시 등록해야 합니다.",
     summary: "장치를 Wi-Fi 계기판으로 바꿔 휴대폰에서 속도·기어·배터리·문 상태를 보고 차량을 제어하는 숨김 기능입니다.",
-    products: ["s3xy-shifter", "s3xy-toggle-switch"],
+    products: ["s3xy-shifter", "evg-shifter-diy", "s3xy-toggle-switch"],
     cover: "images/guides/s3xy-bridge-cluster.png",
     video: "",
     pdf: "",

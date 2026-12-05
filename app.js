@@ -158,8 +158,8 @@
     if (p.soldOut) return "";
     const left = stockLeft(p.id);
     if (left === Infinity) return "";
-    if (left <= 0) return "";
-    return `<p class="stock-left${left <= 3 ? " low" : ""}">남은 수량 <b>${left}개</b></p>`;
+    // 남은 수량은 보여 주지 않음 (품절일 때만 '품절' 표시)
+    return "";
   }
 
   function stepper(val) {
@@ -173,7 +173,7 @@
       if (!b) return;
       const max = Math.max(1, Math.min(99, maxFn ? maxFn() : 99));
       const want = Number(span.textContent) + Number(b.dataset.d);
-      if (want > max && Number(b.dataset.d) > 0) { toast(`남은 수량이 ${max}개입니다`); return; }
+      if (want > max && Number(b.dataset.d) > 0) { toast("지금 주문할 수 있는 수량을 넘었어요"); return; }
       const v = Math.max(1, Math.min(max, want));
       span.textContent = v;
       onChange(v);
@@ -283,11 +283,14 @@
 
     app.innerHTML = `
       <section class="hero">
-        <div class="hero-inner">
-          ${CFG.logoImage ? `<img class="hero-logo" src="${esc(CFG.logoImage)}" alt="" data-hide-on-error>` : ""}
-          ${CFG.heroText ? `<span class="eyebrow">${esc(CFG.heroText)}</span>` : ""}
-          <h1>${nl2br(CFG.tagline || "")}</h1>
-          ${CFG.heroSub ? `<p>${nl2br(CFG.heroSub)}</p>` : ""}
+        <div class="hero-inner${CFG.heroImage ? " has-img" : ""}">
+          <div class="hero-text">
+            ${CFG.logoImage ? `<img class="hero-logo" src="${esc(CFG.logoImage)}" alt="" data-hide-on-error>` : ""}
+            ${CFG.heroText ? `<span class="eyebrow">${esc(CFG.heroText)}</span>` : ""}
+            <h1>${nl2br(CFG.tagline || "")}</h1>
+            ${CFG.heroSub ? `<p>${nl2br(CFG.heroSub)}</p>` : ""}
+          </div>
+          ${CFG.heroImage ? `<img class="hero-img" src="${esc(CFG.heroImage)}" alt="${esc(CFG.heroImageAlt || "")}" data-hide-on-error>` : ""}
         </div>
       </section>
       <div class="wrap">
@@ -403,7 +406,7 @@
       if (isSoldOut(p)) { toast("품절된 상품입니다"); return false; }
       const room = canAdd();
       if (qty > room) {
-        toast(room > 0 ? `장바구니에 담긴 수량을 포함해 ${room}개까지 더 담을 수 있어요` : "남은 재고를 이미 장바구니에 모두 담았어요");
+        toast(room > 0 ? "지금 주문할 수 있는 수량을 넘었어요. 수량을 줄여 주세요" : "주문할 수 있는 수량을 이미 장바구니에 모두 담았어요");
         return false;
       }
       return true;

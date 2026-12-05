@@ -11,51 +11,91 @@
 window.PRODUCTS = [
   {
     id: "s3xy-shifter",
-    name: "EVG SHIFTER",
-    oldNames: ["S3XY SHIFTER"],                 // 예전 이름 (재고 계산 때 예전 주문도 세기 위함)
-    subtitle: "스토크(레버)형 3버튼 · S3XY Commander용",
+    name: "EVG SHIFTER 완제품",
+    oldNames: ["S3XY SHIFTER", "EVG SHIFTER"],  // 예전 이름 (재고 계산 때 예전 주문도 세기 위함)
+    subtitle: "조립·펌웨어 설치 완료 · 스토크(레버)형 3방향 입력",
     badge: "NEW",
     price: 31000,                       // 임시 가격
     images: [
-      "images/evg-shifter-product.jpg",
+      "images/evg-shifter-pair.webp",
+      "images/evg-shifter-input.svg",
+      "images/guides/shifter-asm-00.jpg",
       "images/guides/s3xy-shifter-usage-cover.png",
       "images/guides/s3xy-shifter-settings.png"
     ],
     description:
       "S3XY Commander에 무선(BLE) 버튼으로 연결되는 3버튼 시프터입니다.\n" +
       "3D 프린터로 스토크(레버) 모양을 그대로 살려, 평평한 버튼보다 손끝에 닿는 입력 감각이 확실합니다.\n\n" +
-      "한 번·두 번·길게 누르기 신호를 버튼 3개에 하나씩 나눠 담아, 기다림 없이 누르는 즉시 Commander로 신호가 전송됩니다. " +
+      "레버를 왼쪽으로 밀면 한 번 누름, 오른쪽으로 밀면 두 번 누름, 아래로 누르면 길게 누름 신호가 기다림 없이 바로 Commander로 전송됩니다. " +
       "각 신호에 어떤 차량 기능을 실행할지는 S3XY 앱에서 자유롭게 지정할 수 있습니다.\n\n" +
       "Wi-Fi로 접속하는 한국어 웹 설정 화면에서 LED와 버튼 동작(길게 누르는 시간, 뗄 때 보내기 등)을 바꾸고, 펌웨어도 무선(OTA)으로 업데이트할 수 있습니다.",
-    notice: "구매 전 꼭 확인해주세요.\nEnhance Ltd.의 S3XY Commander(별매)와 호환되는 제품으로, Commander가 장착된 차량에서만 사용할 수 있습니다. 이 제품은 Commander에 'S3XY 버튼'으로 등록되어 동작합니다.",
+    notice: "구매 전 꼭 확인해주세요.\nEnhance Ltd.의 S3XY Commander(별매)와 호환되는 제품으로, Commander가 장착된 차량에서만 사용할 수 있습니다. 이 제품은 Commander에 'S3XY 버튼'으로 등록되어 동작합니다.\n\nESP32-C3 Super Mini 보드는 정해진 수량까지만 포함해 판매합니다. 그 수량이 모두 판매된 뒤에는 ESP32-C3 Super Mini가 포함되지 않은 상태로 판매될 예정입니다.",
     details: [
       "호환: Enhance Ltd. S3XY Commander(별매)가 장착된 테슬라 — Commander의 S3XY 버튼으로 등록 (Enhance 정품 아님)",
-      "구성: ESP32-C3 Super Mini + 전용 PCB(20 × 34mm), 버튼 3개, 상태 LED, 3D 프린팅 케이스·레버",
-      "버튼 동작: 버튼 1 = 한 번 누름 / 버튼 2 = 두 번 누름 / 버튼 3 = 길게 누름 신호 (기능은 S3XY 앱에서 지정)",
+      "입력: 레버 왼쪽 = 한 번 누름(Single click) / 오른쪽 = 두 번 누름(Double click) / 아래 = 길게 누름(Long click) 신호 (기능은 S3XY 앱에서 지정)",
       "길게 누르기: 버튼 1·2(3초) LED 켜기·끄기, 버튼 3(3.5초) 설정 모드, 버튼 3 + 버튼 1 함께(3.5초) 전체 초기화",
       "설정: Wi-Fi 'EVG-SHIFTER' 접속 → 192.168.0.1 한국어 웹 설정 화면 (장치 상태, LED·버튼 설정, 백업/복원, 로그)",
       "업데이트: 웹 설정 화면에서 OTA, 또는 설명서 페이지에서 PC로 USB 설치",
-      "반응: 절전 없이 항상 대기, 연결 직후 보안 요청으로 Commander 연결·버튼 등록이 안정적, 끊긴 사이 누른 버튼도 연결되면 전송 (2026-12-02 펌웨어)",
-      "전원: 차량 USB-C 포트",
+      "반응: 절전 없이 항상 대기, 연결 직후 보안 요청으로 Commander 연결·버튼 등록이 안정적, 끊긴 사이 누른 버튼도 연결되면 전송",
+      "전원: 차량 USB-C 포트 (배터리 없음)",
       "숨김 기능: BRIDGE 모드(휴대폰 Wi-Fi 계기판·차량 제어) — 개발 중인 기능으로, 표시 기능이 완벽하지 않을 수 있습니다",
-      "제작: 주문 후 FDM 3D 프린팅·조립. 적층 무늬가 있을 수 있으며 사출품 같은 마감은 아닙니다",
-      "구성 옵션: 완제품(조립·펌웨어 설치 완료) / DIY 키트(직접 조립, 펌웨어는 설명서 페이지에서 USB 설치)"
+      "제작: 주문 후 FDM 3D 프린팅. 적층 무늬가 있을 수 있으며 사출품 같은 마감은 아닙니다",
+      "구성: 조립·펌웨어 설치까지 마친 완제품 (ESP32-C3 Super Mini + 전용 PCB 20 × 34mm, 버튼 3개, 상태 LED, 3D 프린팅 케이스·레버)",
+      "ESP32-C3 Super Mini: 정해진 수량까지만 포함 — 이후에는 보드가 포함되지 않은 상태로 판매 예정"
     ],
     descImages: [],
     options: [
       {
         name: "레버 색상",
         choices: [
-          { label: "블랙", add: 0 },
-          { label: "화이트", add: 0 },
-          { label: "레드", add: 0 }
+          { label: "블랙", add: 0, image: "images/evg-shifter-black.webp" },
+          { label: "레드", add: 0, image: "images/evg-shifter-red.webp" }
         ]
-      },
+      }
+    ]
+  },
+
+  {
+    id: "evg-shifter-diy",
+    name: "EVG SHIFTER DIY 키트",
+    subtitle: "직접 조립 · ESP32-C3 Super Mini 미포함",
+    badge: "DIY",
+    price: 31000,                       // 임시 가격
+    images: [
+      "images/guides/shifter-asm-00.jpg",
+      "images/evg-shifter-pair.webp",
+      "images/evg-shifter-input.svg",
+      "images/guides/s3xy-shifter-usage-cover.png"
+    ],
+    description:
+      "S3XY Commander에 무선(BLE) 버튼으로 연결되는 3버튼 시프터입니다.\n" +
+      "3D 프린터로 스토크(레버) 모양을 그대로 살려, 평평한 버튼보다 손끝에 닿는 입력 감각이 확실합니다.\n\n" +
+      "레버를 왼쪽으로 밀면 한 번 누름, 오른쪽으로 밀면 두 번 누름, 아래로 누르면 길게 누름 신호가 기다림 없이 바로 Commander로 전송됩니다. " +
+      "각 신호에 어떤 차량 기능을 실행할지는 S3XY 앱에서 자유롭게 지정할 수 있습니다.\n\n" +
+      "Wi-Fi로 접속하는 한국어 웹 설정 화면에서 LED와 버튼 동작(길게 누르는 시간, 뗄 때 보내기 등)을 바꾸고, 펌웨어도 무선(OTA)으로 업데이트할 수 있습니다.",
+    notice: "구매 전 꼭 확인해주세요.\nEnhance Ltd.의 S3XY Commander(별매)와 호환되는 제품으로, Commander가 장착된 차량에서만 사용할 수 있습니다. 이 제품은 Commander에 'S3XY 버튼'으로 등록되어 동작합니다.\n\nDIY 키트에는 ESP32-C3 Super Mini 보드와 핀헤더(8핀 2줄)가 포함되어 있지 않습니다. 따로 준비해주세요.\n조립과 펌웨어 설치는 '설명서'의 EVG-SHIFTER 조립법과 펌웨어 설치 안내를 따라 직접 진행합니다.",
+    details: [
+      "호환: Enhance Ltd. S3XY Commander(별매)가 장착된 테슬라 — Commander의 S3XY 버튼으로 등록 (Enhance 정품 아님)",
+      "입력: 레버 왼쪽 = 한 번 누름(Single click) / 오른쪽 = 두 번 누름(Double click) / 아래 = 길게 누름(Long click) 신호 (기능은 S3XY 앱에서 지정)",
+      "길게 누르기: 버튼 1·2(3초) LED 켜기·끄기, 버튼 3(3.5초) 설정 모드, 버튼 3 + 버튼 1 함께(3.5초) 전체 초기화",
+      "설정: Wi-Fi 'EVG-SHIFTER' 접속 → 192.168.0.1 한국어 웹 설정 화면 (장치 상태, LED·버튼 설정, 백업/복원, 로그)",
+      "업데이트: 웹 설정 화면에서 OTA, 또는 설명서 페이지에서 PC로 USB 설치",
+      "반응: 절전 없이 항상 대기, 연결 직후 보안 요청으로 Commander 연결·버튼 등록이 안정적, 끊긴 사이 누른 버튼도 연결되면 전송",
+      "전원: 차량 USB-C 포트 (배터리 없음)",
+      "숨김 기능: BRIDGE 모드(휴대폰 Wi-Fi 계기판·차량 제어) — 개발 중인 기능으로, 표시 기능이 완벽하지 않을 수 있습니다",
+      "제작: 주문 후 FDM 3D 프린팅. 적층 무늬가 있을 수 있으며 사출품 같은 마감은 아닙니다",
+      "포함: 전용 PCB, 택트 스위치 3개, LED 1개, 저항 1개, 스프링 2개, 볼트·너트·축 핀, 네오디움 자석, 3D 프린팅 부품(베이스, 뚜껑, 레버, 내부 축, 손잡이)",
+      "미포함: ESP32-C3 Super Mini 보드, 핀헤더 8핀 2줄 — 따로 준비해야 합니다",
+      "따로 준비: 납땜 도구, 니퍼, 육각 렌치, 데이터 전송이 되는 USB-C 케이블",
+      "펌웨어: 설명서 페이지에서 PC(Chrome·Edge)로 USB 설치"
+    ],
+    descImages: [],
+    options: [
       {
-        name: "구성",
+        name: "레버 색상",
         choices: [
-          { label: "완제품 (조립·펌웨어 설치 완료)", add: 0 },
-          { label: "DIY 키트 (직접 조립)", add: 0 }      // 가격 차이가 정해지면 add 값 수정 (예: -5000)
+          { label: "블랙", add: 0, image: "images/evg-shifter-black.webp" },
+          { label: "레드", add: 0, image: "images/evg-shifter-red.webp" }
         ]
       }
     ]
