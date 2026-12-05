@@ -12,9 +12,9 @@
 // ============================================================
 window.PRODUCTS = [
   {
-    id: "s3xy-shifter",
+    id: "evg-shifter",
     name: "EVG SHIFTER 완제품",
-    oldNames: ["S3XY SHIFTER", "EVG SHIFTER"],  // 예전 이름 (재고 계산 때 예전 주문도 세기 위함)
+    oldNames: ["S3XY SHIFTER"],  // 예전 이름 (재고 계산 때 예전 주문도 세기 위함)
     subtitle: "조립·펌웨어 설치 완료 · 스토크(레버)형 3방향 입력",
     badge: "NEW",
     price: 35000,
@@ -106,7 +106,7 @@ window.PRODUCTS = [
     id: "dc-combo-cover",
     hidden: false,                       // 목록에서 숨김 (다시 판매하려면 이 줄 삭제)
     name: "DC 콤보 커버",
-    oldNames: ["S3XY TOGGLE SWITCH", "EVG TOGGLE SWITCH"],           // 예전 이름 (재고 계산 때 예전 주문도 세기 위함)
+    oldNames: [],           // 예전 이름 (재고 계산 때 예전 주문도 세기 위함)
     subtitle: "CCS 콤보 1 어댑터 단자 보호 캡 · TPU",
     badge: "SALE",
     price: 3000,                       // 임시 가격
