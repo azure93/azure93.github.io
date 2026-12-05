@@ -14,7 +14,7 @@
 // ============================================================
 window.STOCK = {
   "s3xy-shifter":       { qty: 10, since: "2026-12-02 13:00" },
-  "evg-shifter-diy":    { qty: 10, since: "2026-12-05 18:30" },
+  "evg-shifter-diy":    { qty: 20, since: "2026-12-05 18:30" },
   "s3xy-toggle-switch": { qty: 0, since: "2026-12-02 13:00" }
 };
 
