@@ -106,7 +106,7 @@ window.PRODUCTS = [
 
 
   {
-    id: "s3xy-toggle-switch",
+    id: "dc-combo-cover",
     hidden: false,                       // 목록에서 숨김 (다시 판매하려면 이 줄 삭제)
     name: "EVG TOGGLE",
     oldNames: ["S3XY TOGGLE SWITCH", "EVG TOGGLE SWITCH"],           // 예전 이름 (재고 계산 때 예전 주문도 세기 위함)
