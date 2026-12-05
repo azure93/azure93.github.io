@@ -107,7 +107,7 @@ window.PRODUCTS = [
 
   {
     id: "s3xy-toggle-switch",
-    hidden: true,                       // 목록에서 숨김 (다시 판매하려면 이 줄 삭제)
+    hidden: false,                       // 목록에서 숨김 (다시 판매하려면 이 줄 삭제)
     name: "EVG TOGGLE",
     oldNames: ["S3XY TOGGLE SWITCH", "EVG TOGGLE SWITCH"],           // 예전 이름 (재고 계산 때 예전 주문도 세기 위함)
     subtitle: "세로형 토글 레버 · 자석 클릭감 · S3XY Commander용",
@@ -139,18 +139,16 @@ window.PRODUCTS = [
     descImages: [],
     options: [
       {
-        name: "레버 색상",
+        name: "",
         choices: [
-          { label: "블랙", add: 0 },
-          { label: "화이트", add: 0 },
-          { label: "레드", add: 0 }
+          { label: "", add: 0 }
         ]
       },
       {
         name: "구성",
         choices: [
-          { label: "완제품 (조립·펌웨어 설치 완료)", add: 0 },
-          { label: "DIY 키트 (직접 조립)", add: 0 }      // 가격 차이가 정해지면 add 값 수정 (예: -5000)
+          { label: "", add: 0 },
+          { label: "", add: 0 }      // 가격 차이가 정해지면 add 값 수정 (예: -5000)
         ]
       }
     ]
