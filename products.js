@@ -141,14 +141,13 @@ window.PRODUCTS = [
       {
         name: "",
         choices: [
-          { label: "", add: 0 }
+          { }
         ]
       },
       {
         name: "구성",
         choices: [
-          { label: "", add: 0 },
-          { label: "", add: 0 }      // 가격 차이가 정해지면 add 값 수정 (예: -5000)
+          { }      // 가격 차이가 정해지면 add 값 수정 (예: -5000)
         ]
       }
     ]
