@@ -64,7 +64,7 @@ window.PRODUCTS = [
     badge: "DIY",
     price: 30000,
     images: [
-      "images/guides/shifter-asm-00.jpg",
+      "images/evg-shifter-diy-parts.jpg",
       "images/evg-shifter-pair.webp",
       "images/evg-shifter-input.svg",
       "images/guides/s3xy-shifter-usage-cover.png"
