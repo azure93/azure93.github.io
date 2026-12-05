@@ -136,7 +136,6 @@ window.PRODUCTS = [
     ],
     descImages: [],
     options: []
-      }
     ]
   },
 
