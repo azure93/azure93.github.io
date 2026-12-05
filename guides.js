@@ -26,10 +26,10 @@ window.GUIDES = [
   // 1. EVG-SHIFTER 조립법
   // ----------------------------------------------------------
   {
-    id: "s3xy-shifter-assembly",
+    id: "evg-shifter-assembly",
     title: "EVG-SHIFTER 조립법",
     summary: "전용 PCB에 택트 스위치·LED·ESP32-C3 보드를 납땜하고, 펌웨어 설치와 버튼 확인 뒤 케이스를 조립해 S3XY Commander에 등록하는 과정입니다.",
-    products: ["s3xy-shifter", "evg-shifter-diy", "s3xy-toggle-switch"],
+    products: ["evg-shifter", "evg-shifter-diy"],
     cover: "images/guides/s3xy-shifter-assembly-cover.png",
     video: "",
     pdf: "",
@@ -47,7 +47,7 @@ window.GUIDES = [
         intro: "택트 스위치 → 핀헤더·저항 → ESP32-C3 보드 → LED 순서로 납땜합니다. 순서를 바꾸면 보드에 가려 납땜하기 어려운 곳이 생깁니다.",
         steps: [
           {
-            text: "부품을 확인합니다.\n사진 왼쪽의 ESP32-C3 Super Mini 보드와 핀헤더 2줄은 키트에 포함되지 않으니 따로 준비하세요.\n나머지(PCB, 택트 스위치 3개, LED, 저항, 스프링, 볼트·너트·축 핀, 자석, 3D 프린팅 부품)가 모두 있는지 확인합니다.",
+            text: "부품을 확인합니다.\n사진 왼쪽의 ESP32-C3 Super Mini 보드와 핀헤더 2줄은 키트에 포함되지 않으니 따로 준비하세요. 나머지(PCB, 택트 스위치 3개, LED, 저항, 스프링, 볼트·너트·축 핀, 자석, 3D 프린팅 부품)가 모두 있는지 확인합니다.",
             image: "images/guides/shifter-asm-00.jpg",
             caption: "전체 부품 — 왼쪽 ESP32-C3 보드와 핀헤더 2줄은 미포함"
           },
@@ -94,13 +94,13 @@ window.GUIDES = [
         intro: "케이스에 넣기 전에 펌웨어를 올리고, PC에 연결한 채로 버튼이 제대로 눌리는지 먼저 확인합니다.",
         steps: [
           {
-            text: "펌웨어를 설치합니다. (완제품은 이미 설치되어 있으니 건너뛰세요)\n처음 설치할 때는 보드의 BOOT 버튼(사진의 빨간 원)을 누른 상태로 USB-C 케이블을 PC에 연결하세요.\n그다음 PC의 Chrome·Edge에서 펌웨어 설명서의 '기기 연결하고 설치' 버튼으로 설치합니다. 이후 업데이트는 BOOT 버튼 없이 바로 됩니다.\n펌웨어 설치 완료후 RST(리셋) 버튼을 누르거나 USB-C 케이블을 뽑았다 재연결하여 재시작을 해주어야 합니다.",
+            text: "펌웨어를 설치합니다. (완제품은 이미 설치되어 있으니 건너뛰세요)\n처음 설치할 때는 보드의 BOOT 버튼(사진의 빨간 원)을 누른 상태로 USB-C 케이블을 PC에 연결하세요. 그다음 PC의 Chrome·Edge에서 펌웨어 설명서의 '기기 연결하고 설치' 버튼으로 설치합니다. 이후 업데이트는 BOOT 버튼 없이 바로 됩니다.\n펌웨어 설치 완료후 RST(리셋) 버튼을 누르거나 USB-C 케이블을 뽑았다 재연결하여 재시작을 해주어야 합니다.",
             link: { text: "USB로 펌웨어 설치하기", href: "#/guide/s3xy-shifter-bridge-firmware/usb" },
             image: "images/guides/shifter-asm-08.jpg",
             caption: "처음 설치할 때는 BOOT 버튼을 누른 채 USB 연결"
           },
           {
-            text: "버튼 입력을 확인합니다.\nUSB-C 케이블을 PC에 연결한 채로, 펌웨어 설명서에서 '기기 연결하고 설치' 버튼을 눌러 포트를 고르고 '연결'을 누릅니다.\n나오는 메뉴에서 'Logs & Console'을 누르면 로그 창이 열립니다. 버튼 1·2·3을 하나씩 눌러 '[Input] Button N Pressed / Released'가 찍히는지 확인하세요.\nCommander에 아직 등록하지 않았다면 'Not connected yet …'과 'Dropped …' 줄이 함께 나오는데 정상입니다.",
+            text: "버튼 입력을 확인합니다.\nUSB-C 케이블을 PC에 연결한 채로, 펌웨어 설명서에서 '기기 연결하고 설치' 버튼을 눌러 포트를 고르고 '연결'을 누릅니다. 나오는 메뉴에서 'Logs & Console'을 누르면 로그 창이 열립니다. 버튼 1·2·3을 하나씩 눌러 '[Input] Button N Pressed / Released'가 찍히는지 확인하세요.\nCommander에 아직 등록하지 않았다면 'Not connected yet …'과 'Dropped …' 줄이 함께 나오는데 정상입니다.",
             link: { text: "기기 연결하고 설치 열기", href: "#/guide/s3xy-shifter-bridge-firmware/usb" },
             image: "images/guides/shifter-asm-09.png",
             caption: "로그 예시 — 버튼 1·2·3 입력이 찍히면 정상"
@@ -153,7 +153,7 @@ window.GUIDES = [
             text: "S3XY Commander에 버튼으로 등록합니다.\n장치는 전원이 들어오면 자동으로 등록 대기 상태가 됩니다.\nS3XY 앱의 버튼 메뉴에서 'S3XY Button 추가'를 누르면 자동으로 찾아서 연결됩니다.\n연결 전에는 LED가 2번씩 깜박이고, 연결되면 깜박임이 멈춥니다."
           },
           {
-            text: "차량에 장착합니다.\n센터콘솔에 자리를 잡고 차량 USB-C 포트에 연결하면 끝입니다."
+            text: "차량에 장착합니다.\n동봉된 알콜솜으로 부착면의 기름기를 완전히 제거합니다. 완전히 건조된 후 제품의 잘개를 적절히 조정하여 원하는 위치에 부착하고 30초이상 눌러줍니다. 자리를 잡고 차량 USB-C 포트에 연결하면 끝입니다."
           }
         ]
       }
@@ -169,11 +169,11 @@ window.GUIDES = [
   // 2. EVG-SHIFTER 펌웨어 설치 · 업데이트
   // ----------------------------------------------------------
   {
-    id: "s3xy-shifter-bridge-firmware",
+    id: "evg-shifter-firmware",
     title: "EVG-SHIFTER 펌웨어 설치 · 업데이트",
     summary: "PC 브라우저에서 기기를 USB로 연결해 바로 설치하거나, Windows용 설치 파일(flash.bat)을 받아 설치하거나, 펌웨어 파일(.bin)만 받아 기기 설정 화면에서 Wi-Fi(OTA)로 업데이트할 수 있습니다.",
     notice: "펌웨어에 포함된 BRIDGE 모드는 아직 개발 중입니다.\n계기판·차량 상태 등 표시 기능이 완벽하지 않을 수 있습니다. EVG-SHIFTER(버튼) 기능은 그대로 사용할 수 있습니다.",
-    products: ["s3xy-shifter", "evg-shifter-diy", "s3xy-toggle-switch"],
+    products: ["evg-shifter", "evg-shifter-diy"],
     cover: "images/guides/s3xy-firmware-cover.png",
     video: "",
     pdf: "",
