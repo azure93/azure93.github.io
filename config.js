@@ -27,8 +27,8 @@ window.SHOP_CONFIG = {
   // 입금 계좌 (주문 완료 화면에 표시됨)
   bank: {
     name: "카카오뱅크",
-    number: "000-0000-0000-00",
-    holder: "홍길동"
+    number: "3333-03-2192077",
+    holder: "최용권"
   },
   depositDeadline: "주문 후 24시간 이내 미입금 시 자동 취소됩니다.",
 
