@@ -17,7 +17,7 @@ window.PRODUCTS = [
     oldNames: ["S3XY SHIFTER", "EVG SHIFTER"],  // 예전 이름 (재고 계산 때 예전 주문도 세기 위함)
     subtitle: "조립·펌웨어 설치 완료 · 스토크(레버)형 3방향 입력",
     badge: "NEW",
-    price: 40000,
+    price: 35000,
     images: [
       "images/evg-shifter-pair.webp",
       "images/evg-shifter-input.svg",
