@@ -318,7 +318,7 @@ window.GUIDES = [
   // 3. EVG-SHIFTER 사용법
   // ----------------------------------------------------------
   {
-    id: "s3xy-shifter-usage",
+    id: "evg-shifter-usage",
     title: "EVG-SHIFTER 사용법",
     summary: "버튼 3개로 S3XY Commander에 한 번/두 번/길게 누름 신호를 보내는 기본 사용법과 설정 모드 사용법입니다.",
     highlights: [
@@ -343,7 +343,7 @@ window.GUIDES = [
         text: "USB-C 케이블로 차량의 USB 포트에 직접 연결해 차에서 바로 전원을 받는 방식입니다. 배터리를 쓰지 않으므로 배터리를 교체할 필요가 없고, 배터리가 닳아 갑자기 동작하지 않을 걱정도 없습니다."
       }
     ],
-    products: ["s3xy-shifter", "evg-shifter-diy", "s3xy-toggle-switch"],
+    products: ["evg-shifter", "evg-shifter-diy"],
     cover: "images/guides/s3xy-shifter-usage-cover.png",
     video: "",
     pdf: "",
@@ -447,11 +447,11 @@ window.GUIDES = [
   // 4. EVG-SHIFTER BRIDGE 모드 사용법
   // ----------------------------------------------------------
   {
-    id: "s3xy-bridge-usage",
+    id: "evg-bridge-usage",
     title: "EVG-SHIFTER BRIDGE 모드 사용법 (개발 중)",
     notice: "BRIDGE 모드는 아직 개발 중인 기능입니다.\n계기판·차량 상태 등 표시 기능이 완벽하지 않을 수 있으며, 일부 값이 실제와 다르거나 늦게 표시될 수 있습니다. 표시 값에만 의존해 운전하지 마시고, 업데이트로 계속 개선될 예정입니다.\n※ BRIDGE 모드로 들어가면 S3XY Gadgets for Tesla(S3XY 앱)와의 쉬프터 버튼 연결이 초기화됩니다. SHIFTER 모드로 돌아온 뒤에는 S3XY 앱에서 버튼을 다시 등록해야 합니다.",
     summary: "장치를 Wi-Fi 계기판으로 바꿔 휴대폰에서 속도·기어·배터리·문 상태를 보고 차량을 제어하는 숨김 기능입니다.",
-    products: ["s3xy-shifter", "evg-shifter-diy", "s3xy-toggle-switch"],
+    products: ["evg-shifter", "evg-shifter-diy"],
     cover: "images/guides/s3xy-bridge-cluster.png",
     video: "",
     pdf: "",
@@ -558,7 +558,7 @@ window.GUIDES = [
   // 5. EVG 오버레이 사용법 (안드로이드 앱)
   // ----------------------------------------------------------
   {
-    id: "s3xy-overlay-usage",
+    id: "evg-overlay-usage",
     title: "EVG 오버레이 사용법 (안드로이드)",
     summary: "Enhance Ltd.의 S3XY Commander와 호환되는 안드로이드 앱입니다. Commander에 블루투스로 직접 연결해 속도·FSD 상태·배터리·도어 같은 차량 정보를 다른 앱(내비 등) 위에 떠 있는 작은 창으로 보여 주는 안드로이드 앱입니다.",
     highlights: [
