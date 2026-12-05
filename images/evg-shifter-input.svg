@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200" width="1200" height="1200">
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#3B6FE0"/></marker>
+<style>
+.sil{fill:#EEF1F5} .top{fill:#FFFFFF} .side{fill:#DCE1E9} .front{fill:#CBD2DC}
+.ln,.out{fill:none;stroke:#15181D;stroke-width:7;stroke-linejoin:round;stroke-linecap:round}
+.out{stroke-width:9} .thin{fill:none;stroke:#15181D;stroke-width:4;stroke-linecap:round}
+.hl{fill:none;stroke:#FFFFFF;stroke-width:6;stroke-linecap:round;opacity:.95}
+.mag{fill:#F7F8FA;stroke:#15181D;stroke-width:5} .led{fill:#E5484D;stroke:#15181D;stroke-width:4}
+.port{fill:#15181D}
+.ar{stroke:#3B6FE0;stroke-width:16;stroke-linecap:round}
+.pill{fill:#FFFFFF;stroke:#D5DBE5;stroke-width:2}
+.dir{font:800 30px 'Pretendard','Noto Sans KR','Noto Sans CJK KR',sans-serif;fill:#15181D}
+.clk{font:600 24px 'Pretendard','Noto Sans KR','Noto Sans CJK KR',sans-serif;fill:#3B6FE0}
+.num{fill:#3B6FE0} .numt{font:800 22px sans-serif;fill:#fff;text-anchor:middle}
+.title{font:800 46px 'Pretendard','Noto Sans KR','Noto Sans CJK KR',sans-serif;fill:#15181D}
+.subt{font:500 26px 'Pretendard','Noto Sans KR','Noto Sans CJK KR',sans-serif;fill:#5B6472}
+</style></defs>
+<rect width="1200" height="1200" fill="#F4F6F9"/>
+<text class="title" x="60" y="100">레버 하나로 3가지 입력</text>
+<text class="subt" x="60" y="146">미는 방향에 따라 S3XY Commander로 다른 신호를 보냅니다</text>
+<g transform="translate(110,330) scale(0.66)">
+<path class="sil" d="M1072,54 L1048,36 L1029,28 L974,20 L960,21 L942,33 L896,94 L878,142 L874,172 L828,348 L818,367 L777,483 L736,580 L727,593 L713,594 L651,573 L631,573 L351,657 L190,710 L168,730 L144,764 L139,777 L141,798 L158,861 L165,906 L160,913 L83,942 L40,968 L23,989 L24,1000 L38,1017 L104,1060 L178,1103 L200,1118 L214,1135 L224,1138 L304,1134 L341,1126 L385,1110 L791,918 L851,886 L864,869 L865,856 L840,832 L835,809 L829,800 L830,791 L847,776 L849,770 L842,766 L828,765 L823,761 L822,722 L860,678 L882,640 L892,612 L898,575 L904,563 L907,532 L922,515 L959,416 L1016,298 L1021,280 L1044,234 L1078,153 L1081,138 L1082,73 Z"/>
+<path class="top" d="M205,706 L630,575 L805,626 L335,805 Z"/>
+<path class="side" d="M335,805 L805,630 L830,840 L350,960 Z"/>
+<path class="front" d="M150,778 L205,706 L335,805 L350,958 L160,905 Z"/>
+<path class="ln" d="M205,706 L630,575 L805,626"/><path class="ln" d="M205,706 L335,805"/><path class="ln" d="M335,805 L805,630"/><path class="ln" d="M805,630 L830,840"/><path class="ln" d="M350,960 L830,840"/><path class="ln" d="M335,805 L350,958"/><path class="thin" d="M345,822 L803,662"/><path class="thin" d="M158,872 L345,958"/><path class="thin" d="M395,822 L350,885"/><path class="thin" d="M45,990 L215,1100 L840,862"/><path class="hl" d="M1028,45 L1005,120 L960,250 L920,360 L880,460 L850,540"/><path class="thin" d="M740,566 L826,583"/><path class="thin" d="M800,586 L888,604"/>
+<ellipse class="mag" cx="625" cy="630" rx="36" ry="15"/>
+<ellipse class="led" cx="292" cy="741" rx="13" ry="8"/>
+<circle class="mag" cx="475" cy="852" r="34"/><polygon class="ln" points="489,852 482,864 468,864 461,852 468,840 482,840"/>
+<path class="port" d="M215,905 L285,925 L285,958 L215,938 Z"/>
+<path class="out" d="M1072,54 L1048,36 L1029,28 L974,20 L960,21 L942,33 L896,94 L878,142 L874,172 L828,348 L818,367 L777,483 L736,580 L727,593 L713,594 L651,573 L631,573 L351,657 L190,710 L168,730 L144,764 L139,777 L141,798 L158,861 L165,906 L160,913 L83,942 L40,968 L23,989 L24,1000 L38,1017 L104,1060 L178,1103 L200,1118 L214,1135 L224,1138 L304,1134 L341,1126 L385,1110 L791,918 L851,886 L864,869 L865,856 L840,832 L835,809 L829,800 L830,791 L847,776 L849,770 L842,766 L828,765 L823,761 L822,722 L860,678 L882,640 L892,612 L898,575 L904,563 L907,532 L922,515 L959,416 L1016,298 L1021,280 L1044,234 L1078,153 L1081,138 L1082,73 Z"/>
+</g>
+<line class="ar" x1="736.6" y1="369.6" x2="576.6" y2="369.6" marker-end="url(#ah)"/>
+<line class="ar" x1="816.6" y1="369.6" x2="966.6" y2="369.6" marker-end="url(#ah)"/>
+<line class="ar" x1="836.6" y1="424.6" x2="836.6" y2="584.6" marker-end="url(#ah)"/>
+<g transform="translate(262,328)"><rect class="pill" x="0" y="0" width="290" height="84" rx="18"/>
+<circle class="num" cx="40" cy="42" r="22"/><text class="numt" x="40" y="50">1</text>
+<text class="dir" x="76" y="36">왼쪽으로 밀기</text><text class="clk" x="76" y="68">Single click</text></g>
+<g transform="translate(847,220)"><rect class="pill" x="0" y="0" width="290" height="84" rx="18"/>
+<circle class="num" cx="40" cy="42" r="22"/><text class="numt" x="40" y="50">2</text>
+<text class="dir" x="76" y="36">오른쪽으로 밀기</text><text class="clk" x="76" y="68">Double click</text></g>
+<g transform="translate(877,520)"><rect class="pill" x="0" y="0" width="290" height="84" rx="18"/>
+<circle class="num" cx="40" cy="42" r="22"/><text class="numt" x="40" y="50">3</text>
+<text class="dir" x="76" y="36">아래로 누르기</text><text class="clk" x="76" y="68">Long click</text></g>
+<text class="subt" x="60" y="1150">신호마다 실행할 차량 기능은 S3XY 앱에서 지정합니다</text>
+</svg>
