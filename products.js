@@ -8,6 +8,7 @@
 //  - 숨김: 상품에 hidden: true → 목록·상세·설명서에서 보이지 않음 (다시 보이려면 지우거나 false)
 //  - oldNames: 상품 이름을 바꿨을 때 예전 이름 (재고 계산에서 예전 이름으로 들어온 주문도 셈)
 //  - description, notice 안에서 \n 은 줄바꿈
+//  - details 항목 앞에 ! 를 붙이면 빨간 강조 상자로 표시 (예: "!미포함: ...")
 // ============================================================
 window.PRODUCTS = [
   {
@@ -16,7 +17,7 @@ window.PRODUCTS = [
     oldNames: ["S3XY SHIFTER", "EVG SHIFTER"],  // 예전 이름 (재고 계산 때 예전 주문도 세기 위함)
     subtitle: "조립·펌웨어 설치 완료 · 스토크(레버)형 3방향 입력",
     badge: "NEW",
-    price: 31000,                       // 임시 가격
+    price: 40000,
     images: [
       "images/evg-shifter-pair.webp",
       "images/evg-shifter-input.svg",
@@ -61,7 +62,7 @@ window.PRODUCTS = [
     name: "EVG SHIFTER DIY 키트",
     subtitle: "직접 조립 · ESP32-C3 Super Mini 미포함",
     badge: "DIY",
-    price: 31000,                       // 임시 가격
+    price: 30000,
     images: [
       "images/guides/shifter-asm-00.jpg",
       "images/evg-shifter-pair.webp",
@@ -76,6 +77,7 @@ window.PRODUCTS = [
       "Wi-Fi로 접속하는 한국어 웹 설정 화면에서 LED와 버튼 동작(길게 누르는 시간, 뗄 때 보내기 등)을 바꾸고, 펌웨어도 무선(OTA)으로 업데이트할 수 있습니다.",
     notice: "구매 전 꼭 확인해주세요.\nEnhance Ltd.의 S3XY Commander(별매)와 호환되는 제품으로, Commander가 장착된 차량에서만 사용할 수 있습니다. 이 제품은 Commander에 'S3XY 버튼'으로 등록되어 동작합니다.\n\nDIY 키트에는 ESP32-C3 Super Mini 보드와 핀헤더(8핀 2줄)가 포함되어 있지 않습니다. 따로 준비해주세요.\n조립과 펌웨어 설치는 '설명서'의 EVG-SHIFTER 조립법과 펌웨어 설치 안내를 따라 직접 진행합니다.",
     details: [
+      "!미포함: ESP32-C3 Super Mini 보드, 핀헤더 8핀 2줄 — 따로 준비해야 합니다",
       "호환: Enhance Ltd. S3XY Commander(별매)가 장착된 테슬라 — Commander의 S3XY 버튼으로 등록 (Enhance 정품 아님)",
       "입력: 레버 왼쪽 = 한 번 누름(Single click) / 오른쪽 = 두 번 누름(Double click) / 아래 = 길게 누름(Long click) 신호 (기능은 S3XY 앱에서 지정)",
       "길게 누르기: 버튼 1·2(3초) LED 켜기·끄기, 버튼 3(3.5초) 설정 모드, 버튼 3 + 버튼 1 함께(3.5초) 전체 초기화",
@@ -86,7 +88,6 @@ window.PRODUCTS = [
       "숨김 기능: BRIDGE 모드(휴대폰 Wi-Fi 계기판·차량 제어) — 개발 중인 기능으로, 표시 기능이 완벽하지 않을 수 있습니다",
       "제작: 주문 후 FDM 3D 프린팅. 적층 무늬가 있을 수 있으며 사출품 같은 마감은 아닙니다",
       "포함: 전용 PCB, 택트 스위치 3개, LED 1개, 저항 1개, 스프링 2개, 볼트·너트·축 핀, 네오디움 자석, 3D 프린팅 부품(베이스, 뚜껑, 레버, 내부 축, 손잡이)",
-      "미포함: ESP32-C3 Super Mini 보드, 핀헤더 8핀 2줄 — 따로 준비해야 합니다",
       "따로 준비: 납땜 도구, 니퍼, 육각 렌치, 데이터 전송이 되는 USB-C 케이블",
       "펌웨어: 설명서 페이지에서 PC(Chrome·Edge)로 USB 설치"
     ],

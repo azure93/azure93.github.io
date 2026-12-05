@@ -259,7 +259,7 @@
   function summaryBox(t) {
     return `<div class="summary">
       ${row("상품 금액", won(t.sub))}
-      ${row("배송비", t.ship ? won(t.ship) : "무료")}
+      ${row(CFG.shippingCarrier ? `배송비 (${esc(CFG.shippingCarrier)})` : "배송비", t.ship ? won(t.ship) : "무료")}
       <div class="row total"><span>총 결제금액</span><b>${won(t.total)}</b></div>
       ${CFG.freeShippingOver ? `<p class="muted small">${won(CFG.freeShippingOver)} 이상 구매 시 무료배송</p>` : ""}
     </div>`;
@@ -345,6 +345,7 @@
           <h1>${esc(p.name)}</h1>
           ${p.subtitle ? `<p class="sub">${esc(p.subtitle)}</p>` : ""}
           <p class="detail-price" id="price">${won(p.price)}</p>
+          ${CFG.shippingFee ? `<p class="ship-note">배송비 ${won(CFG.shippingFee)}${CFG.shippingCarrier ? " · " + esc(CFG.shippingCarrier) : ""} (주문당 1회)</p>` : ""}
           ${p.description ? `<p class="desc">${nl2br(p.description)}</p>` : ""}
           ${p.notice ? `<div class="notice">${nl2br(p.notice)}</div>` : ""}
           ${guideLinks}
@@ -360,7 +361,7 @@
         </div>
       </div>
       ${hasMore ? `<section class="more"><h2>상세 정보</h2>
-        ${p.details && p.details.length ? `<ul class="details">${p.details.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>` : ""}
+        ${p.details && p.details.length ? `<ul class="details">${p.details.map((d) => String(d).charAt(0) === "!" ? `<li class="em">⚠️ <b>${esc(String(d).slice(1))}</b></li>` : `<li>${esc(d)}</li>`).join("")}</ul>` : ""}
         ${(p.descImages || []).map((s) => `<div class="desc-img">${imgTag(s, p.name)}</div>`).join("")}
       </section>` : ""}
     </div>`;

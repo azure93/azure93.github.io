@@ -220,6 +220,7 @@ main { min-height: 70vh; }
 .info { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 28px; }
 .info h1 { margin: 0 0 4px; font-size: clamp(24px, 3.4vw, 30px); }
 .detail-price { font-size: 26px; font-weight: 900; margin: 14px 0; letter-spacing: -0.02em; }
+.ship-note { margin: -8px 0 14px; color: var(--sub); font-size: 14px; }
 .desc { color: var(--text2); }
 
 .opt { margin: 22px 0; }
@@ -257,6 +258,8 @@ main { min-height: 70vh; }
 .more h2::before { content: ""; width: 6px; height: 22px; border-radius: 3px; background: var(--accent); }
 .details { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
 .details li { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; color: var(--text2); }
+.details li.em { background: color-mix(in srgb, #E5484D 10%, var(--surface)); border: 1.5px solid #E5484D; color: var(--ink); }
+.details li.em b { color: #E5484D; font-weight: 800; }
 .desc-img { max-width: 900px; margin: 18px auto 0; border-radius: var(--radius); overflow: hidden; }
 .desc-img img { width: 100%; }
 
