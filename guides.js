@@ -94,7 +94,7 @@ window.GUIDES = [
         intro: "케이스에 넣기 전에 펌웨어를 올리고, PC에 연결한 채로 버튼이 제대로 눌리는지 먼저 확인합니다.",
         steps: [
           {
-            text: "펌웨어를 설치합니다. (완제품은 이미 설치되어 있으니 건너뛰세요)\n처음 설치할 때는 보드의 BOOT 버튼(사진의 빨간 원)을 누른 상태로 USB-C 케이블을 PC에 연결하세요.\n그다음 PC의 Chrome·Edge에서 펌웨어 설명서의 '기기 연결하고 설치' 버튼으로 설치합니다. 이후 업데이트는 BOOT 버튼 없이 바로 됩니다.",
+            text: "펌웨어를 설치합니다. (완제품은 이미 설치되어 있으니 건너뛰세요)\n처음 설치할 때는 보드의 BOOT 버튼(사진의 빨간 원)을 누른 상태로 USB-C 케이블을 PC에 연결하세요.\n그다음 PC의 Chrome·Edge에서 펌웨어 설명서의 '기기 연결하고 설치' 버튼으로 설치합니다. 이후 업데이트는 BOOT 버튼 없이 바로 됩니다.\n펌웨어 설치 완료후 RST(리셋) 버튼을 누르거나 USB-C 케이블을 뽑았다 재연결하여 재시작을 해주어야 합니다.",
             link: { text: "USB로 펌웨어 설치하기", href: "#/guide/s3xy-shifter-bridge-firmware/usb" },
             image: "images/guides/shifter-asm-08.jpg",
             caption: "처음 설치할 때는 BOOT 버튼을 누른 채 USB 연결"
