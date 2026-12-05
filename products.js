@@ -112,10 +112,10 @@ window.PRODUCTS = [
     badge: "SALE",
     price: 3000,                       // 임시 가격
     images: [
+      "images/dc-cover-3d.webp",
       "images/dc-cover-detail.jpg",
       "images/dc-cover-1.jpg",
-      "images/dc-cover-2.jpg",
-      "images/dc-cover-3d.webp"
+      "images/dc-cover-2.jpg"
     ],
     description:
       "EVG SHIFTER와 같은 기능을 세로형 토글 레버로 만든 버전입니다.\n" +
@@ -137,19 +137,6 @@ window.PRODUCTS = [
       "구성 옵션: 완제품(조립·펌웨어 설치 완료) / DIY 키트(직접 조립, 펌웨어는 설명서 페이지에서 USB 설치)"
     ],
     descImages: [],
-    options: [
-      {
-        name: "",
-        choices: [
-          { }
-        ]
-      },
-      {
-        name: "구성",
-        choices: [
-          { }      // 가격 차이가 정해지면 add 값 수정 (예: -5000)
-        ]
-      }
-    ]
+    options: []
   }
 ];
