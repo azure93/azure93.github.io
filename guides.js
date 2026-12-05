@@ -60,42 +60,42 @@ window.GUIDES = [
         steps: [
           {
             text: "부품을 확인합니다.\n사진 왼쪽의 ESP32-C3 Super Mini 보드와 핀헤더 2줄은 키트에 포함되지 않으니 따로 준비하세요.\n나머지(PCB, 택트 스위치 3개, LED, 저항, 스프링, 볼트·너트·축 핀, 자석, 3D 프린팅 부품)가 모두 있는지 확인합니다.",
-            image: "shifter-asm-00.jpg",
+            image: "images/guides/shifter-asm-00.jpg",
             caption: "전체 부품 — 왼쪽 ESP32-C3 보드와 핀헤더 2줄은 미포함"
           },
           {
             text: "좌우 택트 스위치(BTN1, BTN2)를 납땜합니다.\n레버가 누를 높이를 확보해야 하므로, 스위치가 PCB 바닥면보다 아래로 튀어나오지 않도록 바닥면에 맞춰 납땜하세요.",
-            image: "shifter-asm-01.jpg",
+            image: "images/guides/shifter-asm-01.jpg",
             caption: "좌우 스위치 — PCB 바닥면과 높이를 맞춤"
           },
           {
             text: "가운데(하단) 택트 스위치(BTN3)를 납땜합니다.\nPCB에 최대한 바짝 붙여서 납땜하세요. 들뜨면 레버를 눌렀을 때 감이 달라집니다.",
-            image: "shifter-asm-02.jpg",
+            image: "images/guides/shifter-asm-02.jpg",
             caption: "하단 스위치 — PCB에 밀착"
           },
           {
             text: "핀헤더와 저항을 납땜합니다.\n핀헤더 2줄은 짧은 쪽을 PCB에 꽂고, 저항은 PCB에 표시된 자리에 눕혀서 납땜합니다.",
-            image: "shifter-asm-03.jpg",
+            image: "images/guides/shifter-asm-03.jpg",
             caption: "핀헤더 2줄과 저항"
           },
           {
             text: "ESP32-C3 보드를 납땜합니다.\nUSB-C 포트가 PCB 바깥쪽을 향하도록 핀헤더에 끼우고, 보드가 기울지 않게 평평하게 맞춘 뒤 납땜하세요.",
-            image: "shifter-asm-04.jpg",
+            image: "images/guides/shifter-asm-04.jpg",
             caption: "ESP32-C3 Super Mini 장착"
           },
           {
             text: "LED를 납땜합니다.\n사진 기준 왼쪽이 긴 다리(애노드, +), 오른쪽이 짧은 다리(캐소드, −)입니다. 방향이 바뀌면 LED가 켜지지 않습니다.",
-            image: "shifter-asm-05.jpg",
+            image: "images/guides/shifter-asm-05.jpg",
             caption: "LED — 왼쪽이 긴 다리(+)"
           },
           {
             text: "LED 다리를 정리합니다.\nLED의 두 다리가 서로 닿거나 USB-C 포트(금속)에 닿지 않도록 간격을 두고 구부려 주세요. 닿으면 합선되어 LED나 보드가 손상될 수 있습니다.",
-            image: "shifter-asm-06.jpg",
+            image: "images/guides/shifter-asm-06.jpg",
             caption: "두 다리가 서로, 또 USB 포트에 닿지 않게"
           },
           {
             text: "바닥면을 확인합니다.\nPCB 바닥면으로 1mm 이상 튀어나온 핀·다리 끝이 없어야 베이스에 평평하게 들어갑니다. 길면 니퍼로 잘라 주세요.",
-            image: "shifter-asm-07.jpg",
+            image: "images/guides/shifter-asm-07.jpg",
             caption: "바닥면 — 1mm 이상 튀어나오지 않게"
           }
         ]
@@ -108,13 +108,13 @@ window.GUIDES = [
           {
             text: "펌웨어를 설치합니다. (완제품은 이미 설치되어 있으니 건너뛰세요)\n처음 설치할 때는 보드의 BOOT 버튼(사진의 빨간 원)을 누른 상태로 USB-C 케이블을 PC에 연결하세요.\n그다음 PC의 Chrome·Edge에서 펌웨어 설명서의 '기기 연결하고 설치' 버튼으로 설치합니다. 이후 업데이트는 BOOT 버튼 없이 바로 됩니다.",
             link: { text: "USB로 펌웨어 설치하기", href: "#/guide/s3xy-shifter-bridge-firmware/usb" },
-            image: "shifter-asm-08.jpg",
+            image: "images/guides/shifter-asm-08.jpg",
             caption: "처음 설치할 때는 BOOT 버튼을 누른 채 USB 연결"
           },
           {
             text: "버튼 입력을 확인합니다.\nUSB-C 케이블을 PC에 연결한 채로, 펌웨어 설명서에서 '기기 연결하고 설치' 버튼을 눌러 포트를 고르고 '연결'을 누릅니다.\n나오는 메뉴에서 'Logs & Console'을 누르면 로그 창이 열립니다. 버튼 1·2·3을 하나씩 눌러 '[Input] Button N Pressed / Released'가 찍히는지 확인하세요.\nCommander에 아직 등록하지 않았다면 'Not connected yet …'과 'Dropped …' 줄이 함께 나오는데 정상입니다.",
             link: { text: "기기 연결하고 설치 열기", href: "#/guide/s3xy-shifter-bridge-firmware/usb" },
-            image: "shifter-asm-09.png",
+            image: "images/guides/shifter-asm-09.png",
             caption: "로그 예시 — 버튼 1·2·3 입력이 찍히면 정상"
           }
         ]
@@ -126,32 +126,32 @@ window.GUIDES = [
         steps: [
           {
             text: "완성된 PCB를 베이스(Base)에 넣습니다.\nUSB-C 포트가 베이스의 구멍 쪽으로 오도록 방향을 맞춰 끝까지 밀어 넣으세요.",
-            image: "shifter-asm-10.jpg",
+            image: "images/guides/shifter-asm-10.jpg",
             caption: "PCB를 베이스에 장착"
           },
           {
             text: "좌우 택트 스위치 위치를 확인합니다.\n베이스에 넣을 때 좌우 스위치가 안쪽으로 밀려 모이지 않도록 주의하세요. 스위치가 벽면에 붙어 있어야 레버가 정확히 누릅니다.",
-            image: "shifter-asm-11.jpg",
+            image: "images/guides/shifter-asm-11.jpg",
             caption: "좌우 스위치가 안쪽으로 모이지 않게"
           },
           {
             text: "내부 축을 조립합니다.\n레버와 내부 축(흰색)을 볼트·너트로 연결하고 스프링 2개를 양쪽에 끼웁니다.\n나사는 레버가 부드럽게 움직일 정도로만 조이고, 심하게 조이지 마세요.",
-            image: "shifter-asm-12.jpg",
+            image: "images/guides/shifter-asm-12.jpg",
             caption: "내부 축 — 레버가 부드럽게 움직이게 살짝만 조임"
           },
           {
             text: "베이스에 연결합니다.\n내부 축을 베이스에 넣고 옆면 볼트로 고정합니다. 고정만 되도록 하고 세게 조이지 마세요.",
-            image: "shifter-asm-13.jpg",
+            image: "images/guides/shifter-asm-13.jpg",
             caption: "베이스에 연결 — 고정만, 세게 조이지 않기"
           },
           {
             text: "뚜껑에 네오디움 자석을 넣습니다.\n레버의 자석과 극성이 맞도록(서로 붙는 방향) 확인한 뒤 끼우세요. 극성이 반대면 레버가 제자리로 돌아오지 않습니다.",
-            image: "shifter-asm-14.jpg",
+            image: "images/guides/shifter-asm-14.jpg",
             caption: "뚜껑 자석 — 극성 확인"
           },
           {
             text: "뚜껑을 조립하고 손잡이를 끼웁니다.\n뚜껑을 덮고 나사를 적당히 조인 뒤, 레버를 움직여 걸림 없이 눌리는지 확인하면 완성입니다.",
-            image: "shifter-asm-15.jpg",
+            image: "images/guides/shifter-asm-15.jpg",
             caption: "완성"
           }
         ]
