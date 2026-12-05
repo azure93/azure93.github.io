@@ -103,19 +103,19 @@ window.PRODUCTS = [
     ]
   },
 
-
-
   {
     id: "dc-combo-cover",
     hidden: false,                       // 목록에서 숨김 (다시 판매하려면 이 줄 삭제)
-    name: "EVG TOGGLE",
+    name: "DC 콤보 커버",
     oldNames: ["S3XY TOGGLE SWITCH", "EVG TOGGLE SWITCH"],           // 예전 이름 (재고 계산 때 예전 주문도 세기 위함)
-    subtitle: "세로형 토글 레버 · 자석 클릭감 · S3XY Commander용",
-    badge: "NEW",
-    price: 31000,                       // 임시 가격
+    subtitle: "CCS 콤보 1 어댑터 단자 보호 캡 · TPU",
+    badge: "SALE",
+    price: 3000,                       // 임시 가격
     images: [
-      "images/guides/s3xy-shifter-usage-cover.png",
-      "images/guides/s3xy-shifter-settings.png"
+      "images/dc-cover-detail.jpg",
+      "images/dc-cover-1.jpg",
+      "images/dc-cover-2.jpg",
+      "images/dc-cover-3d.webp"
     ],
     description:
       "EVG SHIFTER와 같은 기능을 세로형 토글 레버로 만든 버전입니다.\n" +
