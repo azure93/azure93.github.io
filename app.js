@@ -2,7 +2,7 @@
   "use strict";
 
   const CFG = window.SHOP_CONFIG || {};
-  const PRODUCTS = window.PRODUCTS || [];
+  const PRODUCTS = (window.PRODUCTS || []).filter((p) => !p.hidden);   // hidden: true 인 상품은 사이트에서 숨김
   const GUIDES = window.GUIDES || [];
   const app = document.getElementById("app");
 

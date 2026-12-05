@@ -5,6 +5,7 @@
 //  - images: 첫 장이 목록 대표 이미지. 2장 이상이면 상세에 썸네일 표시
 //  - options: 옵션 그룹 자유롭게 추가/삭제. add = 추가금액(빼려면 음수), image = 선택 시 큰 사진 변경
 //  - 품절: 상품에 soldOut: true / 선택지에 soldOut: true
+//  - 숨김: 상품에 hidden: true → 목록·상세·설명서에서 보이지 않음 (다시 보이려면 지우거나 false)
 //  - oldNames: 상품 이름을 바꿨을 때 예전 이름 (재고 계산에서 예전 이름으로 들어온 주문도 셈)
 //  - description, notice 안에서 \n 은 줄바꿈
 // ============================================================
@@ -103,6 +104,7 @@ window.PRODUCTS = [
 
   {
     id: "s3xy-toggle-switch",
+    hidden: true,                       // 목록에서 숨김 (다시 판매하려면 이 줄 삭제)
     name: "EVG TOGGLE",
     oldNames: ["S3XY TOGGLE SWITCH", "EVG TOGGLE SWITCH"],           // 예전 이름 (재고 계산 때 예전 주문도 세기 위함)
     subtitle: "세로형 토글 레버 · 자석 클릭감 · S3XY Commander용",
