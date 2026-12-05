@@ -21,12 +21,11 @@ window.PRODUCTS = [
     images: [
       "images/evg-shifter-pair.webp",
       "images/evg-shifter-input.svg",
-      "images/guides/shifter-asm-00.jpg",
       "images/guides/s3xy-shifter-usage-cover.png",
       "images/guides/s3xy-shifter-settings.png"
     ],
     description:
-      "S3XY Commander에 무선(BLE) 버튼으로 연결되는 3버튼 시프터입니다.\n" +
+      "S3XY Commander에 버튼으로 연결되는 3방향 시프터입니다.\n" +
       "3D 프린터로 스토크(레버) 모양을 그대로 살려, 평평한 버튼보다 손끝에 닿는 입력 감각이 확실합니다.\n\n" +
       "레버를 왼쪽으로 밀면 한 번 누름, 오른쪽으로 밀면 두 번 누름, 아래로 누르면 길게 누름 신호가 기다림 없이 바로 Commander로 전송됩니다. " +
       "각 신호에 어떤 차량 기능을 실행할지는 S3XY 앱에서 자유롭게 지정할 수 있습니다.\n\n" +
@@ -70,7 +69,7 @@ window.PRODUCTS = [
       "images/guides/s3xy-shifter-usage-cover.png"
     ],
     description:
-      "S3XY Commander에 무선(BLE) 버튼으로 연결되는 3버튼 시프터입니다.\n" +
+      "S3XY Commander에 버튼으로 연결되는 3방향 시프터입니다.\n" +
       "3D 프린터로 스토크(레버) 모양을 그대로 살려, 평평한 버튼보다 손끝에 닿는 입력 감각이 확실합니다.\n\n" +
       "레버를 왼쪽으로 밀면 한 번 누름, 오른쪽으로 밀면 두 번 누름, 아래로 누르면 길게 누름 신호가 기다림 없이 바로 Commander로 전송됩니다. " +
       "각 신호에 어떤 차량 기능을 실행할지는 S3XY 앱에서 자유롭게 지정할 수 있습니다.\n\n" +
