@@ -138,7 +138,7 @@ window.PRODUCTS = [
     options: []
       }
     ]
-  }
+  },
 
   {
     id: "s3xy-toggle-switch",
