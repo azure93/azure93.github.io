@@ -103,7 +103,7 @@ window.GUIDES = [
       {
         id: "test",
         title: "2. 펌웨어 설치와 동작 확인",
-        intro: "케이스에 넣기 전에 펌웨어를 올리고 버튼이 제대로 눌리는지 먼저 확인합니다.",
+        intro: "케이스에 넣기 전에 펌웨어를 올리고, PC에 연결한 채로 버튼이 제대로 눌리는지 먼저 확인합니다.",
         steps: [
           {
             text: "펌웨어를 설치합니다. (완제품은 이미 설치되어 있으니 건너뛰세요)\n처음 설치할 때는 보드의 BOOT 버튼(사진의 빨간 원)을 누른 상태로 USB-C 케이블을 PC에 연결하세요.\n그다음 PC의 Chrome·Edge에서 펌웨어 설명서의 '기기 연결하고 설치' 버튼으로 설치합니다. 이후 업데이트는 BOOT 버튼 없이 바로 됩니다.",
@@ -112,9 +112,10 @@ window.GUIDES = [
             caption: "처음 설치할 때는 BOOT 버튼을 누른 채 USB 연결"
           },
           {
-            text: "버튼 입력을 확인합니다.\n버튼 3을 3.5초 길게 눌러 설정 모드에 들어간 뒤, 휴대폰 Wi-Fi 'EVG-SHIFTER'(비밀번호 00000000)에 접속해 192.168.0.1을 엽니다.\n'4. 실시간 로그'를 보면서 버튼 1·2·3을 하나씩 눌러 'Button N Pressed / Released'가 찍히는지 확인하세요.\nCommander에 아직 등록하지 않았다면 'Not connected yet …'과 'Dropped …' 줄이 함께 나오는데 정상입니다. ('2. LED와 버튼 설정'의 테스트 모드로도 확인할 수 있습니다.)",
+            text: "버튼 입력을 확인합니다.\nUSB-C 케이블을 PC에 연결한 채로, 펌웨어 설명서에서 '기기 연결하고 설치' 버튼을 눌러 포트를 고르고 '연결'을 누릅니다.\n나오는 메뉴에서 'Logs & Console'을 누르면 로그 창이 열립니다. 버튼 1·2·3을 하나씩 눌러 '[Input] Button N Pressed / Released'가 찍히는지 확인하세요.\nCommander에 아직 등록하지 않았다면 'Not connected yet …'과 'Dropped …' 줄이 함께 나오는데 정상입니다.",
+            link: { text: "기기 연결하고 설치 열기", href: "#/guide/s3xy-shifter-bridge-firmware/usb" },
             image: "shifter-asm-09.png",
-            caption: "실시간 로그 — 버튼 1·2·3 입력이 찍히면 정상"
+            caption: "로그 예시 — 버튼 1·2·3 입력이 찍히면 정상"
           }
         ]
       },

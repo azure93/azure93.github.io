@@ -17,6 +17,7 @@ window.PRODUCTS = [
     badge: "NEW",
     price: 31000,                       // 임시 가격
     images: [
+      "images/evg-shifter-product.jpg",
       "images/guides/s3xy-shifter-usage-cover.png",
       "images/guides/s3xy-shifter-settings.png"
     ],
