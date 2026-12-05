@@ -29,18 +29,16 @@ window.GUIDES = [
     id: "s3xy-shifter-assembly",
     sectionsFirst: true,       // 정리표(핀 연결표)를 순서보다 먼저 보여 줌
     title: "EVG-SHIFTER 조립법",
-    summary: "ESP32-C3 Super Mini에 버튼 3개와 LED를 연결하고, 펌웨어를 올린 뒤 S3XY Commander에 버튼으로 등록하는 과정입니다.",
+    summary: "전용 PCB에 택트 스위치·LED·ESP32-C3 보드를 납땜하고, 펌웨어 설치와 버튼 확인 뒤 케이스를 조립해 S3XY Commander에 등록하는 과정입니다.",
     products: ["s3xy-shifter", "s3xy-toggle-switch"],
     cover: "images/guides/s3xy-shifter-assembly-cover.png",
     video: "",
     pdf: "",
     parts: [
-      "ESP32-C3 Super Mini 보드 1개",
-      "푸시 버튼(택트 스위치) 3개",
-      "LED 1개 + 저항 1개 (220Ω~1kΩ 권장) — 보드 내장 LED를 쓸 경우 생략 가능",
-      "배선용 전선, 납땜 도구",
-      "USB-C 케이블 (펌웨어 업로드 및 차량 전원)",
-      "시프터 케이스"
+      "포함: 전용 PCB, 택트 스위치 3개, LED 1개, 저항 1개, 스프링 2개, 볼트·너트·축 핀, 네오디움 자석",
+      "포함 (3D 프린팅): 베이스, 뚜껑, 레버, 내부 축, 손잡이",
+      "따로 준비: ESP32-C3 Super Mini 보드, 핀헤더 8핀 2줄 (키트에 포함되지 않음)",
+      "따로 준비: 납땜 도구, 니퍼, 육각 렌치, 데이터 전송이 되는 USB-C 케이블"
     ],
     sections: [
       {
@@ -54,27 +52,121 @@ window.GUIDES = [
         ]
       }
     ],
-    steps: [
+    stepSets: [
       {
-        text: "버튼 3개를 연결합니다.\n각 버튼의 한쪽 다리를 GPIO 1 / 3 / 4에, 다른 쪽 다리를 GND에 연결하세요.\n보드 내부 풀업을 쓰기 때문에 버튼용 저항은 필요 없습니다."
+        id: "pcb",
+        title: "1. PCB 납땜",
+        intro: "택트 스위치 → 핀헤더·저항 → ESP32-C3 보드 → LED 순서로 납땜합니다. 순서를 바꾸면 보드에 가려 납땜하기 어려운 곳이 생깁니다.",
+        steps: [
+          {
+            text: "부품을 확인합니다.\n사진 왼쪽의 ESP32-C3 Super Mini 보드와 핀헤더 2줄은 키트에 포함되지 않으니 따로 준비하세요.\n나머지(PCB, 택트 스위치 3개, LED, 저항, 스프링, 볼트·너트·축 핀, 자석, 3D 프린팅 부품)가 모두 있는지 확인합니다.",
+            image: "images/guides/shifter-asm-00.jpg",
+            caption: "전체 부품 — 왼쪽 ESP32-C3 보드와 핀헤더 2줄은 미포함"
+          },
+          {
+            text: "좌우 택트 스위치(BTN1, BTN2)를 납땜합니다.\n레버가 누를 높이를 확보해야 하므로, 스위치가 PCB 바닥면보다 아래로 튀어나오지 않도록 바닥면에 맞춰 납땜하세요.",
+            image: "images/guides/shifter-asm-01.jpg",
+            caption: "좌우 스위치 — PCB 바닥면과 높이를 맞춤"
+          },
+          {
+            text: "가운데(하단) 택트 스위치(BTN3)를 납땜합니다.\nPCB에 최대한 바짝 붙여서 납땜하세요. 들뜨면 레버를 눌렀을 때 감이 달라집니다.",
+            image: "images/guides/shifter-asm-02.jpg",
+            caption: "하단 스위치 — PCB에 밀착"
+          },
+          {
+            text: "핀헤더와 저항을 납땜합니다.\n핀헤더 2줄은 짧은 쪽을 PCB에 꽂고, 저항은 PCB에 표시된 자리에 눕혀서 납땜합니다.",
+            image: "images/guides/shifter-asm-03.jpg",
+            caption: "핀헤더 2줄과 저항"
+          },
+          {
+            text: "ESP32-C3 보드를 납땜합니다.\nUSB-C 포트가 PCB 바깥쪽을 향하도록 핀헤더에 끼우고, 보드가 기울지 않게 평평하게 맞춘 뒤 납땜하세요.",
+            image: "images/guides/shifter-asm-04.jpg",
+            caption: "ESP32-C3 Super Mini 장착"
+          },
+          {
+            text: "LED를 납땜합니다.\n사진 기준 왼쪽이 긴 다리(애노드, +), 오른쪽이 짧은 다리(캐소드, −)입니다. 방향이 바뀌면 LED가 켜지지 않습니다.",
+            image: "images/guides/shifter-asm-05.jpg",
+            caption: "LED — 왼쪽이 긴 다리(+)"
+          },
+          {
+            text: "LED 다리를 정리합니다.\nLED의 두 다리가 서로 닿거나 USB-C 포트(금속)에 닿지 않도록 간격을 두고 구부려 주세요. 닿으면 합선되어 LED나 보드가 손상될 수 있습니다.",
+            image: "images/guides/shifter-asm-06.jpg",
+            caption: "두 다리가 서로, 또 USB 포트에 닿지 않게"
+          },
+          {
+            text: "바닥면을 확인합니다.\nPCB 바닥면으로 1mm 이상 튀어나온 핀·다리 끝이 없어야 베이스에 평평하게 들어갑니다. 길면 니퍼로 잘라 주세요.",
+            image: "images/guides/shifter-asm-07.jpg",
+            caption: "바닥면 — 1mm 이상 튀어나오지 않게"
+          }
+        ]
       },
       {
-        text: "LED를 연결합니다.\nLED의 긴 다리(+)를 GPIO 2에, 짧은 다리(−)를 저항을 거쳐 GND에 연결하세요.\n보드에 붙어 있는 파란 LED를 쓸 거라면 이 단계는 건너뛰고, 나중에 설정 화면에서 'GPIO 8'을 고르면 됩니다."
+        id: "test",
+        title: "2. 펌웨어 설치와 동작 확인",
+        intro: "케이스에 넣기 전에 펌웨어를 올리고 버튼이 제대로 눌리는지 먼저 확인합니다.",
+        steps: [
+          {
+            text: "펌웨어를 설치합니다. (완제품은 이미 설치되어 있으니 건너뛰세요)\n처음 설치할 때는 보드의 BOOT 버튼(사진의 빨간 원)을 누른 상태로 USB-C 케이블을 PC에 연결하세요.\n그다음 PC의 Chrome·Edge에서 펌웨어 설명서의 '기기 연결하고 설치' 버튼으로 설치합니다. 이후 업데이트는 BOOT 버튼 없이 바로 됩니다.",
+            link: { text: "USB로 펌웨어 설치하기", href: "#/guide/s3xy-shifter-bridge-firmware/usb" },
+            image: "images/guides/shifter-asm-08.jpg",
+            caption: "처음 설치할 때는 BOOT 버튼을 누른 채 USB 연결"
+          },
+          {
+            text: "버튼 입력을 확인합니다.\n버튼 3을 3.5초 길게 눌러 설정 모드에 들어간 뒤, 휴대폰 Wi-Fi 'EVG-SHIFTER'(비밀번호 00000000)에 접속해 192.168.0.1을 엽니다.\n'4. 실시간 로그'를 보면서 버튼 1·2·3을 하나씩 눌러 'Button N Pressed / Released'가 찍히는지 확인하세요.\nCommander에 아직 등록하지 않았다면 'Not connected yet …'과 'Dropped …' 줄이 함께 나오는데 정상입니다. ('2. LED와 버튼 설정'의 테스트 모드로도 확인할 수 있습니다.)",
+            image: "images/guides/shifter-asm-09.png",
+            caption: "실시간 로그 — 버튼 1·2·3 입력이 찍히면 정상"
+          }
+        ]
       },
       {
-        text: "펌웨어를 올립니다. (완제품은 이미 올라가 있으니 건너뛰세요)\n보드를 USB-C로 PC에 연결하고, PC의 Chrome·Edge에서 'EVG-SHIFTER 펌웨어 설치 · 업데이트' 설명서의 '기기 연결하고 설치' 버튼으로 바로 설치합니다. 프로그램을 따로 깔 필요가 없습니다.\n이후 새 버전은 같은 방법으로 설치하거나, 설정 화면의 '펌웨어 업데이트(OTA)'에서 .bin 파일로 무선 업데이트할 수 있습니다.",
-        link: { text: "USB로 펌웨어 설치하기", href: "#/guide/s3xy-shifter-bridge-firmware/usb" }
+        id: "case",
+        title: "3. 케이스 조립",
+        intro: "나사는 모두 '고정될 만큼만' 조입니다. 세게 조이면 레버가 뻑뻑해지거나 출력물이 갈라질 수 있습니다.",
+        steps: [
+          {
+            text: "완성된 PCB를 베이스(Base)에 넣습니다.\nUSB-C 포트가 베이스의 구멍 쪽으로 오도록 방향을 맞춰 끝까지 밀어 넣으세요.",
+            image: "images/guides/shifter-asm-10.jpg",
+            caption: "PCB를 베이스에 장착"
+          },
+          {
+            text: "좌우 택트 스위치 위치를 확인합니다.\n베이스에 넣을 때 좌우 스위치가 안쪽으로 밀려 모이지 않도록 주의하세요. 스위치가 벽면에 붙어 있어야 레버가 정확히 누릅니다.",
+            image: "images/guides/shifter-asm-11.jpg",
+            caption: "좌우 스위치가 안쪽으로 모이지 않게"
+          },
+          {
+            text: "내부 축을 조립합니다.\n레버와 내부 축(흰색)을 볼트·너트로 연결하고 스프링 2개를 양쪽에 끼웁니다.\n나사는 레버가 부드럽게 움직일 정도로만 조이고, 심하게 조이지 마세요.",
+            image: "images/guides/shifter-asm-12.jpg",
+            caption: "내부 축 — 레버가 부드럽게 움직이게 살짝만 조임"
+          },
+          {
+            text: "베이스에 연결합니다.\n내부 축을 베이스에 넣고 옆면 볼트로 고정합니다. 고정만 되도록 하고 세게 조이지 마세요.",
+            image: "images/guides/shifter-asm-13.jpg",
+            caption: "베이스에 연결 — 고정만, 세게 조이지 않기"
+          },
+          {
+            text: "뚜껑에 네오디움 자석을 넣습니다.\n레버의 자석과 극성이 맞도록(서로 붙는 방향) 확인한 뒤 끼우세요. 극성이 반대면 레버가 제자리로 돌아오지 않습니다.",
+            image: "images/guides/shifter-asm-14.jpg",
+            caption: "뚜껑 자석 — 극성 확인"
+          },
+          {
+            text: "뚜껑을 조립하고 손잡이를 끼웁니다.\n뚜껑을 덮고 나사를 적당히 조인 뒤, 레버를 움직여 걸림 없이 눌리는지 확인하면 완성입니다.",
+            image: "images/guides/shifter-asm-15.jpg",
+            caption: "완성"
+          }
+        ]
       },
       {
-        text: "배선이 맞는지 확인합니다.\n버튼 3을 3.5초 동안 길게 누르면 LED가 3번씩 깜박이며 설정 모드에 들어갑니다.\n휴대폰 Wi-Fi에서 'EVG-SHIFTER'(비밀번호 00000000)에 접속한 뒤 브라우저에서 192.168.0.1을 엽니다.\n'2. LED와 버튼 설정'에서 '테스트 모드'를 켜고 버튼 1~3을 눌러 각각 표시되는지 확인하세요.",
-        image: "images/guides/shifter-web-03-testmode.png",
-        caption: "테스트 모드를 켜고 버튼을 누르면 눌린 버튼이 파랗게 표시됩니다 (예: 버튼 1)"
-      },
-      {
-        text: "S3XY Commander에 버튼으로 등록합니다.\n장치는 전원이 들어오면 자동으로 등록 대기 상태가 됩니다.\nS3XY 앱의 버튼 메뉴에서 'S3XY Button 추가'를 누르면 자동으로 찾아서 연결됩니다.\n연결 전에는 LED가 2번씩 깜박이고, 연결되면 깜박임이 멈춥니다."
-      },
-      {
-        text: "케이스에 넣고 차량에 장착합니다.\n보드와 버튼을 케이스에 고정하고 센터콘솔에 장착한 뒤, 차량 USB-C 포트에 연결하면 끝입니다."
+        id: "install",
+        title: "4. 등록과 차량 장착",
+        intro: "",
+        steps: [
+          {
+            text: "S3XY Commander에 버튼으로 등록합니다.\n장치는 전원이 들어오면 자동으로 등록 대기 상태가 됩니다.\nS3XY 앱의 버튼 메뉴에서 'S3XY Button 추가'를 누르면 자동으로 찾아서 연결됩니다.\n연결 전에는 LED가 2번씩 깜박이고, 연결되면 깜박임이 멈춥니다."
+          },
+          {
+            text: "차량에 장착합니다.\n센터콘솔에 자리를 잡고 차량 USB-C 포트에 연결하면 끝입니다."
+          }
+        ]
       }
     ],
     tips: [
