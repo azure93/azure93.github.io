@@ -20,9 +20,10 @@ window.PRODUCTS = [
     price: 35000,
     images: [
       "images/evg-shifter-pair.webp",
-      "images/evg-shifter-input.svg",
-      "images/guides/s3xy-shifter-usage-cover.png",
-      "images/guides/s3xy-shifter-settings.png"
+      "images/evg-shifter-info.jpg",
+      "images/evg-shifter-side.png",
+      "images/evg-shifter-front.png",
+      "images/evg-shifter-top.png"
     ],
     description:
       "S3XY Commander에 버튼으로 연결되는 3방향 시프터입니다.\n" +
@@ -65,8 +66,10 @@ window.PRODUCTS = [
     images: [
       "images/evg-shifter-diy-parts.jpg",
       "images/evg-shifter-pair.webp",
-      "images/evg-shifter-input.svg",
-      "images/guides/s3xy-shifter-usage-cover.png"
+      "images/evg-shifter-info.jpg",
+      "images/evg-shifter-side.png",
+      "images/evg-shifter-front.png",
+      "images/evg-shifter-top.png"
     ],
     description:
       "S3XY Commander에 버튼으로 연결되는 3방향 시프터입니다.\n" +
