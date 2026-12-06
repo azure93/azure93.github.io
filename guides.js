@@ -453,7 +453,7 @@ window.GUIDES = [
     summary: "장치를 Wi-Fi 계기판으로 바꿔 휴대폰에서 속도·기어·배터리·문 상태를 보고 차량을 제어하는 숨김 기능입니다.",
     products: ["evg-shifter", "evg-shifter-diy"],
     cover: "images/guides/s3xy-bridge-cluster.png",
-    video: "",
+    video: "https://youtu.be/Z6i120q9s38",
     pdf: "",
     parts: [],
     sections: [
@@ -590,7 +590,7 @@ window.GUIDES = [
     ],
     products: [],
     cover: "images/guides/overlay-cover.jpg",
-    video: "",
+    video: "https://youtu.be/-zaIv4gRr68",
     pdf: "",
     parts: [
       "안드로이드 8.0 이상 휴대폰 (블루투스 지원)",
