@@ -1066,6 +1066,100 @@
     });
   }
 
+  // ---------- 이미지 크게 보기 (라이트박스) ----------
+  //  상품 큰 사진 · 상세 이미지 · 설명서 사진을 누르면 화면 가득 크게 보여 줌
+  const ZOOM_SEL = ".main-img img, .desc-img img, .gs-img img";
+  const lb = { list: [], i: 0, el: null };
+
+  function lbOpen(list, i) {
+    lb.list = list; lb.i = Math.max(0, i);
+    if (!lb.el) {
+      lb.el = document.createElement("div");
+      lb.el.className = "lb";
+      lb.el.setAttribute("role", "dialog");
+      lb.el.setAttribute("aria-modal", "true");
+      lb.el.innerHTML = `<div class="lb-stage"><img class="lb-img" alt=""></div>
+        <p class="lb-cap"></p><span class="lb-count"></span>
+        <button type="button" class="lb-btn lb-close" aria-label="닫기">✕</button>
+        <button type="button" class="lb-btn lb-prev" aria-label="이전">‹</button>
+        <button type="button" class="lb-btn lb-next" aria-label="다음">›</button>`;
+      document.body.appendChild(lb.el);
+      lb.el.addEventListener("click", (e) => {
+        const t = e.target;
+        if (t.closest(".lb-prev")) return lbGo(-1);
+        if (t.closest(".lb-next")) return lbGo(1);
+        if (t.classList.contains("lb-img")) { lb.el.classList.toggle("zoomed"); return; }
+        lbClose();
+      });
+      let sx = 0, sy = 0, multi = false;
+      lb.el.addEventListener("touchstart", (e) => {
+        multi = e.touches.length > 1;
+        sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+      }, { passive: true });
+      lb.el.addEventListener("touchend", (e) => {
+        if (multi || lb.el.classList.contains("zoomed") || !e.changedTouches.length) return;
+        const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) lbGo(dx < 0 ? 1 : -1);
+        else if (dy > 90 && Math.abs(dy) > Math.abs(dx) * 1.5) lbClose();
+      }, { passive: true });
+    }
+    lb.el.classList.toggle("single", lb.list.length < 2);
+    lbShow();
+    lb.el.classList.add("open");
+    document.documentElement.classList.add("lb-lock");
+  }
+  function lbShow() {
+    const it = lb.list[lb.i] || {};
+    const img = $(".lb-img", lb.el);
+    lb.el.classList.remove("zoomed");
+    img.src = it.src || ""; img.alt = it.alt || "";
+    $(".lb-cap", lb.el).textContent = it.cap || "";
+    $(".lb-count", lb.el).textContent = lb.list.length > 1 ? `${lb.i + 1} / ${lb.list.length}` : "";
+  }
+  function lbGo(d) {
+    if (lb.list.length < 2) return;
+    lb.i = (lb.i + d + lb.list.length) % lb.list.length;
+    lbShow();
+  }
+  function lbClose() {
+    if (!lb.el) return;
+    lb.el.classList.remove("open", "zoomed");
+    document.documentElement.classList.remove("lb-lock");
+  }
+  const lbItem = (img) => {
+    const fig = img.closest("figure");
+    const cap = fig && $("figcaption", fig);
+    return { src: img.currentSrc || img.src, alt: img.alt, cap: cap ? cap.textContent : "" };
+  };
+
+  document.addEventListener("click", (e) => {
+    const img = e.target.closest && e.target.closest(ZOOM_SEL);
+    if (!img || (lb.el && lb.el.contains(img))) return;
+    e.preventDefault();
+    let list, i;
+    if (img.closest(".main-img")) {
+      // 상품 사진: 썸네일 전체를 넘겨 볼 수 있게
+      const srcs = $all(".tb").map((t) => t.dataset.src);
+      const cur = img.getAttribute("src");
+      if (srcs.length && srcs.indexOf(cur) !== -1) {
+        list = srcs.map((s) => ({ src: s, alt: img.alt }));
+        i = srcs.indexOf(cur);
+      } else { list = [lbItem(img)]; i = 0; }
+    } else {
+      const group = img.closest(".desc-img") ? ".desc-img img" : ".gs-img img";
+      const imgs = $all(group);
+      list = imgs.map(lbItem); i = imgs.indexOf(img);
+    }
+    lbOpen(list, i);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (!lb.el || !lb.el.classList.contains("open")) return;
+    if (e.key === "Escape") lbClose();
+    else if (e.key === "ArrowLeft") lbGo(-1);
+    else if (e.key === "ArrowRight") lbGo(1);
+  });
+  window.addEventListener("hashchange", lbClose);
+
   // ---------- 라우터 ----------
   function route(keepScroll) {
     const parts = location.hash.replace(/^#\/?/, "").split("/");

@@ -541,3 +541,28 @@ esp-web-install-button:not(:defined) [slot="not-allowed"] { display: none; }
   .adm-grid { grid-template-columns: 1fr; gap: 12px; }
   #adminSearch { max-width: none; }
 }
+
+/* ---------- image lightbox ---------- */
+.main-img img, .desc-img img, .gs-img img { cursor: zoom-in; }
+html.lb-lock, html.lb-lock body { overflow: hidden; }
+.lb { position: fixed; inset: 0; z-index: 1000; background: rgba(8, 10, 14, .95); display: none; align-items: center; justify-content: center; -webkit-tap-highlight-color: transparent; }
+.lb.open { display: flex; animation: lbIn .15s ease-out; }
+@keyframes lbIn { from { opacity: 0; } to { opacity: 1; } }
+.lb-stage { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; padding: 56px 64px; box-sizing: border-box; overflow: auto; }
+.lb-img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; cursor: zoom-in; user-select: none; background: transparent; }
+.lb.zoomed .lb-stage { display: block; padding: 0; }
+.lb.zoomed .lb-img { max-width: none; max-height: none; width: auto; min-width: 100%; cursor: zoom-out; border-radius: 0; }
+.lb-btn { position: absolute; border: 0; background: rgba(255, 255, 255, .14); color: #fff; width: 48px; height: 48px; border-radius: 50%; font-size: 26px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.lb-btn:hover { background: rgba(255, 255, 255, .28); }
+.lb-close { top: 14px; right: 14px; font-size: 20px; }
+.lb-prev { left: 14px; top: 50%; transform: translateY(-50%); font-size: 34px; }
+.lb-next { right: 14px; top: 50%; transform: translateY(-50%); font-size: 34px; }
+.lb.single .lb-prev, .lb.single .lb-next, .lb.zoomed .lb-prev, .lb.zoomed .lb-next { display: none; }
+.lb-count { position: absolute; top: 26px; left: 50%; transform: translateX(-50%); color: rgba(255, 255, 255, .8); font-size: 14px; font-weight: 700; }
+.lb-cap { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); margin: 0; max-width: 90%; color: #fff; font-size: 14px; text-align: center; background: rgba(0, 0, 0, .45); padding: 6px 12px; border-radius: 10px; }
+.lb-cap:empty { display: none; }
+@media (max-width: 760px) {
+  .lb-stage { padding: 56px 8px; }
+  .lb-prev, .lb-next { width: 40px; height: 40px; font-size: 28px; background: rgba(255, 255, 255, .1); }
+  .lb-prev { left: 6px; } .lb-next { right: 6px; }
+}
