@@ -3,6 +3,7 @@
  *
  * 설치
  * - 구글폼 응답이 연결된 스프레드시트에서: 확장 프로그램 → Apps Script → 이 코드를 통째로 붙여넣기
+ *   (script.google.com 에서 따로 만든 프로젝트라면 아래 SPREADSHEET_ID 에 응답 시트 주소를 꼭 넣어야 합니다)
  * - 아래 ADMIN_PASSWORD 에 관리자 비밀번호를 적기 (8자 이상, 이 저장소(GitHub)에는 절대 올리지 마세요)
  *   또는 Apps Script 왼쪽 ⚙ 프로젝트 설정 → 스크립트 속성 → ADMIN_PASSWORD 로 넣어도 됩니다 (이쪽이 우선).
  * - 배포 → 새 배포 → 유형: 웹 앱 (실행: 나 / 액세스: 모든 사용자) → 나온 웹 앱 주소를 config.js 의 lookupUrl 에 넣기
@@ -22,6 +23,8 @@
  * 처리상태 값: 주문 접수(빈칸) → 주문확인 → 입금확인 → 택배발송 / 주문 취소
  */
 
+var SPREADSHEET_ID = "";    // 응답 스프레드시트 주소 또는 ID (시트에서 연 Apps Script 면 비워도 됨)
+                            // 예) "https://docs.google.com/spreadsheets/d/1AbC...xyz/edit"
 var SHEET_NAME = "";        // 비우면 첫 번째 시트 사용. 응답 시트 이름이 다르면 적어주세요.
 var MAX_RESULTS = 10;       // 고객 조회 최대 건수
 var ADMIN_MAX = 300;        // 관리자 목록 최대 건수 (최근 주문부터)
@@ -32,13 +35,25 @@ var ADMIN_COLS = ["처리상태", "택배사", "송장번호", "관리메모", "
 
 // ---------------------------------------------------------------- GET
 function doGet(e) {
-  var p = (e && e.parameter) || {};
-  if (p.mode === "stock") return stockSold();
-  return customerLookup(p);
+  try {
+    var p = (e && e.parameter) || {};
+    if (p.mode === "stock") return stockSold();
+    return customerLookup(p);
+  } catch (err) {
+    return json({ ok: false, error: String(err && err.message || err) });
+  }
 }
 
 // ---------------------------------------------------------------- POST (관리자)
 function doPost(e) {
+  try {
+    return handlePost(e);
+  } catch (err) {
+    return json({ ok: false, error: String(err && err.message || err) });
+  }
+}
+
+function handlePost(e) {
   var body = {};
   try { body = JSON.parse((e && e.postData && e.postData.contents) || "{}"); } catch (err) { body = {}; }
 
@@ -60,7 +75,11 @@ function checkKey(key) {
 
 // ---------------------------------------------------------------- 공통
 function getSheet() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var id = String(SPREADSHEET_ID || "").trim();
+  var m = id.match(/\/d\/([A-Za-z0-9_-]{20,})/);
+  if (m) id = m[1];
+  var ss = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss) throw new Error("no_spreadsheet: SPREADSHEET_ID 에 응답 시트 주소를 넣어주세요");
   return SHEET_NAME ? ss.getSheetByName(SHEET_NAME) : ss.getSheets()[0];
 }
 

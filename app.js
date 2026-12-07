@@ -861,6 +861,10 @@
       const url = CFG.lookupUrl + (CFG.lookupUrl.indexOf("?") === -1 ? "?" : "&") +
         "name=" + encodeURIComponent(name) + "&phone=" + encodeURIComponent(phone);
       const d = await fetch(url).then((r) => r.json());
+      if (d && !d.ok && d.error && d.error !== "bad_request") {
+        box.innerHTML = `<div class="notice">조회 기능 설정에 문제가 있어요. 판매자에게 알려주세요. (${esc(String(d.error).slice(0, 80))})</div>`;
+        return;
+      }
       if (!d || !d.ok || !d.orders || !d.orders.length) {
         box.innerHTML = '<div class="notice">일치하는 주문이 없어요. 이름과 연락처를 확인해주세요.<br>방금 주문했다면 잠시 후 다시 조회해보세요.</div>';
         return;
