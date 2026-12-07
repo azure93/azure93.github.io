@@ -97,6 +97,7 @@ window.PRODUCTS = [
       "따로 준비: 납땜 도구, 니퍼, 육각 렌치, 데이터 전송이 되는 USB-C 케이블",
       "펌웨어: 설명서 페이지에서 PC(Chrome·Edge)로 USB 설치"
     ],
+    videos: ["https://youtu.be/-LxbshN_xng"],
     descImages: [],
     options: [
       {
