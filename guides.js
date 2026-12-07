@@ -346,7 +346,7 @@ window.GUIDES = [
     ],
     products: ["evg-shifter", "evg-shifter-diy"],
     cover: "images/guides/s3xy-shifter-usage-cover.png",
-    video: "",
+    video: "https://youtu.be/-LxbshN_xng",
     pdf: "",
     parts: [],
     sections: [
