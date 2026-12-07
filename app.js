@@ -882,10 +882,10 @@
     const steps = STATUS_STEPS.map((s, i) =>
       `<li class="${idx === -1 ? "" : i < idx ? "done" : i === idx ? "now" : ""}"><i></i><span>${esc(s)}</span></li>`
     ).join("");
-    const q = encodeURIComponent((o.carrier ? o.carrier + " " : "") + (o.tracking || ""));
+    const q = encodeURIComponent(String(o.tracking || "").replace(/[^0-9A-Za-z]/g, ""));   // 네이버는 송장번호만 넣으면 택배 조회 결과를 보여 줌
     const ship = o.tracking
       ? row("택배", esc((o.carrier || "") + " " + o.tracking)) +
-        `<a class="btn ghost block mt8" target="_blank" rel="noopener" href="https://search.naver.com/search.naver?query=${q}">배송 조회</a>`
+        `<a class="btn ghost block mt8" target="_blank" rel="noopener" href="https://search.naver.com/search.naver?where=nexearch&query=${q}">배송 조회</a>`
       : row("택배", "발송 전");
     return `<div class="lk">
       <div class="row"><span>${esc(o.date || "")}</span><b>${esc(o.no || "")}</b></div>
