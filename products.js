@@ -47,7 +47,7 @@ window.PRODUCTS = [
       "구성: 조립·펌웨어 설치까지 마친 완제품 (ESP32-C3 Super Mini + 전용 PCB 20 × 34mm, 버튼 3개, 상태 LED, 3D 프린팅 케이스·레버)",
       "ESP32-C3 Super Mini: 정해진 수량까지만 포함 — 이후에는 보드가 포함되지 않은 상태로 판매 예정"
     ],
-    videos: ["https://youtu.be/-LxbshN_xng", { src: "videos/a.mp4", title: "사용 모습", vertical: true }],
+    videos: ["https://youtu.be/-LxbshN_xng"],
     descImages: [],
     options: [
       {
