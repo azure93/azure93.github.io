@@ -19,7 +19,7 @@ window.PRODUCTS = [
     badge: "NEW",
     price: 35000,
     images: [
-      "images/evg-shifter-pair.webp",
+      "images/evg-shifter-pair.png",
       "images/evg-shifter-info.jpg",
       "images/evg-shifter-3d.jpg",
       "images/evg-shifter-side.png",
@@ -66,7 +66,7 @@ window.PRODUCTS = [
     price: 30000,
     images: [
       "images/evg-shifter-diy-parts.jpg",
-      "images/evg-shifter-pair.webp",
+      "images/evg-shifter-pair.png",
       "images/evg-shifter-info.jpg",
       "images/evg-shifter-3d.jpg",
       "images/evg-shifter-side.png",
