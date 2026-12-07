@@ -9,6 +9,7 @@
 //  - oldNames: 상품 이름을 바꿨을 때 예전 이름 (재고 계산에서 예전 이름으로 들어온 주문도 셈)
 //  - description, notice 안에서 \n 은 줄바꿈
 //  - details 항목 앞에 ! 를 붙이면 빨간 강조 상자로 표시 (예: "!미포함: ...")
+//  - videos: 동영상 (유튜브 주소 또는 .mp4 파일) 예) videos: ["https://youtu.be/영상ID", { src: "videos/a.mp4", title: "사용 모습", vertical: true }]
 // ============================================================
 window.PRODUCTS = [
   {

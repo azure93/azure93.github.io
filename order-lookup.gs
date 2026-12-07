@@ -1,76 +1,226 @@
 /**
- * 주문 조회 API (구글 Apps Script)
- * - 구글폼 응답이 연결된 스프레드시트에서: 확장 프로그램 → Apps Script → 이 코드 붙여넣기
- * - 배포 → 새 배포 → 웹 앱 (실행: 나 / 액세스: 모든 사용자)
- * - 시트 1행 제목에 반드시 필요: 주문번호, 이름, 연락처
- *   선택: 주문내역, 총 결제금액, 처리상태, 택배사, 송장번호
- * - 주소·연락처는 응답에 포함하지 않고, 이름은 가려서(김*수) 돌려줍니다.
+ * EV 공작소 주문 API (구글 Apps Script)
  *
- * 재고 차감용 (?mode=stock)
- * - 쇼핑몰 stock.js 의 재고에서 빼기 위해, 주문 시각과 '상품명·수량'만 돌려줍니다 (개인정보 없음).
- * - 처리상태에 '취소'가 들어간 주문은 세지 않습니다.
+ * 설치
+ * - 구글폼 응답이 연결된 스프레드시트에서: 확장 프로그램 → Apps Script → 이 코드를 통째로 붙여넣기
+ * - 아래 ADMIN_PASSWORD 에 관리자 비밀번호를 적기 (8자 이상, 이 저장소(GitHub)에는 절대 올리지 마세요)
+ *   또는 Apps Script 왼쪽 ⚙ 프로젝트 설정 → 스크립트 속성 → ADMIN_PASSWORD 로 넣어도 됩니다 (이쪽이 우선).
+ * - 배포 → 새 배포 → 유형: 웹 앱 (실행: 나 / 액세스: 모든 사용자) → 나온 웹 앱 주소를 config.js 의 lookupUrl 에 넣기
  * - 코드를 바꾼 뒤에는 배포 → 배포 관리 → 수정(연필) → 버전: 새 버전 → 배포 해야 반영됩니다.
+ *
+ * 시트 1행 제목
+ * - 반드시 필요: 주문번호, 이름, 연락처
+ * - 있으면 사용: 주소, 카페 닉네임, 요청사항, 주문내역, 총 결제금액
+ * - 관리용 (없으면 관리자 화면에서 처음 저장할 때 자동으로 만들어짐): 처리상태, 택배사, 송장번호, 관리메모, 상태변경일시
+ *
+ * 기능
+ * - GET  ?name=이름&phone=연락처   : 고객 주문 조회 (이름은 가려서, 주소·연락처는 빼고 돌려줌)
+ * - GET  ?mode=stock               : 재고 차감용 (주문 시각과 상품명·수량만, 개인정보 없음 / '취소' 주문 제외)
+ * - POST {mode:"admin_list", key}  : 관리자 주문 목록 (비밀번호 필요)
+ * - POST {mode:"admin_update", key, row, no, status, carrier, tracking, memo} : 관리자 상태 저장
+ *
+ * 처리상태 값: 주문 접수(빈칸) → 주문확인 → 입금확인 → 택배발송 / 주문 취소
  */
 
-var SHEET_NAME = "";   // 비우면 첫 번째 시트 사용. 응답 시트 이름이 다르면 적어주세요.
-var MAX_RESULTS = 10;
+var SHEET_NAME = "";        // 비우면 첫 번째 시트 사용. 응답 시트 이름이 다르면 적어주세요.
+var MAX_RESULTS = 10;       // 고객 조회 최대 건수
+var ADMIN_MAX = 300;        // 관리자 목록 최대 건수 (최근 주문부터)
+var ADMIN_PASSWORD = "";    // ← 관리자 비밀번호 (GitHub 에 올리는 파일에는 비워 두세요)
 
+var STATUS_LIST = ["주문 접수", "주문확인", "입금확인", "택배발송", "주문 취소"];
+var ADMIN_COLS = ["처리상태", "택배사", "송장번호", "관리메모", "상태변경일시"];
+
+// ---------------------------------------------------------------- GET
 function doGet(e) {
   var p = (e && e.parameter) || {};
   if (p.mode === "stock") return stockSold();
-  var name = String(p.name || "").trim();
-  var phone = normPhone(p.phone);
+  return customerLookup(p);
+}
 
-  if (!name || phone.length < 9) return json({ ok: false, error: "bad_request" });
+// ---------------------------------------------------------------- POST (관리자)
+function doPost(e) {
+  var body = {};
+  try { body = JSON.parse((e && e.postData && e.postData.contents) || "{}"); } catch (err) { body = {}; }
 
+  if (!checkKey(body.key)) {
+    Utilities.sleep(800);   // 비밀번호 대입 시도를 느리게
+    return json({ ok: false, error: "auth" });
+  }
+  if (body.mode === "admin_list") return adminList();
+  if (body.mode === "admin_update") return adminUpdate(body);
+  if (body.mode === "admin_ping") return json({ ok: true });
+  return json({ ok: false, error: "bad_request" });
+}
+
+function checkKey(key) {
+  var pw = PropertiesService.getScriptProperties().getProperty("ADMIN_PASSWORD") || ADMIN_PASSWORD;
+  if (!pw || String(pw).length < 8) return false;   // 비밀번호를 안 정했으면 관리자 기능 잠금
+  return String(key || "") === String(pw);
+}
+
+// ---------------------------------------------------------------- 공통
+function getSheet() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sh = SHEET_NAME ? ss.getSheetByName(SHEET_NAME) : ss.getSheets()[0];
-  if (!sh) return json({ ok: false, error: "no_sheet" });
+  return SHEET_NAME ? ss.getSheetByName(SHEET_NAME) : ss.getSheets()[0];
+}
 
-  var data = sh.getDataRange().getDisplayValues();
-  if (data.length < 2) return json({ ok: false, orders: [] });
-
-  var head = data[0].map(function (h) { return String(h).trim(); });
+function headerMap(head) {
   var col = function (title) { return head.indexOf(title); };
-  var c = {
+  return {
     ts: 0,
     no: col("주문번호"),
     name: col("이름"),
     phone: col("연락처"),
+    address: col("주소"),
+    extra: col("카페 닉네임"),
+    request: col("요청사항"),
     items: col("주문내역"),
     total: col("총 결제금액"),
     status: col("처리상태"),
     carrier: col("택배사"),
-    tracking: col("송장번호")
+    tracking: col("송장번호"),
+    memo: col("관리메모"),
+    changed: col("상태변경일시")
   };
+}
+
+function cell(row, idx) { return idx >= 0 ? String(row[idx] == null ? "" : row[idx]).trim() : ""; }
+
+function normStatus(s) {
+  s = String(s || "").replace(/\s/g, "");
+  if (!s) return "주문 접수";
+  if (s.indexOf("취소") !== -1) return "주문 취소";
+  if (s.indexOf("발송") !== -1 || s.indexOf("배송") !== -1) return "택배발송";
+  if ((s.indexOf("입금") !== -1 && s.indexOf("대기") === -1) || s.indexOf("제작") !== -1) return "입금확인";
+  if (s.indexOf("주문확인") !== -1 || s.indexOf("확인") !== -1) return "주문확인";
+  return "주문 접수";
+}
+
+// ---------------------------------------------------------------- 고객 조회
+function customerLookup(p) {
+  var name = String(p.name || "").trim();
+  var phone = normPhone(p.phone);
+  if (!name || phone.length < 9) return json({ ok: false, error: "bad_request" });
+
+  var sh = getSheet();
+  if (!sh) return json({ ok: false, error: "no_sheet" });
+  var data = sh.getDataRange().getDisplayValues();
+  if (data.length < 2) return json({ ok: false, orders: [] });
+
+  var c = headerMap(data[0].map(function (h) { return String(h).trim(); }));
   if (c.no < 0 || c.name < 0 || c.phone < 0) return json({ ok: false, error: "header" });
 
-  var get = function (row, idx) { return idx >= 0 ? String(row[idx] || "").trim() : ""; };
   var out = [];
-
   for (var r = data.length - 1; r >= 1 && out.length < MAX_RESULTS; r--) {
     var row = data[r];
-    if (get(row, c.name) !== name) continue;
-    if (normPhone(get(row, c.phone)) !== phone) continue;
+    if (cell(row, c.name) !== name) continue;
+    if (normPhone(cell(row, c.phone)) !== phone) continue;
     out.push({
-      no: get(row, c.no),
-      date: get(row, c.ts),
-      name: mask(get(row, c.name)),
-      items: get(row, c.items),
-      total: get(row, c.total),
-      status: get(row, c.status) || "입금 대기",
-      carrier: get(row, c.carrier),
-      tracking: get(row, c.tracking)
+      no: cell(row, c.no),
+      date: cell(row, c.ts),
+      name: mask(cell(row, c.name)),
+      items: cell(row, c.items),
+      total: cell(row, c.total),
+      status: normStatus(cell(row, c.status)),
+      carrier: cell(row, c.carrier),
+      tracking: cell(row, c.tracking),
+      changed: cell(row, c.changed)
     });
   }
-
   return json({ ok: out.length > 0, orders: out });
 }
 
-// 재고 차감용: 주문마다 { t: 주문 시각(ms), items: [[상품명, 수량], ...] }
+// ---------------------------------------------------------------- 관리자 목록
+function adminList() {
+  var sh = getSheet();
+  if (!sh) return json({ ok: false, error: "no_sheet" });
+  var data = sh.getDataRange().getDisplayValues();
+  if (data.length < 2) return json({ ok: true, orders: [], statuses: STATUS_LIST });
+
+  var c = headerMap(data[0].map(function (h) { return String(h).trim(); }));
+  if (c.no < 0) return json({ ok: false, error: "header" });
+
+  var out = [];
+  for (var r = data.length - 1; r >= 1 && out.length < ADMIN_MAX; r--) {
+    var row = data[r];
+    if (!cell(row, c.no) && !cell(row, c.name)) continue;
+    out.push({
+      row: r + 1,                       // 시트의 실제 행 번호
+      no: cell(row, c.no),
+      date: cell(row, c.ts),
+      name: cell(row, c.name),
+      phone: cell(row, c.phone),
+      address: cell(row, c.address),
+      extra: cell(row, c.extra),
+      request: cell(row, c.request),
+      items: cell(row, c.items),
+      total: cell(row, c.total),
+      status: normStatus(cell(row, c.status)),
+      carrier: cell(row, c.carrier),
+      tracking: cell(row, c.tracking),
+      memo: cell(row, c.memo),
+      changed: cell(row, c.changed)
+    });
+  }
+  return json({ ok: true, orders: out, statuses: STATUS_LIST });
+}
+
+// ---------------------------------------------------------------- 관리자 저장
+function adminUpdate(b) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var sh = getSheet();
+    if (!sh) return json({ ok: false, error: "no_sheet" });
+
+    // 관리용 열이 없으면 1행 끝에 만들기
+    var lastCol = sh.getLastColumn();
+    var head = sh.getRange(1, 1, 1, lastCol).getDisplayValues()[0].map(function (h) { return String(h).trim(); });
+    ADMIN_COLS.forEach(function (t) {
+      if (head.indexOf(t) === -1) {
+        lastCol++;
+        sh.getRange(1, lastCol).setValue(t);
+        head.push(t);
+      }
+    });
+    var c = headerMap(head);
+
+    // 행 번호와 주문번호가 맞는지 확인 (그 사이 시트가 바뀌었으면 주문번호로 다시 찾기)
+    var rowNo = Number(b.row) || 0;
+    var no = String(b.no || "").trim();
+    if (!no) return json({ ok: false, error: "bad_request" });
+    if (!(rowNo >= 2 && String(sh.getRange(rowNo, c.no + 1).getDisplayValue()).trim() === no)) {
+      rowNo = 0;
+      var nos = sh.getRange(1, c.no + 1, sh.getLastRow(), 1).getDisplayValues();
+      for (var i = nos.length - 1; i >= 1; i--) {
+        if (String(nos[i][0]).trim() === no) { rowNo = i + 1; break; }
+      }
+      if (!rowNo) return json({ ok: false, error: "not_found" });
+    }
+
+    var status = String(b.status || "").trim();
+    if (STATUS_LIST.indexOf(status) === -1) return json({ ok: false, error: "bad_status" });
+
+    var prev = normStatus(sh.getRange(rowNo, c.status + 1).getDisplayValue());
+    sh.getRange(rowNo, c.status + 1).setValue(status === "주문 접수" ? "" : status);
+    if (b.carrier != null) sh.getRange(rowNo, c.carrier + 1).setValue(String(b.carrier).slice(0, 40));
+    if (b.tracking != null) sh.getRange(rowNo, c.tracking + 1).setNumberFormat("@").setValue(String(b.tracking).replace(/[^0-9A-Za-z-]/g, "").slice(0, 40));
+    if (b.memo != null) sh.getRange(rowNo, c.memo + 1).setValue(String(b.memo).slice(0, 500));
+    var changed = "";
+    if (prev !== status) {
+      changed = Utilities.formatDate(new Date(), "Asia/Seoul", "yyyy-MM-dd HH:mm");
+      sh.getRange(rowNo, c.changed + 1).setValue(changed);
+    }
+    return json({ ok: true, row: rowNo, status: status, changed: changed });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// ---------------------------------------------------------------- 재고 차감용
+// 주문마다 { t: 주문 시각(ms), items: [[상품명, 수량], ...] }
 function stockSold() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sh = SHEET_NAME ? ss.getSheetByName(SHEET_NAME) : ss.getSheets()[0];
+  var sh = getSheet();
   if (!sh) return json({ ok: false, error: "no_sheet" });
 
   var data = sh.getDataRange().getValues();

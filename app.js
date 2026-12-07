@@ -9,7 +9,7 @@
   const CART_KEY = "shop_cart_v1";
   const ORDERS_KEY = "shop_orders_v1";
   const LAST_KEY = "shop_last_order_v1";
-  const STATUS_STEPS = ["입금 대기", "입금 확인", "제작 중", "배송 중", "배송 완료"];
+  const STATUS_STEPS = ["주문 접수", "주문확인", "입금확인", "택배발송"];   // 주문 진행 단계 (order-lookup.gs 의 STATUS_LIST 와 같게)
 
   // ---------- 공통 유틸 ----------
   const $ = (sel, root) => (root || document).querySelector(sel);
@@ -329,6 +329,7 @@
     }).join("");
 
     const hasMore = (p.details && p.details.length) || (p.descImages && p.descImages.length);
+    const videos = (p.videos || []).map(videoTag).filter(Boolean);
     const guides = GUIDES.filter((g) => (g.products || []).indexOf(p.id) !== -1);
     const guideLinks = guides.length
       ? `<div class="guide-links">${guides.map((g) => `<a class="guide-link" href="#/guide/${encodeURIComponent(g.id)}"><span>📘</span>${esc(g.title)}<i>→</i></a>`).join("")}</div>`
@@ -362,6 +363,7 @@
           ${disclaimerLine()}
         </div>
       </div>
+      ${videos.length ? `<section class="more"><h2>동영상</h2><div class="videos">${videos.join("")}</div></section>` : ""}
       ${hasMore ? `<section class="more"><h2>상세 정보</h2>
         ${p.details && p.details.length ? `<ul class="details">${p.details.map((d) => String(d).charAt(0) === "!" ? `<li class="em">⚠️ <b>${esc(String(d).slice(1))}</b></li>` : `<li>${esc(d)}</li>`).join("")}</ul>` : ""}
         ${(p.descImages || []).map((s) => `<div class="desc-img">${imgTag(s, p.name)}</div>`).join("")}
@@ -818,14 +820,15 @@
     app.innerHTML = `<div class="wrap narrow">
       <h1>주문내역</h1>
       ${CFG.lookupUrl ? `<div class="box">
-        <div class="box-title">주문 조회 (처리상태 · 배송정보)</div>
+        <div class="box-title">주문 진행상태 조회 (주문확인 · 입금확인 · 택배발송)</div>
+        <p class="muted small">주문할 때 입력한 이름과 연락처로 조회할 수 있어요.</p>
         <form id="lookupForm" class="lookup" novalidate>
           <input name="name" placeholder="주문자 이름" autocomplete="name">
           <input name="phone" type="tel" placeholder="연락처" autocomplete="tel">
           <button class="btn" type="submit">조회</button>
         </form>
         <div id="lookupResult"></div>
-      </div>` : ""}
+      </div>` : '<div class="notice">주문 진행상태 조회(주문확인 · 입금확인 · 택배발송)는 준비 중입니다. 궁금한 점은 판매자에게 문의해주세요.</div>'}
       <div class="box-title mt24">이 기기에서 주문한 내역</div>
       ${list.length ? list.map((o) => `
         <div class="box order">
@@ -869,8 +872,9 @@
   }
 
   function lookupCard(o) {
-    const status = o.status || "입금 대기";
-    const idx = STATUS_STEPS.indexOf(status);
+    const status = o.status || STATUS_STEPS[0];
+    const cancelled = status.indexOf("취소") !== -1;
+    const idx = cancelled ? -1 : STATUS_STEPS.indexOf(status);
     const steps = STATUS_STEPS.map((s, i) =>
       `<li class="${idx === -1 ? "" : i < idx ? "done" : i === idx ? "now" : ""}"><i></i><span>${esc(s)}</span></li>`
     ).join("");
@@ -881,13 +885,181 @@
       : row("택배", "발송 전");
     return `<div class="lk">
       <div class="row"><span>${esc(o.date || "")}</span><b>${esc(o.no || "")}</b></div>
-      <ol class="steps">${steps}</ol>
+      ${cancelled ? '<div class="notice">취소된 주문입니다.</div>' : `<ol class="steps">${steps}</ol>`}
       ${row("처리상태", `<b>${esc(status)}</b>`)}
       ${row("주문자", esc(o.name || ""))}
       ${row("결제금액", esc(o.total || ""))}
       ${o.items ? `<pre class="items">${esc(o.items)}</pre>` : ""}
       ${ship}
     </div>`;
+  }
+
+  // ---------- 동영상 ----------
+  // products.js 의 videos: ["https://youtu.be/...", "videos/xxx.mp4", { src: "...", title: "...", poster: "..." }]
+  function youtubeId(url) {
+    const m = String(url).match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/))([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : "";
+  }
+  function videoTag(v) {
+    const o = typeof v === "string" ? { src: v } : (v || {});
+    const src = String(o.src || "").trim();
+    if (!src) return "";
+    const title = o.title ? `<p class="video-title">${esc(o.title)}</p>` : "";
+    const yt = youtubeId(src);
+    if (yt) {
+      const vertical = o.vertical || /\/shorts\//.test(src);
+      return `<figure class="video${vertical ? " vertical" : ""}"><div class="video-box"><iframe src="https://www.youtube-nocookie.com/embed/${yt}?rel=0&playsinline=1" title="${esc(o.title || "동영상")}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>${title}</figure>`;
+    }
+    if (/\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(src)) {
+      return `<figure class="video${o.vertical ? " vertical" : ""}"><div class="video-box"><video src="${esc(src)}" controls playsinline preload="metadata"${o.poster ? ` poster="${esc(o.poster)}"` : ""}></video></div>${title}</figure>`;
+    }
+    return `<p><a class="guide-link" href="${esc(src)}" target="_blank" rel="noopener"><span>▶</span>${esc(o.title || "동영상 보기")}<i>→</i></a></p>`;
+  }
+
+  // ---------- 화면: 관리자 (주문 진행상황 관리) ----------
+  //  주소: #/admin  (메뉴에는 없음). Apps Script 의 ADMIN_PASSWORD 로 로그인
+  const ADMIN_KEY = "shop_admin_key_v1";
+  const ADMIN_STATUSES = STATUS_STEPS.concat(["주문 취소"]);
+  const admin = { orders: [], filter: "all", q: "" };
+
+  function adminKey() { try { return sessionStorage.getItem(ADMIN_KEY) || ""; } catch (e) { return ""; } }
+  function setAdminKey(k) { try { k ? sessionStorage.setItem(ADMIN_KEY, k) : sessionStorage.removeItem(ADMIN_KEY); } catch (e) {} }
+
+  async function adminCall(body) {
+    const r = await fetch(CFG.lookupUrl, { method: "POST", body: JSON.stringify(Object.assign({ key: adminKey() }, body)) });
+    return r.json();
+  }
+
+  function renderAdmin() {
+    if (!CFG.lookupUrl) {
+      app.innerHTML = `<div class="wrap narrow"><h1>주문 관리</h1>
+        <div class="notice">관리자 기능을 쓰려면 Apps Script(order-lookup.gs)를 배포하고 config.js 의 <b>lookupUrl</b> 에 웹 앱 주소를 넣어주세요. (README 4번)</div></div>`;
+      return;
+    }
+    if (!adminKey()) {
+      app.innerHTML = `<div class="wrap narrow"><h1>주문 관리</h1>
+        <form id="adminLogin" class="box admin-login" novalidate>
+          <div class="box-title">관리자 로그인</div>
+          <input type="password" name="pw" placeholder="관리자 비밀번호" autocomplete="current-password">
+          <button class="btn block mt8" type="submit">로그인</button>
+          <p class="muted small">비밀번호는 Apps Script 의 ADMIN_PASSWORD 입니다. 이 브라우저 탭을 닫으면 로그아웃됩니다.</p>
+        </form></div>`;
+      $("#adminLogin").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const pw = e.target.elements.pw.value;
+        if (!pw) return;
+        setAdminKey(pw);
+        const btn = e.target.querySelector("button"); btn.disabled = true; btn.textContent = "확인 중...";
+        try {
+          const d = await adminCall({ mode: "admin_ping" });
+          if (!d.ok) { setAdminKey(""); toast("비밀번호가 맞지 않아요"); btn.disabled = false; btn.textContent = "로그인"; return; }
+          renderAdmin();
+        } catch (err) { setAdminKey(""); toast("연결에 실패했어요"); btn.disabled = false; btn.textContent = "로그인"; }
+      });
+      return;
+    }
+    app.innerHTML = `<div class="wrap admin">
+      <div class="admin-head"><h1>주문 관리</h1>
+        <div class="admin-actions"><button type="button" class="btn ghost sm" id="adminReload">새로고침</button><button type="button" class="btn ghost sm" id="adminLogout">로그아웃</button></div></div>
+      <div class="admin-tools">
+        <div class="admin-tabs" id="adminTabs"></div>
+        <input id="adminSearch" placeholder="이름 · 연락처 · 주문번호 검색" value="${esc(admin.q)}">
+      </div>
+      <div id="adminList"><p class="muted">불러오는 중...</p></div>
+    </div>`;
+    $("#adminLogout").addEventListener("click", () => { setAdminKey(""); admin.orders = []; renderAdmin(); });
+    $("#adminReload").addEventListener("click", loadAdmin);
+    $("#adminSearch").addEventListener("input", (e) => { admin.q = e.target.value.trim(); drawAdmin(); });
+    loadAdmin();
+  }
+
+  async function loadAdmin() {
+    const box = $("#adminList");
+    if (box) box.innerHTML = '<p class="muted">불러오는 중...</p>';
+    try {
+      const d = await adminCall({ mode: "admin_list" });
+      if (!d.ok) {
+        if (d.error === "auth") { setAdminKey(""); toast("다시 로그인해주세요"); renderAdmin(); return; }
+        box.innerHTML = `<div class="notice">불러오지 못했어요 (${esc(d.error || "오류")}). 시트 1행 제목을 확인해주세요.</div>`;
+        return;
+      }
+      admin.orders = d.orders || [];
+      drawAdmin();
+    } catch (e) {
+      if (box) box.innerHTML = '<div class="notice">연결에 실패했어요. 잠시 후 새로고침해주세요.</div>';
+    }
+  }
+
+  function drawAdmin() {
+    const tabs = $("#adminTabs"), box = $("#adminList");
+    if (!tabs || !box) return;
+    const count = (s) => admin.orders.filter((o) => s === "all" || o.status === s).length;
+    tabs.innerHTML = ["all"].concat(ADMIN_STATUSES).map((s) =>
+      `<button type="button" class="chip${admin.filter === s ? " on" : ""}" data-f="${esc(s)}">${s === "all" ? "전체" : esc(s)} <b>${count(s)}</b></button>`).join("");
+    $all("[data-f]", tabs).forEach((b) => b.addEventListener("click", () => { admin.filter = b.dataset.f; drawAdmin(); }));
+
+    const q = admin.q.toLowerCase(), qd = digits(admin.q);
+    const list = admin.orders.filter((o) =>
+      (admin.filter === "all" || o.status === admin.filter) &&
+      (!q || [o.name, o.no, o.extra].some((x) => String(x || "").toLowerCase().indexOf(q) !== -1) || (qd.length >= 3 && digits(o.phone).indexOf(qd) !== -1)));
+    if (!list.length) { box.innerHTML = '<p class="muted">해당하는 주문이 없어요.</p>'; return; }
+
+    box.innerHTML = list.map((o) => {
+      const i = admin.orders.indexOf(o);
+      const opts = ADMIN_STATUSES.map((s) => `<option${s === o.status ? " selected" : ""}>${esc(s)}</option>`).join("");
+      const next = STATUS_STEPS[STATUS_STEPS.indexOf(o.status) + 1];
+      return `<div class="box adm-order st-${STATUS_STEPS.indexOf(o.status) === -1 ? "x" : STATUS_STEPS.indexOf(o.status)}" data-i="${i}">
+        <div class="adm-top"><b>${esc(o.no)}</b><span class="muted small">${esc(o.date)}</span><span class="adm-st">${esc(o.status)}</span></div>
+        <div class="adm-grid">
+          <div>
+            ${row("주문자", `<b>${esc(o.name)}</b>${o.extra ? ` <span class="muted small">(${esc(o.extra)})</span>` : ""}`)}
+            ${row("연락처", o.phone ? `<a href="tel:${esc(digits(o.phone))}">${esc(formatPhone(o.phone))}</a>` : "")}
+            ${row("주소", esc(o.address))}
+            ${o.request ? row("요청사항", esc(o.request)) : ""}
+            ${row("결제금액", `<b class="accent">${esc(o.total)}</b>`)}
+            <pre class="items">${esc(o.items)}</pre>
+          </div>
+          <div class="adm-form">
+            <label>처리상태<select name="status">${opts}</select></label>
+            <div class="adm-two">
+              <label>택배사<input name="carrier" value="${esc(o.carrier || (o.status === "택배발송" ? "" : CFG.shippingCarrier || ""))}"></label>
+              <label>송장번호<input name="tracking" inputmode="numeric" value="${esc(o.tracking)}"></label>
+            </div>
+            <label>관리메모 (고객에게 안 보임)<input name="memo" value="${esc(o.memo)}"></label>
+            <div class="btn-row">
+              ${next ? `<button type="button" class="btn ghost" data-next="${esc(next)}">→ ${esc(next)}</button>` : ""}
+              <button type="button" class="btn" data-save>저장</button>
+            </div>
+            ${o.changed ? `<p class="muted small">상태 변경: ${esc(o.changed)}</p>` : ""}
+          </div>
+        </div>
+      </div>`;
+    }).join("");
+
+    $all(".adm-order", box).forEach((el) => {
+      const o = admin.orders[Number(el.dataset.i)];
+      const save = async (status) => {
+        const f = (n) => el.querySelector(`[name="${n}"]`).value.trim();
+        if (status) el.querySelector('[name="status"]').value = status;
+        const st = f("status");
+        if (st === "택배발송" && !f("tracking") && !confirm("송장번호 없이 '택배발송'으로 저장할까요?")) return;
+        $all("button", el).forEach((b) => (b.disabled = true));
+        try {
+          const d = await adminCall({ mode: "admin_update", row: o.row, no: o.no, status: st, carrier: f("carrier"), tracking: f("tracking"), memo: f("memo") });
+          if (!d.ok) {
+            if (d.error === "auth") { setAdminKey(""); renderAdmin(); return; }
+            toast("저장 실패: " + (d.error || "오류"));
+          } else {
+            Object.assign(o, { row: d.row, status: st, carrier: f("carrier"), tracking: f("tracking"), memo: f("memo") }, d.changed ? { changed: d.changed } : {});
+            toast(`${o.no} → ${st} 저장됨`);
+          }
+        } catch (e) { toast("저장 실패: 연결 오류"); }
+        drawAdmin();
+      };
+      el.querySelector("[data-save]").addEventListener("click", () => save());
+      const nb = el.querySelector("[data-next]");
+      if (nb) nb.addEventListener("click", () => save(nb.dataset.next));
+    });
   }
 
   // ---------- 라우터 ----------
@@ -903,6 +1075,7 @@
       case "checkout": renderCheckout(); break;
       case "done": renderDone(); break;
       case "orders": renderOrders(); break;
+      case "admin": renderAdmin(); break;
       case "notice": renderNotice(); break;
       default: renderHome();
     }

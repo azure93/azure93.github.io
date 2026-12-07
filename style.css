@@ -330,7 +330,7 @@ main { min-height: 70vh; }
 .lookup { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; }
 .lookup .btn { height: auto; }
 .lk { border-top: 1px dashed var(--line); margin-top: 18px; padding-top: 14px; }
-.steps { list-style: none; padding: 0; margin: 16px 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.steps { list-style: none; padding: 0; margin: 16px 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
 .steps li { text-align: center; font-size: 12px; color: var(--sub); font-weight: 600; }
 .steps i { display: block; height: 6px; border-radius: 3px; background: var(--soft); margin-bottom: 8px; }
 .steps li.done { color: var(--ink); }
@@ -499,3 +499,45 @@ esp-web-install-button:not(:defined) [slot="not-allowed"] { display: none; }
 /* 장점 카드가 4개면 2 x 2 로 */
 .hl-grid > .hl:first-child:nth-last-child(4),
 .hl-grid > .hl:first-child:nth-last-child(4) ~ .hl { grid-column: span 3; }
+
+/* ---------- product videos ---------- */
+.videos { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; align-items: start; }
+.video { margin: 0; }
+.video-box { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; background: #000; }
+.video.vertical { max-width: 360px; }
+.video.vertical .video-box { aspect-ratio: 9 / 16; }
+.video-box iframe, .video-box video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: contain; background: #000; }
+.video-title { margin: 8px 2px 0; font-size: 14px; color: var(--sub); }
+
+/* ---------- admin (#/admin) ---------- */
+.admin-login input { width: 100%; height: 48px; border: 1.5px solid var(--line); border-radius: 12px; padding: 0 14px; background: var(--soft); color: var(--ink); font: inherit; }
+.admin-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.admin-head h1 { margin: 0; }
+.admin-actions { display: flex; gap: 8px; }
+.btn.sm { height: 38px; padding: 0 14px; font-size: 14px; }
+.admin-tools { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin: 18px 0 6px; }
+.admin-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { border: 1.5px solid var(--line); background: var(--surface); color: var(--text2); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.chip b { color: var(--sub); margin-left: 2px; }
+.chip.on { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.chip.on b { color: inherit; opacity: .7; }
+#adminSearch { flex: 1 1 240px; max-width: 360px; height: 40px; border: 1.5px solid var(--line); border-radius: 12px; padding: 0 12px; background: var(--surface); color: var(--ink); font: inherit; }
+.adm-order { border-left: 5px solid var(--line); }
+.adm-order.st-0 { border-left-color: var(--warn); }
+.adm-order.st-1 { border-left-color: var(--accent-2); }
+.adm-order.st-2 { border-left-color: var(--accent); }
+.adm-order.st-3 { border-left-color: var(--ok); }
+.adm-order.st-x { border-left-color: var(--danger); opacity: .75; }
+.adm-top { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+.adm-st { margin-left: auto; font-size: 13px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: var(--soft); }
+.adm-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; }
+.adm-grid .row span:last-child { text-align: right; word-break: break-all; }
+.adm-form { display: flex; flex-direction: column; gap: 10px; }
+.adm-form label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; color: var(--sub); }
+.adm-form select, .adm-form input { height: 42px; border: 1.5px solid var(--line); border-radius: 10px; padding: 0 10px; background: var(--soft); color: var(--ink); font: inherit; font-size: 15px; }
+.adm-two { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
+.adm-form .btn-row { grid-template-columns: 1fr 1fr; }
+@media (max-width: 760px) {
+  .adm-grid { grid-template-columns: 1fr; gap: 12px; }
+  #adminSearch { max-width: none; }
+}
