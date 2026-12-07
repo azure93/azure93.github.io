@@ -60,7 +60,7 @@ window.SHOP_CONFIG = {
   },
 
   // 주문 조회용 Apps Script 웹 앱 주소 (README 4번). 비우면 "이 기기 주문내역"만 표시
-  lookupUrl: "",
+  lookupUrl: "https://script.google.com/macros/s/AKfycbzqwScMudSHRqOFbSrd4QyArIJYrWmeNXEfDrmfw9M9SgcoGotRw9SHXu_3TcMo9bTC/exec",
 
   // 구글폼 연동 (README 1번)
   form: {
