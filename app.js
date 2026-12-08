@@ -958,9 +958,9 @@
       app.innerHTML = `<div class="wrap narrow"><h1>주문 관리</h1>
         <form id="adminLogin" class="box admin-login" novalidate>
           <div class="box-title">관리자 로그인</div>
-          <input type="password" name="pw" placeholder="관리자 비밀번호" autocomplete="current-password">
+          <input type="password" name="pw" placeholder="비밀번호" autocomplete="current-password">
           <button class="btn block mt8" type="submit">로그인</button>
-          <p class="muted small">비밀번호는 Apps Script 의 ADMIN_PASSWORD 입니다. 이 브라우저 탭을 닫으면 로그아웃됩니다.</p>
+          <p class="muted small">이 브라우저 탭을 닫으면 로그아웃됩니다.</p>
         </form></div>`;
       $("#adminLogin").addEventListener("submit", async (e) => {
         e.preventDefault();
