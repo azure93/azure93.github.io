@@ -582,3 +582,7 @@ html.lb-lock, html.lb-lock body { overflow: hidden; }
   .admin-tools { flex-direction: column; align-items: stretch; }
   #adminSearch { flex: 0 0 auto; width: 100%; }
 }
+
+/* ---------- 설명서 단계 동영상 ---------- */
+.gs-videos { display: grid; gap: 12px; margin-top: 12px; max-width: 640px; }
+.gs-videos .video.vertical { max-width: 300px; }

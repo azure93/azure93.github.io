@@ -492,8 +492,9 @@
         <div class="gs-no">${i + 1}</div>
         <div class="gs-body">
           ${stepText(st.text)}
-          ${st.link && st.link.href ? `<a class="gs-link" href="${esc(st.link.href)}"${st.link.href.charAt(0) === "#" ? "" : " download"}>${esc(st.link.text || "바로가기")} →</a>` : ""}
+          ${st.link && st.link.href ? `<a class="gs-link" href="${esc(st.link.href)}"${linkAttrs(st.link.href)}>${esc(st.link.text || "바로가기")} →</a>` : ""}
           ${st.image ? `<figure class="gs-img${st.phone ? " phone" : ""}">${imgTag(st.image, st.caption || "단계 " + (i + 1))}${st.caption ? `<figcaption>${esc(st.caption)}</figcaption>` : ""}</figure>` : ""}
+          ${stepVideos(st)}
         </div>
       </li>`).join("")}</ol>`;
   }
@@ -918,6 +919,19 @@
       return `<figure class="video${o.vertical ? " vertical" : ""}"><div class="video-box"><video src="${esc(src)}" controls playsinline preload="metadata"${o.poster ? ` poster="${esc(o.poster)}"` : ""}></video></div>${title}</figure>`;
     }
     return `<p><a class="guide-link" href="${esc(src)}" target="_blank" rel="noopener"><span>▶</span>${esc(o.title || "동영상 보기")}<i>→</i></a></p>`;
+  }
+
+  // 설명서 단계의 동영상: video: "유튜브 주소" 또는 { src, title, vertical } / 여러 개면 videos: [...]
+  function stepVideos(st) {
+    const list = [].concat(st.videos || [], st.video ? [st.video] : []).map(videoTag).filter(Boolean);
+    return list.length ? `<div class="gs-videos">${list.join("")}</div>` : "";
+  }
+  // 단계 바로가기 링크: 사이트 안(#/)은 그대로, 파일(zip·apk·bin·pdf 등)은 내려받기, 그 밖의 외부 주소는 새 탭
+  function linkAttrs(href) {
+    const h = String(href || "");
+    if (h.charAt(0) === "#") return "";
+    if (/\.(zip|apk|bin|pdf|stl|3mf|step|txt|csv|exe)(\?|#|$)/i.test(h) || /\/releases\/(latest\/)?download\//.test(h)) return " download";
+    return ' target="_blank" rel="noopener"';
   }
 
   // ---------- 화면: 관리자 (주문 진행상황 관리) ----------
