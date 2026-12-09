@@ -156,7 +156,7 @@ window.GUIDES = [
           },
           {
             text: "차량에 장착합니다.\n동봉된 알콜솜으로 부착면의 기름기를 완전히 제거합니다. 완전히 건조된 후 제품의 날개를 적절히 조정하여 원하는 위치에 부착하고 30초이상 눌러줍니다. 자리를 잡고 차량 USB-C 포트에 연결하면 끝입니다.",
-            image: "images/evg-shifter-info.jpg",
+            image: "images/evg-shifter-car.jpg",
           }
         ]
       }
