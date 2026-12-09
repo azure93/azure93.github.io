@@ -21,7 +21,7 @@ window.PRODUCTS = [
     price: 35000,
     images: [
       "images/evg-shifter-pair.png",
-      "images/evg-shifter-info.jpg",
+      "images/evg-shifter-car.jpg",
       "images/evg-shifter-3d.jpg",
       "images/evg-shifter-side.png",
       "images/evg-shifter-front.png",
@@ -69,7 +69,7 @@ window.PRODUCTS = [
     images: [
       "images/evg-shifter-diy-parts.jpg",
       "images/evg-shifter-pair.png",
-      "images/evg-shifter-info.jpg",
+      "images/evg-shifter-car.jpg",
       "images/evg-shifter-3d.jpg",
       "images/evg-shifter-side.png",
       "images/evg-shifter-front.png",
