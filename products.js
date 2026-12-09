@@ -47,7 +47,7 @@ window.PRODUCTS = [
       "구성: 조립·펌웨어 설치까지 마친 완제품 (ESP32-C3 Super Mini + 전용 PCB 20 × 34mm, 버튼 3개, 상태 LED, 3D 프린팅 케이스·레버)",
       "ESP32-C3 Super Mini: 정해진 수량까지만 포함 — 이후에는 보드가 포함되지 않은 상태로 판매 예정"
     ],
-    videos: ["https://youtu.be/-LxbshN_xng"],
+    videos: ["https://youtu.be/bE2fTr19uOc"],
     descImages: [],
     options: [
       {
@@ -97,7 +97,7 @@ window.PRODUCTS = [
       "따로 준비: 납땜 도구, 니퍼, 육각 렌치, 데이터 전송이 되는 USB-C 케이블",
       "펌웨어: 설명서 페이지에서 PC(Chrome·Edge)로 USB 설치"
     ],
-    videos: ["https://youtu.be/-LxbshN_xng"],
+    videos: ["https://youtu.be/bE2fTr19uOc"],
     descImages: [],
     options: [
       {
