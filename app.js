@@ -870,10 +870,30 @@
         box.innerHTML = '<div class="notice">일치하는 주문이 없어요. 이름과 연락처를 확인해주세요.<br>방금 주문했다면 잠시 후 다시 조회해보세요.</div>';
         return;
       }
-      box.innerHTML = d.orders.map(lookupCard).join("");
+      box.innerHTML = d.orders.map(lookupCard).join("") + bridgeBox(d.bridge);
     } catch (e) {
       box.innerHTML = '<div class="notice">조회에 실패했어요. 잠시 후 다시 시도해주세요.</div>';
     }
+  }
+
+  // SHIFTER 구매자 조회 결과 아래: BRIDGE 모드 진입 비밀번호 + 주의사항
+  //  비밀번호는 사이트 파일에 없고, Apps Script(order-lookup.gs)의 BRIDGE_PASSWORD 에서만 내려옵니다.
+  function bridgeBox(pw) {
+    if (!pw) return "";
+    const tips = [
+      "BRIDGE 모드는 아직 개발 중인 기능입니다. 계기판·차량 상태 표시가 실제와 다르거나 늦게 보일 수 있으니, 표시 값에만 의존해 운전하지 마세요.",
+      "BRIDGE 모드로 들어가면 S3XY Gadgets for Tesla(S3XY 앱)와의 쉬프터 버튼 연결이 초기화됩니다. SHIFTER 모드로 돌아온 뒤 S3XY 앱에서 버튼을 다시 등록해야 합니다.",
+      "BRIDGE 웹에서는 문 잠금 해제, 트렁크 열기, 주행 제어까지 할 수 있습니다. 처음 들어가면 Wi-Fi 비밀번호를 반드시 처음 값에서 바꿔 주세요.",
+      "주행 제어·기어 변경은 주행에 직접 영향을 줍니다. 운전 중에는 조작하지 말고, 처음 쓰는 기능은 안전한 곳에 정차한 상태에서 먼저 시험하세요.",
+      "이 비밀번호는 구매하신 분만 사용해 주세요. 다른 사람에게 알려 주거나 인터넷에 올리지 마세요.",
+      "BRIDGE 모드 사용으로 생기는 문제는 사용자 본인의 판단과 책임입니다."
+    ];
+    return `<div class="bridge-box">
+      <div class="box-title">🔐 BRIDGE 모드 진입 비밀번호</div>
+      <div class="bridge-pw">${esc(pw)}</div>
+      <p class="muted small">EVG-SHIFTER 설정 화면에서 BRIDGE 모드로 들어갈 때 입력합니다. 자세한 방법은 <a href="#/guide/evg-bridge-usage">BRIDGE 모드 사용법</a>을 확인하세요.</p>
+      <div class="bridge-warn"><b>⚠️ 사용 전 꼭 확인해주세요</b><ul>${tips.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>
+    </div>`;
   }
 
   function lookupCard(o) {

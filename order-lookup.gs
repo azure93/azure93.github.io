@@ -16,6 +16,7 @@
  *
  * 기능
  * - GET  ?name=이름&phone=연락처   : 고객 주문 조회 (이름은 가려서, 주소·연락처는 빼고 돌려줌)
+ *                                    SHIFTER 주문(취소 제외)이 있으면 BRIDGE_PASSWORD 도 함께 돌려줌
  * - GET  ?mode=stock               : 재고 차감용 (주문 시각과 상품명·수량만, 개인정보 없음 / '취소' 주문 제외)
  * - POST {mode:"admin_list", key}  : 관리자 주문 목록 (비밀번호 필요)
  * - POST {mode:"admin_update", key, row, no, status, carrier, tracking, memo} : 관리자 상태 저장
@@ -29,6 +30,7 @@ var SHEET_NAME = "";        // 비우면 첫 번째 시트 사용. 응답 시트
 var MAX_RESULTS = 10;       // 고객 조회 최대 건수
 var ADMIN_MAX = 300;        // 관리자 목록 최대 건수 (최근 주문부터)
 var ADMIN_PASSWORD = "";    // ← 관리자 비밀번호 (GitHub 에 올리는 파일에는 비워 두세요)
+var BRIDGE_PASSWORD = "";   // ← BRIDGE 모드 진입 비밀번호. SHIFTER 주문을 조회한 고객에게만 보여 줌 (GitHub 에는 비워 두세요)
 
 var STATUS_LIST = ["주문 접수", "주문확인", "입금확인", "택배발송", "주문 취소"];
 var ADMIN_COLS = ["처리상태", "택배사", "송장번호", "관리메모", "상태변경일시"];
@@ -130,6 +132,7 @@ function customerLookup(p) {
   if (c.no < 0 || c.name < 0 || c.phone < 0) return json({ ok: false, error: "header" });
 
   var out = [];
+  var shifter = false;
   for (var r = data.length - 1; r >= 1 && out.length < MAX_RESULTS; r--) {
     var row = data[r];
     if (cell(row, c.name) !== name) continue;
@@ -145,8 +148,9 @@ function customerLookup(p) {
       tracking: cell(row, c.tracking),
       changed: cell(row, c.changed)
     });
+    if (/SHIFTER/i.test(cell(row, c.items)) && normStatus(cell(row, c.status)) !== "주문 취소") shifter = true;
   }
-  return json({ ok: out.length > 0, orders: out });
+  return json({ ok: out.length > 0, orders: out, bridge: shifter && BRIDGE_PASSWORD ? String(BRIDGE_PASSWORD) : "" });
 }
 
 // ---------------------------------------------------------------- 관리자 목록
