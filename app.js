@@ -493,7 +493,7 @@
         <div class="gs-body">
           ${stepText(st.text)}
           ${st.link && st.link.href ? `<a class="gs-link" href="${esc(st.link.href)}"${linkAttrs(st.link.href)}>${esc(st.link.text || "바로가기")} →</a>` : ""}
-          ${st.image ? `<figure class="gs-img${st.phone ? " phone" : ""}">${imgTag(st.image, st.caption || "단계 " + (i + 1))}${st.caption ? `<figcaption>${esc(st.caption)}</figcaption>` : ""}</figure>` : ""}
+          ${stepImages(st, i)}
           ${stepVideos(st)}
         </div>
       </li>`).join("")}</ol>`;
@@ -946,6 +946,14 @@
       return `<figure class="video${o.vertical ? " vertical" : ""}"><div class="video-box"><video src="${esc(src)}" controls playsinline preload="metadata"${o.poster ? ` poster="${esc(o.poster)}"` : ""}></video></div>${title}</figure>`;
     }
     return `<p><a class="guide-link" href="${esc(src)}" target="_blank" rel="noopener"><span>▶</span>${esc(o.title || "동영상 보기")}<i>→</i></a></p>`;
+  }
+
+  // 설명서 단계의 사진: image (+ caption, phone) 하나, 또는 images: ["경로", { src, caption, phone: true }, ...] 여러 장
+  function stepImages(st, i) {
+    const list = [].concat(st.image ? [{ src: st.image, caption: st.caption, phone: st.phone }] : [],
+      (st.images || []).map((x) => (typeof x === "string" ? { src: x } : x || {})));
+    return list.filter((x) => x.src).map((x) =>
+      `<figure class="gs-img${x.phone ? " phone" : ""}">${imgTag(x.src, x.caption || "단계 " + (i + 1))}${x.caption ? `<figcaption>${esc(x.caption)}</figcaption>` : ""}</figure>`).join("");
   }
 
   // 설명서 단계의 동영상: video: "유튜브 주소" 또는 { src, title, vertical } / 여러 개면 videos: [...]
