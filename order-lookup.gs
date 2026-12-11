@@ -17,6 +17,8 @@
  * 기능
  * - GET  ?name=이름&phone=연락처   : 고객 주문 조회 (이름은 가려서, 주소·연락처는 빼고 돌려줌)
  *                                    SHIFTER 주문(취소 제외)이 있으면 BRIDGE_PASSWORD 도 함께 돌려줌
+ * - GET  ?mode=hit&t=view|download|flash&p=페이지&v=방문자ID… : 방문·다운로드 기록 (방문기록 시트)
+ * - POST {mode:"admin_stats", key, days} : 관리자 방문·다운로드 통계
  * - GET  ?mode=stock               : 재고 차감용 (주문 시각과 상품명·수량만, 개인정보 없음 / '취소' 주문 제외)
  * - POST {mode:"admin_list", key}  : 관리자 주문 목록 (비밀번호 필요)
  * - POST {mode:"admin_update", key, row, no, status, carrier, tracking, memo} : 관리자 상태 저장
@@ -39,6 +41,7 @@ var ADMIN_COLS = ["처리상태", "택배사", "송장번호", "관리메모", "
 function doGet(e) {
   try {
     var p = (e && e.parameter) || {};
+    if (p.mode === "hit") return logHit(p);
     if (p.mode === "stock") return stockSold();
     return customerLookup(p);
   } catch (err) {
@@ -66,6 +69,7 @@ function handlePost(e) {
   if (body.mode === "admin_list") return adminList();
   if (body.mode === "admin_update") return adminUpdate(body);
   if (body.mode === "admin_ping") return json({ ok: true });
+  if (body.mode === "admin_stats") return adminStats(body);
   return json({ ok: false, error: "bad_request" });
 }
 
@@ -295,4 +299,116 @@ function mask(n) {
 function json(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+// ---------------------------------------------------------------- 방문 · 다운로드 기록
+// 사이트가 페이지를 볼 때 / 파일을 내려받을 때 GET ?mode=hit 로 보내는 짧은 기록을 '방문기록' 시트에 쌓음
+// (개인정보 없음: 브라우저 임의 ID, 페이지, 들어온 사이트 도메인, PC/모바일)
+var STATS_SHEET = "방문기록";
+var STATS_MAX_ROWS = 60000;   // 이보다 많아지면 오래된 기록부터 1만 줄 지움
+
+function getSS() {
+  var id = String(SPREADSHEET_ID || "").trim();
+  var m = id.match(/\/d\/([A-Za-z0-9_-]{20,})/);
+  if (m) id = m[1];
+  var ss = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss) throw new Error("no_spreadsheet: SPREADSHEET_ID 에 응답 시트 주소를 넣어주세요");
+  return ss;
+}
+
+function statsSheet(create) {
+  var ss = getSS();
+  var sh = ss.getSheetByName(STATS_SHEET);
+  if (!sh && create) {
+    sh = ss.insertSheet(STATS_SHEET);
+    sh.appendRow(["시각", "방문자", "종류", "페이지", "들어온 곳", "기기", "파일"]);
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function logHit(p) {
+  var type = String(p.t || "view");
+  if (["view", "download", "flash"].indexOf(type) === -1) return ContentService.createTextOutput("skip");
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return ContentService.createTextOutput("busy");
+  try {
+    var sh = statsSheet(true);
+    sh.appendRow([
+      new Date(),
+      String(p.v || "").replace(/[^0-9a-z]/gi, "").slice(0, 20),
+      type,
+      String(p.p || "/").slice(0, 100),
+      String(p.r || "").replace(/[^0-9a-z.\-]/gi, "").slice(0, 80),
+      p.d === "mobile" ? "mobile" : "pc",
+      String(p.x || "").slice(0, 120)
+    ]);
+    if (sh.getLastRow() > STATS_MAX_ROWS) sh.deleteRows(2, 10000);
+  } finally {
+    lock.releaseLock();
+  }
+  return ContentService.createTextOutput("ok");
+}
+
+function adminStats(b) {
+  var days = Math.min(Math.max(Number(b.days) || 30, 1), 180);
+  var tz = "Asia/Seoul";
+  var now = new Date();
+  var dayKey = function (d) { return Utilities.formatDate(d, tz, "yyyy-MM-dd"); };
+  var todayKey = dayKey(now);
+  var keys = [];
+  for (var i = days - 1; i >= 0; i--) keys.push(dayKey(new Date(now.getTime() - i * 86400000)));
+  var daily = {};
+  keys.forEach(function (k) { daily[k] = { views: 0, v: {} }; });
+  var since = new Date(keys[0] + "T00:00:00+09:00").getTime();
+  var since7 = new Date(keys[Math.max(0, keys.length - 7)] + "T00:00:00+09:00").getTime();
+
+  var pages = {}, refs = {}, devs = {}, dl30 = {}, dlAll = {};
+  var tot = { today: { views: 0, v: {} }, d7: { views: 0, v: {} }, d30: { views: 0, v: {} } };
+
+  var sh = statsSheet(false);
+  if (sh && sh.getLastRow() >= 2) {
+    var data = sh.getRange(2, 1, sh.getLastRow() - 1, 7).getValues();
+    data.forEach(function (r) {
+      var ts = r[0] instanceof Date ? r[0].getTime() : Date.parse(String(r[0]));
+      if (!ts) return;
+      var vid = String(r[1] || "?"), type = String(r[2] || "");
+      if (type !== "view") {
+        var name = String(r[6] || type);
+        dlAll[name] = (dlAll[name] || 0) + 1;
+        if (ts >= since) dl30[name] = (dl30[name] || 0) + 1;
+        return;
+      }
+      if (ts < since) return;
+      var k = dayKey(new Date(ts));
+      if (daily[k]) { daily[k].views++; daily[k].v[vid] = 1; }
+      tot.d30.views++; tot.d30.v[vid] = 1;
+      if (ts >= since7) { tot.d7.views++; tot.d7.v[vid] = 1; }
+      if (k === todayKey) { tot.today.views++; tot.today.v[vid] = 1; }
+      var pg = String(r[3] || "/");
+      pages[pg] = (pages[pg] || 0) + 1;
+      var ref = String(r[4] || "");
+      if (ref) refs[ref] = (refs[ref] || 0) + 1;
+      var dev = String(r[5] || "pc");
+      devs[dev] = devs[dev] || {};
+      devs[dev][vid] = 1;
+    });
+  }
+  var top = function (o, n) { return Object.keys(o).map(function (k) { return [k, o[k]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, n); };
+  var cnt = function (o) { return Object.keys(o).length; };
+  var devices = {};
+  Object.keys(devs).forEach(function (k) { devices[k] = cnt(devs[k]); });
+  return json({
+    ok: true,
+    days: keys.map(function (k) { return { d: k, views: daily[k].views, visitors: cnt(daily[k].v) }; }),
+    totals: {
+      today: { views: tot.today.views, visitors: cnt(tot.today.v) },
+      d7: { views: tot.d7.views, visitors: cnt(tot.d7.v) },
+      d30: { views: tot.d30.views, visitors: cnt(tot.d30.v) }
+    },
+    pages: top(pages, 20),
+    refs: top(refs, 10),
+    devices: devices,
+    downloads: Object.keys(dlAll).map(function (k) { return [k, dl30[k] || 0, dlAll[k]]; }).sort(function (a, b) { return b[2] - a[2]; })
+  });
 }

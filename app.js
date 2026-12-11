@@ -1011,19 +1011,30 @@
       });
       return;
     }
+    const tab = admin.tab || "orders";
+    try { localStorage.setItem(NOTRACK_KEY, "1"); } catch (e) {}   // 관리자 브라우저는 방문 기록에서 뺌
     app.innerHTML = `<div class="wrap admin">
-      <div class="admin-head"><h1>주문 관리</h1>
+      <div class="admin-head"><h1>관리자</h1>
         <div class="admin-actions"><button type="button" class="btn ghost sm" id="adminReload">새로고침</button><button type="button" class="btn ghost sm" id="adminLogout">로그아웃</button></div></div>
-      <div class="admin-tools">
+      <div class="admin-switch">
+        <button type="button" class="chip${tab === "orders" ? " on" : ""}" data-tab="orders">주문 관리</button>
+        <button type="button" class="chip${tab === "stats" ? " on" : ""}" data-tab="stats">방문 · 다운로드 통계</button>
+      </div>
+      ${tab === "orders" ? `<div class="admin-tools">
         <div class="admin-tabs" id="adminTabs"></div>
         <input id="adminSearch" placeholder="이름 · 연락처 · 주문번호 검색" value="${esc(admin.q)}">
       </div>
-      <div id="adminList"><p class="muted">불러오는 중...</p></div>
+      <div id="adminList"><p class="muted">불러오는 중...</p></div>` : '<div id="adminStats"><p class="muted">불러오는 중...</p></div>'}
     </div>`;
+    $all("[data-tab]").forEach((b) => b.addEventListener("click", () => { admin.tab = b.dataset.tab; renderAdmin(); }));
     $("#adminLogout").addEventListener("click", () => { setAdminKey(""); admin.orders = []; renderAdmin(); });
-    $("#adminReload").addEventListener("click", loadAdmin);
-    $("#adminSearch").addEventListener("input", (e) => { admin.q = e.target.value.trim(); drawAdmin(); });
-    loadAdmin();
+    $("#adminReload").addEventListener("click", () => (tab === "orders" ? loadAdmin() : loadStats()));
+    if (tab === "orders") {
+      $("#adminSearch").addEventListener("input", (e) => { admin.q = e.target.value.trim(); drawAdmin(); });
+      loadAdmin();
+    } else {
+      loadStats();
+    }
   }
 
   async function loadAdmin() {
@@ -1209,12 +1220,129 @@
   });
   window.addEventListener("hashchange", lbClose);
 
+  // ---------- 방문 · 다운로드 기록 ----------
+  //  페이지를 볼 때와 파일을 내려받을 때 Apps Script(lookupUrl)에 짧은 기록을 남김 → 관리자 '통계'에서 확인
+  //  개인정보 없음: 이 브라우저에 저장한 임의 ID, 본 페이지, 들어온 사이트 주소(도메인), PC/모바일만 보냄
+  //  관리자로 로그인한 브라우저는 기록하지 않음. 끄려면 config.js 에 trackVisits: false
+  const VID_KEY = "shop_vid_v1";
+  const NOTRACK_KEY = "shop_notrack";
+  let lastView = "", refSent = false;
+
+  function visitorId() {
+    try {
+      let v = localStorage.getItem(VID_KEY);
+      if (!v) { v = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); localStorage.setItem(VID_KEY, v); }
+      return v;
+    } catch (e) { return "anon"; }
+  }
+  function track(type, page, extra) {
+    if (!CFG.lookupUrl || CFG.trackVisits === false) return;
+    try { if (localStorage.getItem(NOTRACK_KEY)) return; } catch (e) {}
+    let ref = "";
+    if (!refSent) {
+      refSent = true;
+      try { const h = document.referrer ? new URL(document.referrer).host : ""; if (h && h !== location.host) ref = h; } catch (e) {}
+    }
+    const q = { mode: "hit", t: type, p: page, v: visitorId(), r: ref, d: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? "mobile" : "pc", x: extra || "" };
+    const url = CFG.lookupUrl + (CFG.lookupUrl.indexOf("?") === -1 ? "?" : "&") +
+      Object.keys(q).map((k) => k + "=" + encodeURIComponent(String(q[k]).slice(0, 200))).join("&");
+    try { fetch(url, { mode: "no-cors", keepalive: true }); } catch (e) {}
+  }
+  function currentPage() {
+    const p = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean).slice(0, 2).map((s) => decodeURIComponent(s));
+    return "/" + p.join("/");
+  }
+  function trackView() {
+    const page = currentPage();
+    if (page === lastView || /^\/admin/.test(page)) return;
+    lastView = page;
+    track("view", page);
+  }
+  // 다운로드(APK·펌웨어 zip 등)와 웹 펌웨어 설치 버튼 누름 기록
+  document.addEventListener("click", (e) => {
+    const t = e.target;
+    if (!t || !t.closest) return;
+    const a = t.closest("a[href]");
+    if (a) {
+      const h = a.getAttribute("href") || "";
+      if (a.hasAttribute("download") || /\/releases\/|\.(apk|zip|bin|pdf|stl|3mf)(\?|#|$)/i.test(h)) {
+        track("download", currentPage(), decodeURIComponent(h.split("?")[0].split("/").pop() || h));
+      }
+      return;
+    }
+    if (t.closest("esp-web-install-button")) track("flash", currentPage(), "웹 펌웨어 설치");
+  }, true);
+
+  // ---------- 관리자: 방문 · 다운로드 통계 ----------
+  function pageLabel(p) {
+    const s = String(p || "/").split("/").filter(Boolean);
+    if (!s.length) return "홈";
+    const names = { cart: "장바구니", checkout: "주문서 작성", done: "주문 완료", orders: "주문내역", guide: "설명서 목록", notice: "구매 전 유의사항" };
+    if (s[0] === "product") { const pr = PRODUCTS.find((x) => x.id === s[1]) || (window.PRODUCTS || []).find((x) => x.id === s[1]); return "상품 · " + (pr ? pr.name : s[1]); }
+    if (s[0] === "guide" && s[1]) { const g = (typeof findGuide === "function" ? findGuide(s[1]) : GUIDES.find((x) => x.id === s[1])); return "설명서 · " + (g ? g.title : s[1]); }
+    return names[s[0]] || "/" + s.join("/");
+  }
+  async function loadStats() {
+    const box = $("#adminStats");
+    if (!box) return;
+    box.innerHTML = '<p class="muted">불러오는 중...</p>';
+    const repo = CFG.githubRepo || (location.host.split(".")[0] + "/" + location.host);
+    let d = null, rel = null;
+    await Promise.all([
+      adminCall({ mode: "admin_stats", days: 30 }).then((x) => { d = x; }).catch(() => {}),
+      fetch(`https://api.github.com/repos/${repo}/releases?per_page=50`).then((r) => (r.ok ? r.json() : null)).then((x) => { rel = x; }).catch(() => {})
+    ]);
+    if (d && d.error === "auth") { setAdminKey(""); toast("다시 로그인해주세요"); renderAdmin(); return; }
+    if (!$("#adminStats")) return;
+    box.innerHTML = statsHtml(d, rel, repo);
+  }
+  function statsHtml(d, rel, repo) {
+    const n = (x) => Number(x || 0).toLocaleString("ko-KR");
+    const table = (head, rows, empty) => rows.length
+      ? `<table class="st-table"><thead><tr>${head.map((h, i) => `<th${i ? ' class="num"' : ""}>${h}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => `<td${i ? ' class="num"' : ""}>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`
+      : `<p class="muted small">${empty}</p>`;
+    let html = "";
+    if (!d || !d.ok) {
+      html += `<div class="notice">방문 기록을 불러오지 못했어요${d && d.error ? " (" + esc(String(d.error).slice(0, 80)) + ")" : ""}. Apps Script 를 새 버전으로 배포했는지 확인해주세요.</div>`;
+    } else {
+      const t = d.totals || {};
+      const card = (label, o) => `<div class="st-card"><span>${label}</span><b>${n(o && o.visitors)}<small>명</small></b><em>조회 ${n(o && o.views)}</em></div>`;
+      html += `<div class="st-cards">${card("오늘", t.today)}${card("최근 7일", t.d7)}${card("최근 30일", t.d30)}${`<div class="st-card"><span>다운로드 (30일)</span><b>${n((d.downloads || []).reduce((s, x) => s + (x[1] || 0), 0))}<small>회</small></b><em>사이트에서 누른 횟수</em></div>`}</div>`;
+      const days = d.days || [];
+      const max = Math.max(1, ...days.map((x) => x.visitors || 0));
+      html += `<div class="box"><div class="box-title">일별 방문자 (최근 ${days.length}일)</div>
+        <div class="st-bars">${days.map((x) => `<div class="st-bar" title="${esc(x.d)} · 방문자 ${x.visitors} · 조회 ${x.views}"><i style="height:${Math.round((x.visitors || 0) / max * 100)}%"></i><span>${x.visitors || ""}</span><em>${esc(String(x.d).slice(8))}</em></div>`).join("")}</div>
+        <p class="muted small">막대 = 하루 방문자 수 (같은 브라우저는 하루 1명). 막대에 마우스를 올리면 조회수도 보여요.</p></div>`;
+      html += `<div class="st-grid">
+        <div class="box"><div class="box-title">많이 본 페이지 (30일)</div>${table(["페이지", "조회"], (d.pages || []).map((x) => [esc(pageLabel(x[0])), n(x[1])]), "아직 기록이 없어요.")}</div>
+        <div class="box"><div class="box-title">들어온 곳 (30일)</div>${table(["사이트", "방문"], (d.refs || []).map((x) => [esc(x[0]), n(x[1])]), "직접 들어온 방문만 있어요.")}
+          <div class="box-title mt16">기기 (30일 방문자)</div>${table(["기기", "방문자"], Object.keys(d.devices || {}).map((k) => [k === "mobile" ? "모바일" : k === "pc" ? "PC" : esc(k), n(d.devices[k])]), "아직 기록이 없어요.")}</div>
+      </div>`;
+      html += `<div class="box"><div class="box-title">사이트에서 내려받기 · 설치 버튼 누름</div>${table(["파일", "30일", "전체"], (d.downloads || []).map((x) => [esc(x[0]), n(x[1]), n(x[2])]), "아직 기록이 없어요.")}</div>`;
+    }
+    // GitHub 릴리스 다운로드 수 (GitHub 가 세는 실제 다운로드, 앱 안 업데이트로 받은 것도 포함)
+    if (Array.isArray(rel)) {
+      const rows = [];
+      let total = 0;
+      rel.forEach((r) => (r.assets || []).forEach((a) => {
+        total += a.download_count || 0;
+        rows.push([`<b>${esc(r.name || r.tag_name)}</b><br><span class="muted small">${esc(a.name)} · ${esc(String(r.published_at || "").slice(0, 10))}</span>`, n(a.download_count)]);
+      }));
+      html += `<div class="box"><div class="box-title">GitHub 릴리스 다운로드 (전체 ${n(total)}회)</div>${table(["릴리스 · 파일", "다운로드"], rows, "릴리스가 없어요.")}
+        <p class="muted small">GitHub 가 세는 누적 다운로드 수입니다. 사이트 밖(앱의 '새 버전 확인', 직접 링크)에서 받은 것도 포함됩니다.</p></div>`;
+    } else {
+      html += `<div class="notice">GitHub 릴리스 다운로드 수를 불러오지 못했어요 (잠시 후 새로고침).</div>`;
+    }
+    return html;
+  }
+
   // ---------- 라우터 ----------
   function route(keepScroll) {
     const parts = location.hash.replace(/^#\/?/, "").split("/");
     const page = parts[0] || "";
     const arg = decodeURIComponent(parts[1] || "");
     if (keepScroll !== true) window.scrollTo(0, 0);
+    trackView();
     switch (page) {
       case "product": renderProduct(arg); break;
       case "guide": arg ? renderGuide(arg, decodeURIComponent(parts[2] || "")) : renderGuideList(); break;
