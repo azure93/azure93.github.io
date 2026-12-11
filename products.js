@@ -24,7 +24,6 @@ window.PRODUCTS = [
       "images/evg-shifter-car.jpg",
       "images/evg-shifter-3d.jpg",
       "images/evg-shifter-side.png",
-      "images/evg-shifter-front.png",
       "images/evg-shifter-top.png"
     ],
     description:
@@ -72,7 +71,6 @@ window.PRODUCTS = [
       "images/evg-shifter-car.jpg",
       "images/evg-shifter-3d.jpg",
       "images/evg-shifter-side.png",
-      "images/evg-shifter-front.png",
       "images/evg-shifter-top.png"
     ],
     description:
