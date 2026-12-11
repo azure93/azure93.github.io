@@ -521,8 +521,15 @@
     </div>`;
   }
 
+  // 예전 설명서 주소(s3xy-...)로 들어와도 바뀐 설명서로 연결 (릴리스 노트·앱에 남은 옛 링크 대비)
+  const GUIDE_ALIAS = { "s3xy-shifter-bridge-firmware": "evg-shifter-firmware", "s3xy-overlay-usage": "evg-overlay-usage" };
+  function findGuide(id) {
+    return GUIDES.find((x) => x.id === id) ||
+      GUIDES.find((x) => x.id === (GUIDE_ALIAS[id] || String(id).replace(/^s3xy-/, "evg-")));
+  }
+
   function renderGuide(id, anchor) {
-    const g = GUIDES.find((x) => x.id === id);
+    const g = findGuide(id);
     if (!g) { renderGuideList(); return; }
     const vid = youtubeId(g.video);
     const related = (g.products || []).map(findProduct).filter(Boolean);
