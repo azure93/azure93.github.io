@@ -609,7 +609,7 @@ window.GUIDES = [
     ],
     products: [],
     cover: "images/guides/overlay-cover.jpg",
-    video: "https://youtu.be/-zaIv4gRr68",
+    video: "https://youtu.be/RmjeA35ihN0",
     pdf: "",
     parts: [
       "안드로이드 8.0 이상 휴대폰 (블루투스 지원)",
