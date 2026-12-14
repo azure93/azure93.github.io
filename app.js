@@ -958,7 +958,7 @@
 
   // 설명서 단계의 동영상: video: "유튜브 주소" 또는 { src, title, vertical } / 여러 개면 videos: [...]
   function stepVideos(st) {
-    const list = [].concat(st.videos || [], st.video ? [st.video] : []).map(videoTag).filter(Boolean);
+    const list = [].concat(st.videos || [], st.video || []).map(videoTag).filter(Boolean); // video: "주소" 또는 video: ["주소1", "주소2"] 모두 가능
     return list.length ? `<div class="gs-videos">${list.join("")}</div>` : "";
   }
   // 단계 바로가기 링크: 사이트 안(#/)은 그대로, 파일(zip·apk·bin·pdf 등)은 내려받기, 그 밖의 외부 주소는 새 탭
