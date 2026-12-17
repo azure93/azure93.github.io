@@ -553,6 +553,7 @@
       <a class="back" href="#/guide">← 설명서 목록</a>
       <h1>${esc(g.title)}</h1>
       ${g.summary ? `<p class="muted">${esc(g.summary)}</p>` : ""}
+      ${[].concat(g.introImage || []).map((src) => `<div class="desc-img intro-img">${imgTag(src, g.title)}</div>`).join("")}
       ${g.notice ? `<div class="notice warn">${nl2br(g.notice)}</div>` : ""}
       ${g.flasher ? flasherHtml(g.flasher) : ""}
       ${related.length ? `<div class="chips">${related.map((p) => `<a class="chip" href="#/product/${encodeURIComponent(p.id)}">${esc(p.name)}</a>`).join("")}</div>` : ""}

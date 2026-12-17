@@ -5,6 +5,7 @@
 //  - products : 이 설명서가 해당하는 상품 id 목록 → 그 상품 상세 페이지에 "설명서" 버튼이 생김
 //  - cover    : 목록에 보이는 대표 이미지 (없으면 "")
 //  - video    : 유튜브 주소 (없으면 "")
+//  - introImage : 소개글 바로 아래에 크게 보일 이미지 (여러 장이면 ["주소1", "주소2"])
 //  - pdf      : PDF 설명서 파일 경로 (없으면 "")
 //  - notice   : 맨 위 경고 박스 문구 (없으면 생략, \n 줄바꿈)
 //  - flasher  : 펌웨어 웹 설치·다운로드 영역 { name, build, size, manifest, firmware, downloadName, sha256 }
@@ -930,7 +931,8 @@ window.GUIDES = [
     ],
     products: [],
     cover: "images/guides/setupkit-car.jpg",
-    video: "",
+    introImage: "images/guides/setupkit-overview.jpg",
+    video: "https://youtu.be/w6NsUN9h2hc",
     pdf: "",
     parts: [
       "Windows 10 / 11 PC (인터넷 연결)",
