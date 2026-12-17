@@ -929,7 +929,7 @@ window.GUIDES = [
       }
     ],
     products: [],
-    cover: "",
+    cover: "images/guides/setupkit-car.jpg",
     video: "",
     pdf: "",
     parts: [
@@ -988,7 +988,11 @@ window.GUIDES = [
             text: "매크로 · 리모컨 설정을 가져옵니다.\n키트가 설정 파일을 휴대폰의 Download\\SetupKit 폴더에 복사하고 앱을 열어 줍니다.\n· MacroDroid: 메뉴 > 내보내기/가져오기 > 가져오기 → Download\\SetupKit 의 .mdr 파일\n· Key Mapper: 메뉴 > 복원(Restore) → Download\\SetupKit 의 .zip 파일\n· 다른 리모컨을 쓰면 Key Mapper에서 각 항목의 트리거를 열어 버튼을 한 번씩 다시 눌러 등록하세요.\n· Home Assistant 알림 매크로를 쓰려면 MacroDroid의 Boot·Show status 매크로에서 'HTTP 요청' 동작의 주소(YOUR-HOME-ASSISTANT)와 토큰(YOUR_TOKEN)을 내 것으로 바꾸고 그 동작을 켜세요. 안 쓰면 그대로 두면 됩니다.\n· 티맵·네이버 지도·S3XY Buttons를 여는 매크로는 그 앱이 설치되어 있어야 동작합니다."
           },
           {
-            text: "재부팅하고 결과를 확인합니다.\n마지막에 '지금 재부팅할까요?'에서 Y를 누르면 끝입니다.\n· 진행 기록은 키트 폴더의 setup_log.txt에 남습니다. 노란색 [주의]나 [SKIP]은 그 기종에서 지원하지 않아 건너뛴 기능입니다(아래 '기능별 지원 조건' 참고).\n· 휴대폰을 끄고 충전기를 꽂아 저절로 켜지는지 확인해 보세요.\n· 이미 설정한 폰에 setup.bat을 다시 실행해도 괜찮습니다 (같은 설정을 덮어씁니다)."
+            text: "재부팅하고 결과를 확인합니다.\n마지막에 '지금 재부팅할까요?'에서 Y를 누르면 끝입니다.\n· 진행 기록은 키트 폴더의 setup_log.txt에 남습니다. 노란색 [주의]나 [SKIP]은 그 기종에서 지원하지 않아 건너뛴 기능입니다(아래 '기능별 지원 조건' 참고).\n· 휴대폰을 끄고 충전기를 꽂아 저절로 켜지는지 확인해 보세요.\n· 이미 설정한 폰에 setup.bat을 다시 실행해도 괜찮습니다 (같은 설정을 덮어씁니다).",
+            images: [
+              { src: "images/guides/setupkit-car.jpg", caption: "Galaxy S10e를 핸들 위에 붙여 쓰는 모습 — 시동을 걸면 충전과 함께 켜져 내비와 EVG 오버레이가 바로 뜹니다" },
+              { src: "images/guides/setupkit-screen.jpg", caption: "가로 화면 전체를 쓰는 내비 + EVG 오버레이 (S10e, 카메라 구멍 영역까지 화면 사용)" }
+            ]
           }
         ]
       },
