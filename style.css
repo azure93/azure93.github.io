@@ -622,3 +622,6 @@ html.lb-lock, html.lb-lock body { overflow: hidden; }
   .st-grid { grid-template-columns: 1fr; }
   .st-card b { font-size: 22px; }
 }
+
+/* 설명서 상자 안 링크 (긴 주소 줄바꿈) */
+.kv-row a { word-break: break-all; overflow-wrap: anywhere; }

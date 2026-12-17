@@ -881,5 +881,189 @@ window.GUIDES = [
       "카카오 키를 포함한 백업 파일은 남에게 주지 마세요.",
       "화면 사진은 v1.3 · v1.4 실제 화면입니다 (처음 연결 승인 안내만 예시 화면)."
     ]
+  },
+  {
+    id: "lineageos-setupkit",
+    title: "LineageOS 삼성폰 설정 키트 (SetupKit)",
+    summary: "LineageOS를 설치한 삼성 휴대폰을 PC에 USB로 연결하고 setup.bat 하나만 실행하면 루팅(Magisk), 앱 설치, 충전기 꽂으면 자동 켜짐, 부팅 최적화, 차량용 매크로까지 한 번에 적용하는 무료 키트입니다. 차량 거치용 폰(내비·오버레이 전용)을 만들 때 좋습니다. (Galaxy S10e에서 확인)",
+    highlights: [
+      {
+        icon: "🔓",
+        title: "루팅 자동 설치",
+        text: "Magisk 최신판을 공식 GitHub에서 받아 설치합니다. 리커버리 진입부터 설치, 권한 확인까지 화면 안내만 따라 누르면 됩니다."
+      },
+      {
+        icon: "📦",
+        title: "필요한 앱 자동 설치",
+        text: "Key Mapper · KISS 런처는 F-Droid 공식 저장소에서 받아 설치하고, MacroDroid는 Play 스토어 설치 화면을 열어 줍니다. 키트에는 앱 파일이 들어 있지 않습니다."
+      },
+      {
+        icon: "🔌",
+        title: "충전기 꽂으면 자동으로 켜짐",
+        text: "꺼진 폰에 충전기를 연결하면 저절로 켜집니다. 삼성 커널 패치로 충전 화면을 거치지 않고 바로 부팅해 약 15초 빨라집니다. 차 시동과 함께 폰이 켜지는 구성에 알맞습니다."
+      },
+      {
+        icon: "🔄",
+        title: "업데이트해도 그대로",
+        text: "LineageOS를 업데이트하면 보통 루팅과 자동 켜짐 설정이 풀리는데, 키트가 업데이트 때마다 자동으로 다시 적용합니다."
+      },
+      {
+        icon: "⚡",
+        title: "가벼운 부팅",
+        text: "부팅 때 같이 실행되는 불필요한 구성요소를 끄고, 업데이트 뒤에는 SystemUI와 런처를 미리 최적화해 첫 부팅 버벅임을 줄입니다."
+      },
+      {
+        icon: "🖼️",
+        title: "부팅 로고 바꾸기",
+        text: "configs\\bootlogo\\logo.png 그림으로 LineageOS 부팅 화면을 바꿉니다. 가로 화면용 로고가 기본으로 들어 있고, 원하는 그림으로 바꿔 넣을 수 있습니다."
+      },
+      {
+        icon: "🚗",
+        title: "차량용 매크로 · 리모컨",
+        text: "부팅 시 비행기 모드·밝기·볼륨 설정, 내비 선택, 저배터리 종료 같은 MacroDroid 매크로와 블루투스 리모컨(AB Shutter3)·빅스비 버튼 설정을 함께 넣어 줍니다."
+      },
+      {
+        icon: "📱",
+        title: "S10e 가로 화면 꽉 채우기",
+        text: "Galaxy S10e는 가로 화면에서 카메라 구멍 쪽까지 화면을 쓰도록 바꿔, 내비 지도를 더 넓게 볼 수 있습니다."
+      }
+    ],
+    products: [],
+    cover: "",
+    video: "",
+    pdf: "",
+    parts: [
+      "Windows 10 / 11 PC (인터넷 연결)",
+      "데이터 전송이 되는 USB 케이블",
+      "LineageOS가 설치된 삼성 휴대폰 (부트로더 언락 상태) — 아래 '1부'에서 설치 방법 설명",
+      "LineageOS_Samsung_SetupKit.zip — 아래 '2부' 첫 단계 버튼으로 받습니다",
+      "(MacroDroid를 쓰려면) Play 스토어 — LineageOS 설치 때 구글 앱(GApps)을 함께 설치",
+      "(선택) 블루투스 리모컨 AB Shutter3"
+    ],
+    stepSets: [
+      {
+        title: "1부 — 휴대폰에 LineageOS 설치하기 (처음 한 번, 휴대폰이 초기화됩니다)",
+        steps: [
+          {
+            text: "내 휴대폰이 맞는지 먼저 확인합니다.\nLineageOS는 기종과 모델 번호가 정확히 맞아야 설치할 수 있습니다. 비슷한 이름이라도 다른 모델용을 설치하면 안 됩니다.\n· 휴대폰 설정 > 휴대전화 정보에서 '모델 번호'를 확인하세요 (예: SM-G970N).\n· 아래 버튼으로 LineageOS 기종 목록을 열어 내 기종을 찾고, 'Supported models'에 내 모델 번호가 있는지 확인하세요.\n· 예: Galaxy S10e(beyond0lte)는 SM-G970F, SM-G970F/DS, SM-G970N(국내판)이 지원됩니다.\n· 이 키트에서 쓸 수 있는 기종은 아래 '가능한 휴대폰' 상자를 참고하세요.",
+            link: { text: "LineageOS 기종 목록 열기", href: "https://wiki.lineageos.org/devices/" }
+          },
+          {
+            text: "백업하고 순정 펌웨어를 맞춥니다.\n· 설치 과정에서 휴대폰의 모든 데이터가 지워집니다. 사진·연락처·인증서 등은 미리 PC나 클라우드에 옮겨 두세요.\n· 기종마다 설치 전에 필요한 순정(삼성) 안드로이드 버전이 정해져 있습니다. Galaxy S10 계열은 Android 12가 필요합니다(One UI 버전이 아니라 Android 버전으로 확인). 설정 > 소프트웨어 업데이트에서 마지막 업데이트까지 받아 두세요.\n· 배터리는 50% 이상 충전해 두세요.\n자세한 조건은 내 기종 위키 페이지의 'Installation' 안내를 꼭 한 번 끝까지 읽어 보세요. 아래 버튼은 S10e 설치 안내입니다.",
+            link: { text: "Galaxy S10e 설치 안내 (LineageOS 위키)", href: "https://wiki.lineageos.org/devices/beyond0lte/install/" }
+          },
+          {
+            text: "부트로더 잠금을 풉니다.\n① 설정 > 휴대전화 정보 > 소프트웨어 정보 > '빌드 번호'를 7번 눌러 개발자 옵션을 켭니다.\n② 설정 > 개발자 옵션 > 'OEM 잠금 해제'를 켭니다.\n③ 휴대폰을 끈 뒤 '볼륨 아래 + 빅스비' 버튼을 누른 채 PC와 USB를 연결하면 다운로드 모드가 나옵니다.\n④ 화면 안내에 따라 볼륨 위를 길게 눌러 부트로더 잠금 해제를 고릅니다. 휴대폰이 초기화되고 재부팅됩니다.\n⑤ 첫 설정을 대충 넘긴 뒤 Wi-Fi에 연결하고, 개발자 옵션을 다시 켜서 'OEM 잠금 해제'가 켜져 있는지 확인합니다.\n주의: 잠금을 풀면 삼성 Knox 보안 표시가 영구히 바뀌어 삼성 페이·삼성 패스·보안 폴더 등을 다시 쓸 수 없고, 무상 수리를 거절당할 수 있습니다."
+          },
+          {
+            text: "LineageOS 리커버리를 설치합니다.\n① LineageOS 다운로드 페이지에서 내 기종의 최신 'recovery.img'와 LineageOS 설치 파일(lineage-xx.x-…-nightly-기종-signed.zip)을 받습니다.\n② PC에 리커버리를 넣는 프로그램을 준비합니다. 위키 안내는 Heimdall을 씁니다(Windows는 zadig로 USB 드라이버도 설치). adb는 Android Platform-Tools에 들어 있습니다.\n③ 다운로드 모드로 들어간 뒤 PC 명령창에서 실행합니다:\n    heimdall flash --RECOVERY recovery.img --no-reboot\n④ 끝나면 바로 리커버리로 들어갑니다: 볼륨 아래 + 전원을 길게 눌러 화면이 꺼지는 순간 '볼륨 위 + 빅스비 + 전원'으로 바꿔 누르고 있습니다.\n중요: 리커버리로 바로 들어가지 않고 그냥 켜지면 삼성 순정 리커버리가 다시 덮어씁니다. 화면에 LineageOS 로고가 보여야 맞게 들어간 것입니다.",
+            link: { text: "LineageOS 다운로드 페이지", href: "https://download.lineageos.org/" }
+          },
+          {
+            text: "LineageOS를 설치합니다.\n① 리커버리에서 'Factory reset' > 'Format data / factory reset'으로 데이터를 포맷합니다 (암호화가 풀리고 내부 저장소가 모두 지워집니다).\n② 메인 화면으로 돌아와 'Apply update' > 'Apply from ADB'를 고릅니다.\n③ PC에서 실행합니다:\n    adb -d sideload lineage-xx.x-…-signed.zip\n   47%에서 'adb: failed to read command'가 나와도 정상인 경우가 많습니다.\n④ (MacroDroid 등 Play 스토어 앱을 쓰려면) 재부팅하기 전에 같은 방법으로 구글 앱(GApps) 파일도 설치합니다. '서명 확인 실패'가 나오면 '예'를 누르세요. 첫 부팅 뒤에 넣으려면 다시 초기화해야 합니다.\n⑤ 'Reboot system now'로 재부팅합니다. 첫 부팅은 몇 분 걸릴 수 있습니다.",
+            link: { text: "구글 앱(GApps) 안내 (LineageOS 위키)", href: "https://wiki.lineageos.org/gapps/" }
+          },
+          {
+            text: "첫 설정을 하고 USB 디버깅을 켭니다.\n① 화면 안내에 따라 언어·Wi-Fi·구글 계정을 설정합니다.\n② 설정 > 휴대전화 정보 > '빌드 번호'를 7번 눌러 개발자 옵션을 켭니다.\n③ 설정 > 시스템 > 개발자 옵션 > 'USB 디버깅'을 켭니다.\n이제 키트를 적용할 준비가 끝났습니다."
+          }
+        ]
+      },
+      {
+        title: "2부 — SetupKit 적용하기 (PC에서 setup.bat 한 번)",
+        steps: [
+          {
+            text: "키트를 받아 압축을 풉니다.\nPC에서 아래 버튼으로 LineageOS_Samsung_SetupKit.zip을 받아, 바탕화면 같은 곳에 압축을 풉니다(압축 파일 안에서 바로 실행하지 마세요).\n폴더 안 구성:\n· setup.bat — 설치 시작 (이것만 실행하면 됩니다)\n· settings.ini — 원하는 기능 켜고 끄기\n· configs — 매크로·리모컨 설정, 부팅 로고, 끌 구성요소 목록\n· export_from_phone.bat — 지금 쓰는 폰의 매크로·키 설정 꺼내기\n· uninstall.bat — 되돌리기\n· 사용설명서.txt",
+            link: { text: "LineageOS_Samsung_SetupKit.zip 내려받기", href: "https://github.com/azure93/azure93.github.io/releases/download/setupkit-2026.12.17/LineageOS_Samsung_SetupKit.zip" }
+          },
+          {
+            text: "settings.ini에서 원하는 기능을 고릅니다.\nsettings.ini를 메모장으로 열어 쓸 기능은 1, 안 쓸 기능은 0으로 두고 저장합니다. 처음에는 기본값(모두 1) 그대로 두면 됩니다.\n· INSTALL_MAGISK — 루팅 (Magisk)\n· INSTALL_KEYMAPPER / INSTALL_KISS / INSTALL_MACRODROID — 앱 설치\n· DEFAULT_LAUNCHER — 기본 홈 앱 (비우면 바꾸지 않음, 기본: KISS 런처)\n· MAGISK_SURVIVE_OTA — 업데이트 후 Magisk 자동 재설치\n· CHARGER_AUTOBOOT — 충전기 연결 시 자동 켜짐\n· CHARGER_DIRECTBOOT — 충전 화면 없이 바로 부팅 (삼성 커널 패치)\n· DISABLE_LIST — 부팅 때 불필요한 구성요소 끄기\n· CUTOUT_FULLSCREEN — 카메라 구멍 영역까지 화면 사용 (S10e 전용)\n· BOOTANIM / LOGO_WIDTH / LOGO_ROTATE — 부팅 로고 교체, 크기, 회전"
+          },
+          {
+            text: "(선택) 매크로 · 리모컨 설정과 부팅 로고를 바꿉니다.\n· 기본으로 차량용 MacroDroid 매크로와 Key Mapper(AB Shutter3 리모컨·빅스비 버튼) 설정이 들어 있습니다. 그대로 써도 됩니다.\n· 지금 쓰는 폰의 설정을 그대로 옮기려면 그 폰을 연결하고 export_from_phone.bat을 실행하세요. 화면 안내대로 MacroDroid 내보내기, Key Mapper 백업을 하면 configs 폴더로 가져오고, 전화번호·주소·토큰 같은 개인 정보가 들어 있는지도 점검해 줍니다.\n· 부팅 로고는 configs\\bootlogo\\logo.png 입니다. 검정 배경 그림을 권장하고, 바꾸지 않으려면 settings.ini에서 BOOTANIM=0.\n· 끄지 않을 구성요소는 configs\\disabled.list에서 줄 앞에 # 을 붙이세요. 구글 어시스턴트나 티맵의 부팅 시 동기화를 끄는 선택 항목도 들어 있습니다."
+          },
+          {
+            text: "휴대폰을 연결하고 setup.bat을 실행합니다.\n휴대폰을 USB로 연결하고 setup.bat을 더블클릭하세요. 처음에는 adb(Android Platform-Tools)를 자동으로 받습니다. 휴대폰 이름이 나오면 y를 눌러 시작합니다.\n진행 중에 휴대폰에서 눌러야 하는 것:\n· 'USB 디버깅을 허용하시겠습니까?' → '항상 허용' 체크 후 허용\n· 리커버리 '서명 확인 실패, 그래도 설치?' → 예 (Magisk 설치 때만)\n· Magisk 앱 '추가 설정 필요' → 확인 (자동 재부팅)\n· Magisk '슈퍼유저 요청: Shell' → 허용\n· Play 스토어 MacroDroid 화면 → 설치 (건너뛰려면 PC에서 그냥 Enter)\nPC 창에 'Enter'를 누르라는 안내가 나오면 휴대폰에서 해당 작업을 마친 뒤 누르세요."
+          },
+          {
+            text: "매크로 · 리모컨 설정을 가져옵니다.\n키트가 설정 파일을 휴대폰의 Download\\SetupKit 폴더에 복사하고 앱을 열어 줍니다.\n· MacroDroid: 메뉴 > 내보내기/가져오기 > 가져오기 → Download\\SetupKit 의 .mdr 파일\n· Key Mapper: 메뉴 > 복원(Restore) → Download\\SetupKit 의 .zip 파일\n· 다른 리모컨을 쓰면 Key Mapper에서 각 항목의 트리거를 열어 버튼을 한 번씩 다시 눌러 등록하세요.\n· Home Assistant 알림 매크로를 쓰려면 MacroDroid의 Boot·Show status 매크로에서 'HTTP 요청' 동작의 주소(YOUR-HOME-ASSISTANT)와 토큰(YOUR_TOKEN)을 내 것으로 바꾸고 그 동작을 켜세요. 안 쓰면 그대로 두면 됩니다.\n· 티맵·네이버 지도·S3XY Buttons를 여는 매크로는 그 앱이 설치되어 있어야 동작합니다."
+          },
+          {
+            text: "재부팅하고 결과를 확인합니다.\n마지막에 '지금 재부팅할까요?'에서 Y를 누르면 끝입니다.\n· 진행 기록은 키트 폴더의 setup_log.txt에 남습니다. 노란색 [주의]나 [SKIP]은 그 기종에서 지원하지 않아 건너뛴 기능입니다(아래 '기능별 지원 조건' 참고).\n· 휴대폰을 끄고 충전기를 꽂아 저절로 켜지는지 확인해 보세요.\n· 이미 설정한 폰에 setup.bat을 다시 실행해도 괜찮습니다 (같은 설정을 덮어씁니다)."
+          }
+        ]
+      },
+      {
+        title: "3부 — 쓰면서 알아 둘 것",
+        steps: [
+          {
+            text: "MacroDroid에서 '실행 중인 앱 모두 끄기'\n매크로 동작 > 코드 > 쉘 스크립트 > '루트'를 고르고 아래 한 줄을 넣습니다. 처음 실행할 때 Magisk 권한 창에서 MacroDroid를 허용하세요.\n    sh /data/adb/setupkit/killapps.sh\n· Magisk, MacroDroid, Key Mapper, 지금 쓰는 런처·키보드는 자동으로 빼고 끕니다.\n· 끄지 않을 앱은 키트의 configs\\keep.list에 패키지 이름을 한 줄에 하나씩 적고 setup.bat을 다시 실행하세요 (기본: Home Assistant 앱)."
+          },
+          {
+            text: "LineageOS를 업데이트한 뒤\n설정 > 시스템 > 업데이트로 LineageOS를 업데이트하면 Magisk, 충전 자동 켜짐, 바로 부팅 패치가 자동으로 다시 적용됩니다.\n· 업데이트 후 첫 부팅 1~2분 뒤 Magisk 앱을 열어 설치 상태를 한 번 확인하세요.\n· Magisk가 풀려 있으면 PC에 연결해 setup.bat을 다시 실행하면 됩니다."
+          },
+          {
+            text: "되돌리기\nuninstall.bat을 실행하면 끈 구성요소 다시 켜기, 키트 모듈 삭제, 업데이트 유지 설정·부팅 설정 원래대로, 커널 패치 해제까지 되돌립니다.\n· 설치한 앱과 Magisk는 그대로 남습니다. 필요하면 직접 지우세요.\n· 부팅이 안 되는 문제가 생기면 리커버리에서 LineageOS를 다시 설치(사이드로드)하세요. 데이터는 유지되고, 그 뒤 setup.bat을 다시 실행하면 됩니다.\n· 바로 부팅 패치 전의 부트 이미지는 휴대폰 /data/adb/setupkit/ 에 백업되어 있습니다."
+          }
+        ]
+      }
+    ],
+    sections: [
+      {
+        title: "가능한 휴대폰",
+        items: [
+          "확인됨 | Galaxy S10e (beyond0lte) — 모든 기능 시험 완료",
+          "같은 계열 (시험 전) | Galaxy S10 (beyond1lte), S10+ (beyond2lte), S10 5G (beyondx), Note10 (d1), Note10 5G (d1x), Note10+ (d2s), Note10+ 5G (d2x) — S10e와 같은 엑시노스 계열·같은 관리자의 LineageOS라 대부분 기능이 될 것으로 보지만 아직 시험하지 않았습니다",
+          "그 밖의 삼성 | Galaxy S20 FE, A52 4G 등 LineageOS 공식 지원 삼성폰 — 루팅·앱 설치·구성요소 끄기는 되지만, 업데이트 유지·충전 자동 켜짐·바로 부팅은 기기 구조에 따라 자동으로 건너뛸 수 있습니다",
+          "모델 번호 | LineageOS 위키의 'Supported models'에 내 모델 번호가 있어야 합니다. 예: S10e는 SM-G970F, SM-G970F/DS, SM-G970N(국내판). 국내판이 목록에 없는 기종도 있으니 꼭 확인하세요",
+          "삼성이 아닌 폰 | 삼성 전용 기능(바로 부팅)은 자동으로 건너뜁니다. 권장하지 않습니다",
+          "처음 쓰는 기종 | 적용 후 setup_log.txt를 꼭 확인하고, 결과를 알려 주시면 이 목록에 반영하겠습니다"
+        ]
+      },
+      {
+        title: "기능별 지원 조건",
+        items: [
+          "루팅 (Magisk) · 앱 설치 | 모든 기종 (인터넷 필요). MacroDroid는 Play 스토어가 있어야 설치할 수 있습니다",
+          "업데이트 후 Magisk 유지 · 충전 자동 켜짐 | A/B 방식이 아닌 기기이면서 /system에 쓸 수 있을 때만 (대부분의 2019~2020년 삼성 LineageOS). 안 되면 [SKIP] 또는 [주의]로 알려 줍니다. A/B 기기는 Magisk 앱의 'OTA 후 비활성 슬롯에 설치'를 쓰세요",
+          "바로 부팅 (약 15초 단축) | 삼성 커널에서 패치할 위치를 찾았을 때만. 못 찾으면 [주의]가 뜨고, 충전기를 꽂으면 한 번 재부팅해서 켜지는 방식으로 동작합니다 (켜지는 기능은 그대로)",
+          "카메라 구멍 영역까지 화면 사용 | Galaxy S10e (beyond0lte) 전용",
+          "부팅 로고 · 구성요소 끄기 · 앱 끄기 스크립트 | 모든 기종 (루팅 필요). 목록에 없는 구성요소는 자동으로 건너뜁니다"
+        ]
+      },
+      {
+        title: "다운로드 링크",
+        items: [
+          "SetupKit | https://github.com/azure93/azure93.github.io/releases/tag/setupkit-2026.12.17",
+          "LineageOS 기종 목록 | https://wiki.lineageos.org/devices/",
+          "LineageOS 다운로드 | https://download.lineageos.org/",
+          "Galaxy S10e 설치 안내 | https://wiki.lineageos.org/devices/beyond0lte/install/",
+          "구글 앱 (GApps) | https://wiki.lineageos.org/gapps/",
+          "adb (Android Platform-Tools) | https://developer.android.com/tools/releases/platform-tools — setup.bat이 없으면 자동으로 받습니다",
+          "Magisk | https://github.com/topjohnwu/Magisk",
+          "Key Mapper | https://f-droid.org/packages/io.github.sds100.keymapper",
+          "KISS 런처 | https://f-droid.org/packages/fr.neamar.kiss",
+          "MacroDroid | https://play.google.com/store/apps/details?id=com.arlosoft.macrodroid"
+        ]
+      },
+      {
+        title: "문제가 생겼을 때",
+        items: [
+          "휴대폰이 인식되지 않음 | 데이터 전송이 되는 케이블인지, USB 디버깅이 켜져 있는지, 휴대폰의 'USB 디버깅 허용' 창에서 허용했는지 확인하세요",
+          "루트 권한을 받지 못했습니다 | Magisk 앱 > 슈퍼유저에서 Shell을 허용한 뒤 setup.bat을 다시 실행하세요",
+          "리커버리에서 멈춤 | 'ADB에서 설치' 화면이 자동으로 안 뜨면 리커버리에서 'Apply update > Apply from ADB'를 직접 고르세요",
+          "업데이트 후 루팅이 풀림 | setup.bat을 다시 실행하면 됩니다",
+          "충전기를 꽂아도 안 켜짐 | setup_log.txt에서 충전 자동 켜짐 항목이 [SKIP]인지 확인하세요. 지원하지 않는 기종일 수 있습니다",
+          "부팅이 안 됨 | 리커버리에서 LineageOS를 다시 설치(사이드로드)하면 데이터는 유지된 채 복구됩니다. 그 뒤 uninstall.bat 또는 setup.bat을 실행하세요",
+          "원인을 모를 때 | 키트 폴더의 setup_log.txt를 보내 주세요"
+        ]
+      }
+    ],
+    tips: [
+      "LineageOS 설치(부트로더 잠금 해제·데이터 포맷)는 휴대폰의 모든 데이터를 지웁니다. 반드시 먼저 백업하세요.",
+      "부트로더 잠금을 풀면 삼성 Knox 표시가 영구히 바뀌어 삼성 페이·삼성 패스·보안 폴더를 쓸 수 없고, 무상 수리를 거절당할 수 있습니다. 루팅된 폰에서는 일부 은행·결제 앱이 실행되지 않을 수 있습니다.",
+      "이 키트는 휴대폰 시스템(부팅 설정·커널)을 수정합니다. 사용에 따른 책임은 사용자에게 있습니다. 실제로 시험한 기종은 Galaxy S10e뿐입니다.",
+      "키트에는 앱 파일(APK)이 들어 있지 않습니다. 모든 앱은 실행할 때 각 앱의 공식 배포처에서 받거나 직접 설치합니다.",
+      "매크로·키 설정 파일을 다른 사람에게 줄 때는 전화번호, 주소, Home Assistant 주소·토큰, 비밀번호가 들어 있지 않은지 확인하세요. export_from_phone.bat이 눈에 띄는 항목을 알려 줍니다.",
+      "차량에 거치해 쓰는 폰은 여름철 고온에 주의하세요. 직사광선을 피하고 충전 중 발열을 확인하세요."
+    ]
   }
 ];

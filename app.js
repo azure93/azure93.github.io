@@ -528,6 +528,11 @@
       GUIDES.find((x) => x.id === (GUIDE_ALIAS[id] || String(id).replace(/^s3xy-/, "evg-")));
   }
 
+  // 설명서 상자(sections) 글 안의 http(s) 주소를 눌러서 열 수 있는 링크로
+  function linkify(s) {
+    return esc(s).replace(/https?:\/\/[^\s<]+/g, (u) => `<a href="${u}"${linkAttrs(u)}>${u}</a>`);
+  }
+
   function renderGuide(id, anchor) {
     const g = findGuide(id);
     if (!g) { renderGuideList(); return; }
@@ -539,8 +544,8 @@
           <div class="kv">${(sec.items || []).map((it) => {
             const i = String(it).indexOf("|");
             return i === -1
-              ? `<div class="kv-row single"><span>${esc(it)}</span></div>`
-              : `<div class="kv-row"><b>${esc(String(it).slice(0, i).trim())}</b><span>${esc(String(it).slice(i + 1).trim())}</span></div>`;
+              ? `<div class="kv-row single"><span>${linkify(it)}</span></div>`
+              : `<div class="kv-row"><b>${esc(String(it).slice(0, i).trim())}</b><span>${linkify(String(it).slice(i + 1).trim())}</span></div>`;
           }).join("")}</div>
         </div>`).join("");
 
