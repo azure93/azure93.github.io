@@ -23,7 +23,7 @@ window.PRODUCTS = [
       "images/evg-shifter-pair.png",
       "images/evg-shifter-car.jpg",
       "images/evg-shifter-3d.jpg",
-      "images/evg-shifter-side.png",
+      "images/evg-shifter-side-guide.jpg",
       "images/evg-shifter-top.png"
     ],
     description:
@@ -70,7 +70,7 @@ window.PRODUCTS = [
       "images/evg-shifter-pair.png",
       "images/evg-shifter-car.jpg",
       "images/evg-shifter-3d.jpg",
-      "images/evg-shifter-side.png",
+      "images/evg-shifter-side-guide.jpg",
       "images/evg-shifter-top.png"
     ],
     description:
