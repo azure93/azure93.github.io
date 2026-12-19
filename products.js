@@ -22,11 +22,10 @@ window.PRODUCTS = [
     images: [
       "images/evg-shifter-pair.png",
       "images/evg-shifter-lineup2.jpg",
+      "images/evg-shifter-size2.png",
       "images/evg-shifter-car.jpg",
-      "images/evg-shifter-3d.jpg",
       "images/evg-shifter-side-guide.jpg",
-      "images/evg-shifter-top.png",
-      "images/evg-shifter-size2.png"
+      "images/evg-shifter-top.png"
     ],
     description:
       "S3XY Commander에 버튼으로 연결되는 3방향 시프터입니다.\n" +
@@ -76,11 +75,10 @@ window.PRODUCTS = [
       "images/evg-shifter-diy-parts.jpg",
       "images/evg-shifter-pair.png",
       "images/evg-shifter-lineup2.jpg",
+      "images/evg-shifter-size2.png",
       "images/evg-shifter-car.jpg",
-      "images/evg-shifter-3d.jpg",
       "images/evg-shifter-side-guide.jpg",
-      "images/evg-shifter-top.png",
-      "images/evg-shifter-size2.png"
+      "images/evg-shifter-top.png"
     ],
     description:
       "S3XY Commander에 버튼으로 연결되는 3방향 시프터입니다.\n" +
