@@ -21,12 +21,12 @@ window.PRODUCTS = [
     price: 35000,
     images: [
       "images/evg-shifter-pair.png",
-      "images/evg-shifter-lineup.jpg",
+      "images/evg-shifter-lineup2.jpg",
       "images/evg-shifter-car.jpg",
       "images/evg-shifter-3d.jpg",
       "images/evg-shifter-side-guide.jpg",
       "images/evg-shifter-top.png",
-      "images/evg-shifter-size.png"
+      "images/evg-shifter-size2.png"
     ],
     description:
       "S3XY Commander에 버튼으로 연결되는 3방향 시프터입니다.\n" +
@@ -41,7 +41,7 @@ window.PRODUCTS = [
       "호환: Enhance Ltd. S3XY Commander(별매)가 장착된 테슬라 — Commander의 S3XY 버튼으로 등록 (Enhance 정품 아님)",
       "입력: 레버 왼쪽 = 한 번 누름(Single click) / 오른쪽 = 두 번 누름(Double click) / 아래 = 길게 누름(Long click) 신호 (기능은 S3XY 앱에서 지정)",
       "레버 종류: 블랙 · 레드 (레버 55mm) / 롱버전 블랙 (레버 85mm, 기어 스토크에 가까운 길이) — 가격 동일",
-      "크기: 바닥 52 × 40mm, 본체 높이 19mm / 전체 높이 기본 61mm · 롱버전 84mm (레버 약 55° 기울기)",
+      "크기: 바닥 51 × 40mm, 본체 높이 19mm / 전체 길이 · 높이 기본 92 × 60mm · 롱버전 108 × 83mm (레버 약 55° 기울기)",
       "길게 누르기: 버튼 1·2(3초) LED 켜기·끄기, 버튼 3(3.5초) 설정 모드, 버튼 3 + 버튼 1 함께(3.5초) 전체 초기화",
       "설정: Wi-Fi 'EVG-SHIFTER' 접속 → 192.168.0.1 한국어 웹 설정 화면 (장치 상태, LED·버튼 설정, 백업/복원, 로그)",
       "업데이트: 웹 설정 화면에서 OTA, 또는 설명서 페이지에서 PC로 USB 설치",
@@ -60,7 +60,7 @@ window.PRODUCTS = [
         choices: [
           { label: "블랙", add: 0, image: "images/evg-shifter-black.webp" },
           { label: "레드", add: 0, image: "images/evg-shifter-red.webp" },
-          { label: "롱버전 (블랙)", add: 0, image: "images/evg-shifter-long.jpg" }
+          { label: "롱버전 (블랙)", add: 0, image: "images/evg-shifter-long2.jpg" }
         ]
       }
     ]
@@ -75,12 +75,12 @@ window.PRODUCTS = [
     images: [
       "images/evg-shifter-diy-parts.jpg",
       "images/evg-shifter-pair.png",
-      "images/evg-shifter-lineup.jpg",
+      "images/evg-shifter-lineup2.jpg",
       "images/evg-shifter-car.jpg",
       "images/evg-shifter-3d.jpg",
       "images/evg-shifter-side-guide.jpg",
       "images/evg-shifter-top.png",
-      "images/evg-shifter-size.png"
+      "images/evg-shifter-size2.png"
     ],
     description:
       "S3XY Commander에 버튼으로 연결되는 3방향 시프터입니다.\n" +
@@ -96,7 +96,7 @@ window.PRODUCTS = [
       "호환: Enhance Ltd. S3XY Commander(별매)가 장착된 테슬라 — Commander의 S3XY 버튼으로 등록 (Enhance 정품 아님)",
       "입력: 레버 왼쪽 = 한 번 누름(Single click) / 오른쪽 = 두 번 누름(Double click) / 아래 = 길게 누름(Long click) 신호 (기능은 S3XY 앱에서 지정)",
       "레버 종류: 블랙 · 레드 (레버 55mm) / 롱버전 블랙 (레버 85mm, 기어 스토크에 가까운 길이) — 가격 동일",
-      "크기: 바닥 52 × 40mm, 본체 높이 19mm / 전체 높이 기본 61mm · 롱버전 84mm (레버 약 55° 기울기)",
+      "크기: 바닥 51 × 40mm, 본체 높이 19mm / 전체 길이 · 높이 기본 92 × 60mm · 롱버전 108 × 83mm (레버 약 55° 기울기)",
       "길게 누르기: 버튼 1·2(3초) LED 켜기·끄기, 버튼 3(3.5초) 설정 모드, 버튼 3 + 버튼 1 함께(3.5초) 전체 초기화",
       "설정: Wi-Fi 'EVG-SHIFTER' 접속 → 192.168.0.1 한국어 웹 설정 화면 (장치 상태, LED·버튼 설정, 백업/복원, 로그)",
       "업데이트: 웹 설정 화면에서 OTA, 또는 설명서 페이지에서 PC로 USB 설치",
@@ -116,7 +116,7 @@ window.PRODUCTS = [
         choices: [
           { label: "블랙", add: 0, image: "images/evg-shifter-black.webp" },
           { label: "레드", add: 0, image: "images/evg-shifter-red.webp" },
-          { label: "롱버전 (블랙)", add: 0, image: "images/evg-shifter-long.jpg" }
+          { label: "롱버전 (블랙)", add: 0, image: "images/evg-shifter-long2.jpg" }
         ]
       }
     ]
