@@ -267,6 +267,57 @@
   }
 
   // ---------- 화면: 홈 ----------
+  // 첫 화면 대표 상품 소개 (config.js 의 featured)
+  function featuredHtml() {
+    const f = CFG.featured;
+    if (!f || !f.product) return "";
+    const p = findProduct(f.product);
+    if (!p) return "";
+    const alt = f.alt ? findProduct(f.alt) : null;
+    const vid = youtubeId(f.video || "");
+    const media = vid
+      ? `<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${vid}" title="${esc(p.name)}" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>`
+      : imgTag(f.image || (p.images && p.images[0]), p.name);
+    return `<section class="feature">
+      <div class="feature-media">${media}</div>
+      <div class="feature-body">
+        ${f.label ? `<span class="feature-label">${esc(f.label)}</span>` : ""}
+        <h2>${esc(f.title || p.name)}</h2>
+        ${f.sub ? `<p class="feature-sub">${nl2br(f.sub)}</p>` : ""}
+        ${(f.points || []).length ? `<ul class="feature-points">${f.points.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+        <div class="feature-price">${esc(p.name)} <b>${won(p.price)}</b>${alt ? ` · ${esc(alt.name)} <b>${won(alt.price)}</b>` : ""}</div>
+        <div class="feature-btns">
+          <a class="btn" href="#/product/${encodeURIComponent(p.id)}">${esc(f.button || "자세히 보기")}</a>
+          ${alt ? `<a class="btn ghost" href="#/product/${encodeURIComponent(alt.id)}">${esc(f.altButton || alt.name)}</a>` : ""}
+        </div>
+      </div>
+    </section>`;
+  }
+
+  // 첫 화면 '무료로 받기' (config.js 의 freebies)
+  function freebiesHtml() {
+    const list = (CFG.freebies || []).filter((x) => x && x.guide);
+    if (!list.length) return "";
+    return `<div class="section-head"><h2>${esc(CFG.freebiesTitle || "무료로 받기")}</h2></div>
+      <div class="free-grid">${list.map((x) => `
+        <a class="free-card" href="#/guide/${encodeURIComponent(x.guide)}">
+          ${x.icon ? `<span class="free-icon">${esc(x.icon)}</span>` : ""}
+          <span class="free-text"><b>${esc(x.title || "")}</b><span>${nl2br(x.text || "")}</span></span>
+          <span class="free-go">→</span>
+        </a>`).join("")}</div>`;
+  }
+
+  // 설명서 아래 '관련 제품' 카드
+  function relatedHtml(list, title) {
+    if (!list.length) return "";
+    return `<div class="box rel-box"><div class="box-title">${esc(title)}</div>${list.map((p) => `
+      <a class="rel-card" href="#/product/${encodeURIComponent(p.id)}">
+        <span class="rel-thumb">${imgTag(p.images && p.images[0], p.name)}</span>
+        <span class="rel-text"><b>${esc(p.name)}</b>${p.subtitle ? `<small>${esc(p.subtitle)}</small>` : ""}<em>${won(p.price)}</em></span>
+        <span class="rel-go">보기 →</span>
+      </a>`).join("")}</div>`;
+  }
+
   function renderHome() {
     const cards = PRODUCTS.map((p) => `
       <a class="card" href="#/product/${encodeURIComponent(p.id)}">
@@ -296,8 +347,10 @@
       </section>
       <div class="wrap">
         ${CFG.homeNotice ? `<div class="notice">${nl2br(CFG.homeNotice)}</div>` : ""}
+        ${featuredHtml()}
         <div class="section-head"><h2>제품</h2><span>${PRODUCTS.length}개</span></div>
         <div class="grid">${cards || '<p class="muted">등록된 상품이 없습니다.</p>'}</div>
+        ${freebiesHtml()}
       </div>`;
   }
 
@@ -576,6 +629,7 @@
         </section>`).join("")}
       ${g.sectionsFirst ? "" : sectionsHtml}
       ${g.tips && g.tips.length ? `<div class="notice"><b>주의사항</b><ul class="tips">${g.tips.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>` : ""}
+      ${relatedHtml(related, g.relatedTitle || "이 설명서와 관련된 제품")}
       ${disclaimerLine()}
       <a class="btn ghost block mt24" href="#/guide">다른 설명서 보기</a>
     </div>`;

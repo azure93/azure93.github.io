@@ -349,6 +349,7 @@ window.GUIDES = [
       }
     ],
     products: ["evg-shifter", "evg-shifter-diy"],
+    relatedTitle: "이 설명서의 제품",
     cover: "images/guides/s3xy-shifter-usage-cover.png",
     video: "https://youtu.be/bE2fTr19uOc",
     pdf: "",
@@ -618,7 +619,8 @@ window.GUIDES = [
         text: "모든 설정을 파일 하나로 저장했다가 새 폰이나 재설치 후 그대로 되돌릴 수 있습니다. 앱 안의 '새 버전 확인' 버튼으로 업데이트도 바로 받을 수 있습니다."
       }
     ],
-    products: [],
+    products: ["evg-shifter", "evg-shifter-diy"],
+    relatedTitle: "오버레이와 함께 쓰면 좋은 제품",
     cover: "images/guides/overlay-cover.jpg",
     video: "https://youtu.be/RmjeA35ihN0",
     pdf: "",
@@ -982,7 +984,8 @@ window.GUIDES = [
         text: "Galaxy S10e는 가로 화면에서 카메라 구멍 쪽까지 화면을 쓰도록 바꿔, 내비 지도를 더 넓게 볼 수 있습니다."
       }
     ],
-    products: [],
+    products: ["evg-shifter", "evg-shifter-diy"],
+    relatedTitle: "차에서 함께 쓰면 좋은 제품",
     cover: "images/guides/setupkit-car.jpg",
     introImage: "images/guides/setupkit-overview.jpg",
     video: "https://youtu.be/w6NsUN9h2hc",

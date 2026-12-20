@@ -625,3 +625,39 @@ html.lb-lock, html.lb-lock body { overflow: hidden; }
 
 /* 설명서 상자 안 링크 (긴 주소 줄바꿈) */
 .kv-row a { word-break: break-all; overflow-wrap: anywhere; }
+
+/* ---------- 첫 화면 대표 상품 · 무료로 받기 · 설명서 관련 제품 ---------- */
+.feature { display: grid; grid-template-columns: 1.15fr 1fr; gap: 28px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 24px; margin: 8px 0 36px; box-shadow: var(--shadow); }
+.feature-media .video { margin: 0; }
+.feature-media img { width: 100%; display: block; border-radius: var(--radius); }
+.feature-label { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: .04em; color: var(--accent); background: var(--accent-soft); padding: 4px 10px; border-radius: 999px; }
+.feature-body h2 { margin: 10px 0 8px; font-size: 30px; }
+.feature-sub { margin: 0; color: var(--text2); line-height: 1.65; }
+.feature-points { list-style: none; margin: 14px 0 0; padding: 0; }
+.feature-points li { position: relative; padding-left: 24px; margin: 7px 0; color: var(--text2); }
+.feature-points li::before { content: "✓"; position: absolute; left: 0; color: var(--accent); font-weight: 800; }
+.feature-price { margin: 16px 0; font-size: 14px; color: var(--sub); }
+.feature-price b { color: var(--text); font-size: 16px; }
+.feature-btns { display: flex; flex-wrap: wrap; gap: 10px; }
+.free-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 28px; }
+.free-card { display: flex; align-items: center; gap: 14px; padding: 18px 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); transition: border-color .15s; }
+.free-card:hover { border-color: var(--accent); }
+.free-icon { font-size: 30px; line-height: 1; }
+.free-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.free-text b { font-size: 16px; }
+.free-text span { font-size: 13.5px; color: var(--text2); line-height: 1.55; }
+.free-go { margin-left: auto; font-size: 20px; font-weight: 800; color: var(--accent); }
+.rel-box { margin-top: 24px; }
+.rel-card { display: flex; align-items: center; gap: 14px; margin-top: 10px; padding: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); transition: border-color .15s; }
+.rel-card:hover { border-color: var(--accent); }
+.rel-thumb { flex: none; width: 72px; height: 72px; overflow: hidden; border-radius: 12px; background: var(--soft); }
+.rel-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rel-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rel-text small { font-size: 12.5px; color: var(--sub); }
+.rel-text em { font-style: normal; font-weight: 800; color: var(--text); }
+.rel-go { margin-left: auto; white-space: nowrap; font-size: 14px; font-weight: 700; color: var(--accent); }
+@media (max-width: 760px) {
+  .feature { grid-template-columns: 1fr; gap: 16px; padding: 16px; }
+  .feature-body h2 { font-size: 24px; }
+  .free-grid { grid-template-columns: 1fr; }
+}
