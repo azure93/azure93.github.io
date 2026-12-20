@@ -1377,7 +1377,10 @@
     el.replaceWith(s);
   }, true);
 
-  document.title = (CFG.shopName || "SHOP") + (CFG.tagline ? " | " + String(CFG.tagline).replace(/\s*\n\s*/g, " ") : "");
+  // index.html에 검색용 제목이 이미 있으면 그대로 둠 (없을 때만 config 값으로 만듦)
+  if (!document.title || document.title.indexOf(CFG.shopName || "SHOP") < 0) {
+    document.title = (CFG.shopName || "SHOP") + (CFG.tagline ? " | " + String(CFG.tagline).replace(/\s*\n\s*/g, " ") : "");
+  }
   const logo = $("#logo");
   if (CFG.logoImage) logo.innerHTML = `<img src="${esc(CFG.logoImage)}" alt="${esc(CFG.shopName || "")}">`;
   else logo.innerHTML = `<span class="logo-text">${esc(CFG.shopName || "SHOP")}</span>`;
