@@ -52,7 +52,11 @@ window.PRODUCTS = [
       "ESP32-C3 Super Mini: 정해진 수량까지만 포함 — 이후에는 보드가 포함되지 않은 상태로 판매 예정"
     ],
     videos: ["https://youtu.be/bE2fTr19uOc"],
-    descImages: [],
+    descImages: [
+      "images/evg-shifter-usage-1.jpg",
+      "images/evg-shifter-usage-2.jpg",
+      "images/evg-shifter-usage-3.jpg"
+    ],
     options: [
       {
         name: "레버 종류",
@@ -107,7 +111,11 @@ window.PRODUCTS = [
       "펌웨어: 설명서 페이지에서 PC(Chrome·Edge)로 USB 설치"
     ],
     videos: ["https://youtu.be/bE2fTr19uOc"],
-    descImages: [],
+    descImages: [
+      "images/evg-shifter-usage-1.jpg",
+      "images/evg-shifter-usage-2.jpg",
+      "images/evg-shifter-usage-3.jpg"
+    ],
     options: [
       {
         name: "레버 종류",
