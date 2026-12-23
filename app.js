@@ -1035,8 +1035,16 @@
   const ADMIN_STATUSES = STATUS_STEPS.concat(["주문 취소"]);
   const admin = { orders: [], filter: "all", q: "" };
 
-  function adminKey() { try { return sessionStorage.getItem(ADMIN_KEY) || ""; } catch (e) { return ""; } }
-  function setAdminKey(k) { try { k ? sessionStorage.setItem(ADMIN_KEY, k) : sessionStorage.removeItem(ADMIN_KEY); } catch (e) {} }
+  function adminKey() {
+    // 탭 로그인(sessionStorage) 우선, 없으면 "이 기기에서 로그인 유지"(localStorage)
+    try { const k = sessionStorage.getItem(ADMIN_KEY); if (k) return k; } catch (e) {}
+    try { return localStorage.getItem(ADMIN_KEY) || ""; } catch (e) { return ""; }
+  }
+  function setAdminKey(k, remember) {
+    try { k ? sessionStorage.setItem(ADMIN_KEY, k) : sessionStorage.removeItem(ADMIN_KEY); } catch (e) {}
+    // remember = true 면 탭을 닫아도 이 기기에서 로그인 유지, 빈 값이면 둘 다 지움(로그아웃)
+    try { if (!k) localStorage.removeItem(ADMIN_KEY); else if (remember) localStorage.setItem(ADMIN_KEY, k); } catch (e) {}
+  }
 
   async function adminCall(body) {
     const r = await fetch(CFG.lookupUrl, { method: "POST", body: JSON.stringify(Object.assign({ key: adminKey() }, body)) });
@@ -1054,14 +1062,15 @@
         <form id="adminLogin" class="box admin-login" novalidate>
           <div class="box-title">관리자 로그인</div>
           <input type="password" name="pw" placeholder="비밀번호" autocomplete="current-password">
+          <label class="admin-remember"><input type="checkbox" name="remember" checked> 이 기기에서 로그인 유지</label>
           <button class="btn block mt8" type="submit">로그인</button>
-          <p class="muted small">이 브라우저 탭을 닫으면 로그아웃됩니다.</p>
+          <p class="muted small">체크하면 탭을 닫아도 이 기기에서는 로그인이 유지되고, 로그아웃을 누르면 해제됩니다. 여러 사람이 쓰는 PC에서는 체크를 끄세요.</p>
         </form></div>`;
       $("#adminLogin").addEventListener("submit", async (e) => {
         e.preventDefault();
         const pw = e.target.elements.pw.value;
         if (!pw) return;
-        setAdminKey(pw);
+        setAdminKey(pw, !!(e.target.elements.remember && e.target.elements.remember.checked));
         const btn = e.target.querySelector("button"); btn.disabled = true; btn.textContent = "확인 중...";
         try {
           const d = await adminCall({ mode: "admin_ping" });

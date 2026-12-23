@@ -661,3 +661,7 @@ html.lb-lock, html.lb-lock body { overflow: hidden; }
   .feature-body h2 { font-size: 24px; }
   .free-grid { grid-template-columns: 1fr; }
 }
+
+/* 관리자 로그인 유지 체크박스 */
+.admin-remember { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.admin-remember input { width: 18px; height: 18px; accent-color: var(--accent); }
