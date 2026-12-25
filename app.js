@@ -1214,6 +1214,7 @@
               <button type="button" class="btn" data-save>저장</button>
             </div>
             ${o.changed ? `<p class="muted small">상태 변경: ${esc(o.changed)}</p>` : ""}
+            <button type="button" class="adm-del" data-del>주문 삭제</button>
           </div>
         </div>
       </div>`;
@@ -1242,6 +1243,17 @@
       el.querySelector("[data-save]").addEventListener("click", () => save());
       const nb = el.querySelector("[data-next]");
       if (nb) nb.addEventListener("click", () => save(nb.dataset.next));
+      el.querySelector("[data-del]").addEventListener("click", async () => {
+        if (!confirm(`${o.no} (${o.name}) 주문을 시트에서 완전히 지울까요?\n\n지운 주문은 되돌릴 수 없고, 재고 계산에서도 빠집니다.\n(기록을 남기려면 지우지 말고 '주문 취소'로 바꾸세요)`)) return;
+        $all("button", el).forEach((b) => (b.disabled = true));
+        try {
+          const d = await adminCall({ mode: "admin_delete", row: o.row, no: o.no });
+          if (d.ok) { toast(`${o.no} 주문을 삭제했어요`); loadAdmin(); return; }
+          if (d.error === "auth") { setAdminKey(""); renderAdmin(); return; }
+          toast(d.error === "bad_request" ? "Apps Script 를 새 버전으로 배포해야 삭제할 수 있어요" : d.error === "not_found" ? "시트에서 이 주문을 찾지 못했어요. 새로고침해주세요" : "삭제 실패: " + (d.error || "오류"));
+        } catch (e) { toast("삭제 실패: 연결 오류"); }
+        drawAdmin();
+      });
     });
   }
 

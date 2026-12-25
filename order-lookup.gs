@@ -22,6 +22,7 @@
  * - GET  ?mode=stock               : 재고 차감용 (주문 시각과 상품명·수량만, 개인정보 없음 / '취소' 주문 제외)
  * - POST {mode:"admin_list", key}  : 관리자 주문 목록 (비밀번호 필요)
  * - POST {mode:"admin_update", key, row, no, status, carrier, tracking, memo} : 관리자 상태 저장
+ * - POST {mode:"admin_delete", key, row, no} : 관리자 주문 삭제 (시트에서 그 행을 지움, 되돌릴 수 없음)
  * - POST {mode:"admin_tg", key, act} : 새 주문 텔레그램 알림 설정 (find / connect / test / off)
  * - POST {mode:"order", action, entries, lines} : 주문 접수 — 재고 · 품절 옵션을 확인한 뒤 구글폼으로 넘김
  *                                   (사이트가 만든 stock.json 기준. 못 읽으면 확인 없이 넘김)
@@ -78,6 +79,7 @@ function handlePost(e) {
   }
   if (body.mode === "admin_list") return adminList();
   if (body.mode === "admin_update") return adminUpdate(body);
+  if (body.mode === "admin_delete") return adminDelete(body);
   if (body.mode === "admin_ping") return json({ ok: true });
   if (body.mode === "admin_stats") return adminStats(body);
   if (body.mode === "admin_tg") return adminTelegram(body);
@@ -617,6 +619,36 @@ function placeOrder(b) {
     if (res.getResponseCode() >= 400) return json({ ok: false, error: "form", code: res.getResponseCode() });
     Utilities.sleep(1500);   // 응답이 시트에 들어갈 때까지 잠깐 기다려, 바로 이어진 주문도 정확히 세도록
     return json({ ok: true, checked: !!site });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// ---------------------------------------------------------------- 관리자 주문 삭제
+//  응답 시트에서 그 주문 행을 지웁니다 (되돌릴 수 없음). 구글폼 자체의 '응답' 목록에는 남아 있으니 필요하면 폼에서 따로 지우세요.
+function adminDelete(b) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var sh = getSheet();
+    if (!sh) return json({ ok: false, error: "no_sheet" });
+    var head = sh.getRange(1, 1, 1, sh.getLastColumn()).getDisplayValues()[0].map(function (h) { return String(h).trim(); });
+    var c = headerMap(head);
+    var no = String(b.no || "").trim();
+    if (!no || c.no < 0) return json({ ok: false, error: "bad_request" });
+
+    // 행 번호와 주문번호가 맞는지 확인 (그 사이 시트가 바뀌었으면 주문번호로 다시 찾기)
+    var rowNo = Number(b.row) || 0;
+    if (!(rowNo >= 2 && rowNo <= sh.getLastRow() && String(sh.getRange(rowNo, c.no + 1).getDisplayValue()).trim() === no)) {
+      rowNo = 0;
+      var nos = sh.getRange(1, c.no + 1, sh.getLastRow(), 1).getDisplayValues();
+      for (var i = nos.length - 1; i >= 1; i--) {
+        if (String(nos[i][0]).trim() === no) { rowNo = i + 1; break; }
+      }
+      if (!rowNo) return json({ ok: false, error: "not_found" });
+    }
+    sh.deleteRow(rowNo);
+    return json({ ok: true });
   } finally {
     lock.releaseLock();
   }

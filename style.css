@@ -673,3 +673,8 @@ html.lb-lock, html.lb-lock body { overflow: hidden; }
 .stk small { color: var(--sub); }
 .stk.low { border-left-color: var(--warn); }
 .stk.out { border-left-color: var(--danger); }
+
+/* 관리자: 주문 삭제 */
+.adm-del { display: block; margin: 12px 0 0 auto; padding: 4px 0; border: 0; background: none; color: var(--danger); font-size: 13px; font-weight: 700; cursor: pointer; }
+.adm-del:hover { text-decoration: underline; }
+.adm-del:disabled { opacity: .5; cursor: default; }
