@@ -1,0 +1,38 @@
+# 사이트 배포 — config.js · products.js · stock.js 를 검사해서 통과할 때만 배포합니다.
+# 값을 잘못 적으면 이 작업이 실패(빨간 X)하고, 기존 사이트는 그대로 유지됩니다.
+# (저장소 Settings → Pages → Source 가 "GitHub Actions" 여야 합니다)
+name: 사이트 배포
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 설정 · 재고 값 검사
+        run: node check-site.mjs
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v4
