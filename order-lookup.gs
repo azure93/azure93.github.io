@@ -23,6 +23,8 @@
  * - POST {mode:"admin_list", key}  : 관리자 주문 목록 (비밀번호 필요)
  * - POST {mode:"admin_update", key, row, no, status, carrier, tracking, memo} : 관리자 상태 저장
  * - POST {mode:"admin_tg", key, act} : 새 주문 텔레그램 알림 설정 (find / connect / test / off)
+ * - POST {mode:"order", action, entries, lines} : 주문 접수 — 재고 · 품절 옵션을 확인한 뒤 구글폼으로 넘김
+ *                                   (사이트가 만든 stock.json 기준. 못 읽으면 확인 없이 넘김)
  *
  * 새 주문 텔레그램 알림
  * - 텔레그램 @BotFather 에서 봇을 만들고 받은 토큰을 ⚙ 프로젝트 설정 → 스크립트 속성 → TELEGRAM_BOT_TOKEN 에 넣기
@@ -67,6 +69,8 @@ function doPost(e) {
 function handlePost(e) {
   var body = {};
   try { body = JSON.parse((e && e.postData && e.postData.contents) || "{}"); } catch (err) { body = {}; }
+
+  if (body.mode === "order") return placeOrder(body);   // 손님 주문 (비밀번호 없음)
 
   if (!checkKey(body.key)) {
     Utilities.sleep(800);   // 비밀번호 대입 시도를 느리게
@@ -514,5 +518,106 @@ function adminTelegram(b) {
     return json({ ok: true, state: chat ? "on" : "off", name: p.getProperty("TG_NAME") || "", error: p.getProperty("TG_ERROR") || "", trigger: safeTrigger() });
   } catch (x) {
     return json({ ok: false, error: "telegram", detail: x.message });
+  }
+}
+
+// ---------------------------------------------------------------- 주문 접수 (재고 · 품절 확인 후 구글폼으로 전달)
+//  사이트를 올릴 때 GitHub Actions 가 stock.js · products.js 를 검사하고 stock.json 을 만듭니다.
+//  그 stock.json 으로 품절 옵션과 남은 수량을 확인하고, 통과한 주문만 구글폼으로 넘깁니다.
+//  stock.json 을 읽지 못하면 확인 없이 넘깁니다 (주문을 놓치지 않도록).
+var SITE_URL = "https://azure93.github.io/";
+var FORM_RE = /^https:\/\/docs\.google\.com\/forms\/d\/e\/[A-Za-z0-9_-]+\/formResponse$/;
+
+function siteData() {
+  try {
+    var r = UrlFetchApp.fetch(SITE_URL + "stock.json?t=" + Date.now(), { muteHttpExceptions: true });
+    if (r.getResponseCode() !== 200) return null;
+    var d = JSON.parse(r.getContentText());
+    return d && Array.isArray(d.products) ? d : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+// 취소가 아닌 주문들의 [시각, [[상품명, 수량], …]]
+function soldList() {
+  var sh = getSheet();
+  var data = sh ? sh.getDataRange().getValues() : [];
+  if (data.length < 2) return [];
+  var head = data[0].map(function (h) { return String(h).trim(); });
+  var cItems = head.indexOf("주문내역"), cStatus = head.indexOf("처리상태");
+  if (cItems < 0) return [];
+  var out = [];
+  for (var r = 1; r < data.length; r++) {
+    var ts = data[r][0];
+    var t = ts instanceof Date ? ts.getTime() : Date.parse(String(ts));
+    if (!t) continue;
+    if (cStatus >= 0 && String(data[r][cStatus] || "").indexOf("취소") !== -1) continue;
+    out.push({ t: t, items: parseItems(String(data[r][cItems] || "")) });
+  }
+  return out;
+}
+
+function sinceMs(s) {
+  var m = String(s || "").match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})$/);
+  return m ? Date.parse(m[1] + "-" + m[2] + "-" + m[3] + "T" + m[4] + ":" + m[5] + ":00+09:00") : 0;
+}
+
+function placeOrder(b) {
+  var lines = Array.isArray(b.lines) ? b.lines : [];
+  var entries = b.entries && typeof b.entries === "object" ? b.entries : {};
+  if (!lines.length || lines.length > 30) return json({ ok: false, error: "bad_request" });
+  var payload = {};
+  Object.keys(entries).forEach(function (k) {
+    if (/^entry\.\d+$/.test(k)) payload[k] = String(entries[k] == null ? "" : entries[k]).slice(0, 3000);
+  });
+  if (!Object.keys(payload).length) return json({ ok: false, error: "bad_request" });
+
+  var site = siteData();
+  var action = (site && site.form && site.form.action) || String(b.action || "");
+  if (!FORM_RE.test(action)) return json({ ok: false, error: "form" });
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    if (site) {
+      var find = function (id) { return site.products.filter(function (x) { return x.id === id; })[0]; };
+      var need = {};
+      for (var i = 0; i < lines.length; i++) {
+        var l = lines[i] || {};
+        var p = find(String(l.pid));
+        var qty = Number(l.qty);
+        if (!p || p.hidden || !(qty >= 1 && qty <= 99 && Math.floor(qty) === qty)) return json({ ok: false, error: "changed" });
+        if (p.soldOut) return json({ ok: false, error: "stock" });
+        var own = (site.stock[p.id] && site.stock[p.id].colors) || {};
+        var sel = l.sel || {};
+        for (var j = 0; j < p.options.length; j++) {
+          var o = p.options[j], label = String(sel[o.name] || "");
+          if (o.choices.indexOf(label) === -1) return json({ ok: false, error: "changed" });
+          var v = own[label] !== undefined ? own[label] : (site.colors || {})[label];
+          if (v === 0) return json({ ok: false, error: "color" });
+        }
+        need[p.id] = (need[p.id] || 0) + qty;
+      }
+      var sold = null;
+      var ids = Object.keys(need);
+      for (var k = 0; k < ids.length; k++) {
+        var st = site.stock[ids[k]];
+        if (!st || typeof st.qty !== "number") continue;   // 수량 제한 없는 상품
+        if (!sold) sold = soldList();
+        var pp = find(ids[k]);
+        var names = [pp.name].concat(pp.oldNames || []), from = sinceMs(st.since), used = 0;
+        sold.forEach(function (s) {
+          if (s.t >= from) s.items.forEach(function (it) { if (names.indexOf(it[0]) !== -1) used += it[1]; });
+        });
+        if (need[ids[k]] > Math.max(0, st.qty - used)) return json({ ok: false, error: "stock" });
+      }
+    }
+    var res = UrlFetchApp.fetch(action, { method: "post", payload: payload, muteHttpExceptions: true, followRedirects: true });
+    if (res.getResponseCode() >= 400) return json({ ok: false, error: "form", code: res.getResponseCode() });
+    Utilities.sleep(1500);   // 응답이 시트에 들어갈 때까지 잠깐 기다려, 바로 이어진 주문도 정확히 세도록
+    return json({ ok: true, checked: !!site });
+  } finally {
+    lock.releaseLock();
   }
 }

@@ -665,3 +665,11 @@ html.lb-lock, html.lb-lock body { overflow: hidden; }
 /* 관리자 로그인 유지 체크박스 */
 .admin-remember { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 14px; font-weight: 600; cursor: pointer; }
 .admin-remember input { width: 18px; height: 18px; accent-color: var(--accent); }
+
+/* 관리자: 남은 수량 · 품절 옵션 */
+.stk-list { display: grid; gap: 8px; margin: 0 0 18px; }
+.stk-list:empty { display: none; }
+.stk { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; padding: 12px 16px; border: 1px solid var(--line); border-left: 5px solid var(--ok); border-radius: 12px; background: var(--surface); }
+.stk small { color: var(--sub); }
+.stk.low { border-left-color: var(--warn); }
+.stk.out { border-left-color: var(--danger); }

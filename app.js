@@ -86,6 +86,12 @@
   const STOCK = window.STOCK || {};
   const STOCK_MSG = window.STOCK_MESSAGE || "현재 재고가 없습니다.\n빠른 시일 내에 재고를 확인하겠습니다.";
   const STOCK_URL = CFG.stockUrl || CFG.lookupUrl || "";
+  // 옵션(색상) 재고 (stock.js 의 COLORS): 0 이면 그 선택지를 품절로. 상품별 colors 가 공통 COLORS 보다 우선
+  const COLORS = window.COLORS || {};
+  PRODUCTS.forEach((p) => (p.options || []).forEach((o) => (o.choices || []).forEach((c) => {
+    const own = STOCK[p.id] && STOCK[p.id].colors ? STOCK[p.id].colors[c.label] : undefined;
+    if ((own !== undefined ? own : COLORS[c.label]) === 0) c.soldOut = true;
+  })));
   let serverOrders = null;   // 시트에서 받은 주문 [{t, items:[[상품명, 수량]]}]
   let serverAt = 0;          // 시트 값을 받은 시각 (이후 이 브라우저 주문은 따로 더함)
 
@@ -125,7 +131,10 @@
     return Math.max(0, st.qty - sold);
   }
 
-  const isSoldOut = (p) => !!p.soldOut || stockLeft(p.id) <= 0;
+  const isSoldOut = (p) => !!p.soldOut || stockLeft(p.id) <= 0 ||
+    (p.options || []).some((o) => o.choices.length > 0 && o.choices.every((c) => c.soldOut));   // 한 옵션의 선택지가 모두 품절
+  // 장바구니에 담긴 옵션이 그 사이 품절됐는지
+  const selSoldOut = (l) => (l.p.options || []).some((o) => { const c = o.choices.find((x) => x.label === l.c.sel[o.name]); return !!(c && c.soldOut); });
 
   // 시트에서 판매 수량 받기 (lookupUrl 이 있을 때만)
   async function fetchStock() {
@@ -150,7 +159,7 @@
     const need = {};
     lines.forEach((l) => { need[l.p.id] = (need[l.p.id] || 0) + l.c.qty; });
     return Object.keys(need)
-      .map((pid) => ({ p: findProduct(pid), need: need[pid], left: findProduct(pid).soldOut ? 0 : stockLeft(pid) }))
+      .map((pid) => ({ p: findProduct(pid), need: need[pid], left: isSoldOut(findProduct(pid)) || lines.some((l) => l.p.id === pid && selSoldOut(l)) ? 0 : stockLeft(pid) }))
       .filter((x) => x.need > x.left);
   }
 
@@ -837,8 +846,29 @@
         put("request", v.request);
         put("items", items);
         put("total", won(t.total));
+        // 1) Apps Script 가 재고 · 품절 옵션을 한 번 더 확인한 뒤 구글폼으로 넘김
+        // 2) Apps Script 가 아직 예전 버전이면(order 를 모름) 예전처럼 구글폼으로 바로 보냄
+        let sent = false;
+        if (CFG.lookupUrl) {
+          const r = await fetch(CFG.lookupUrl, { method: "POST", body: JSON.stringify({
+            mode: "order", action: F.action, entries: Object.fromEntries(body.entries()),
+            lines: lines.map((l) => ({ pid: l.p.id, sel: l.c.sel, qty: l.c.qty }))
+          }) }).then((x) => x.json());
+          if (r && r.ok) {
+            sent = true;
+          } else if (r && (r.error === "stock" || r.error === "color" || r.error === "changed")) {
+            await fetchStock();
+            btn.disabled = false;
+            btn.textContent = "주문서 제출하기";
+            toast(r.error === "color" ? "고르신 옵션이 그 사이 품절됐어요. 장바구니를 확인해주세요." : "그 사이 재고가 바뀌었어요. 장바구니를 확인해주세요.");
+            location.hash = "#/cart";
+            return;
+          } else if (!r || (r.error !== "auth" && r.error !== "bad_request")) {
+            throw new Error((r && r.error) || "order");
+          }
+        }
         // 구글폼은 CORS 응답을 주지 않으므로 no-cors 로 보냄 (결과는 읽을 수 없음)
-        await fetch(F.action, { method: "POST", mode: "no-cors", body });
+        if (!sent) await fetch(F.action, { method: "POST", mode: "no-cors", body });
       }
       store.set(LAST_KEY, order);
       const list = store.get(ORDERS_KEY, []);
@@ -1090,7 +1120,7 @@
         <button type="button" class="chip${tab === "stats" ? " on" : ""}" data-tab="stats">방문 · 다운로드 통계</button>
         <button type="button" class="chip${tab === "alarm" ? " on" : ""}" data-tab="alarm">알림</button>
       </div>
-      ${tab === "orders" ? `<div class="admin-tools">
+      ${tab === "orders" ? `<div id="adminStock" class="stk-list"></div><div class="admin-tools">
         <div class="admin-tabs" id="adminTabs"></div>
         <input id="adminSearch" placeholder="이름 · 연락처 · 주문번호 검색" value="${esc(admin.q)}">
       </div>
@@ -1120,15 +1150,32 @@
         return;
       }
       admin.orders = d.orders || [];
+      await fetchStock();   // 남은 수량 계산용
       drawAdmin();
     } catch (e) {
       if (box) box.innerHTML = '<div class="notice">연결에 실패했어요. 잠시 후 새로고침해주세요.</div>';
     }
   }
 
+  // 관리자 화면 위쪽: 남은 수량 · 품절 옵션 (손님 화면에는 품절 여부만 보임)
+  function adminStockHtml() {
+    return PRODUCTS.map((p) => {
+      const st = STOCK[p.id];
+      const out = (p.options || []).flatMap((o) => o.choices.filter((c) => c.soldOut).map((c) => c.label));
+      if (!st && !out.length && !p.soldOut) return "";
+      const left = p.soldOut ? 0 : stockLeft(p.id);
+      const lim = left !== Infinity;
+      return `<div class="stk${left === 0 ? " out" : lim && left <= 3 ? " low" : ""}"><b>${esc(p.name)}</b>
+        <span>${!lim ? "수량 제한 없음" : left === 0 ? "품절" : `남은 수량 <b>${left}</b>개`}${lim && st && typeof st.qty === "number" ? ` <small>(${esc(st.since)} 기준 ${st.qty}개)</small>` : ""}</span>
+        ${out.length ? `<span>품절 옵션: ${esc(out.join(", "))}</span>` : ""}</div>`;
+    }).join("");
+  }
+
   function drawAdmin() {
     const tabs = $("#adminTabs"), box = $("#adminList");
     if (!tabs || !box) return;
+    const sb = $("#adminStock");
+    if (sb) sb.innerHTML = adminStockHtml();
     const count = (s) => admin.orders.filter((o) => s === "all" || o.status === s).length;
     tabs.innerHTML = ["all"].concat(ADMIN_STATUSES).map((s) =>
       `<button type="button" class="chip${admin.filter === s ? " on" : ""}" data-f="${esc(s)}">${s === "all" ? "전체" : esc(s)} <b>${count(s)}</b></button>`).join("");
