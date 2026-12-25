@@ -1088,21 +1088,24 @@
       <div class="admin-switch">
         <button type="button" class="chip${tab === "orders" ? " on" : ""}" data-tab="orders">주문 관리</button>
         <button type="button" class="chip${tab === "stats" ? " on" : ""}" data-tab="stats">방문 · 다운로드 통계</button>
+        <button type="button" class="chip${tab === "alarm" ? " on" : ""}" data-tab="alarm">알림</button>
       </div>
       ${tab === "orders" ? `<div class="admin-tools">
         <div class="admin-tabs" id="adminTabs"></div>
         <input id="adminSearch" placeholder="이름 · 연락처 · 주문번호 검색" value="${esc(admin.q)}">
       </div>
-      <div id="adminList"><p class="muted">불러오는 중...</p></div>` : '<div id="adminStats"><p class="muted">불러오는 중...</p></div>'}
+      <div id="adminList"><p class="muted">불러오는 중...</p></div>` : tab === "stats" ? '<div id="adminStats"><p class="muted">불러오는 중...</p></div>' : '<div id="adminAlarm"><p class="muted">불러오는 중...</p></div>'}
     </div>`;
     $all("[data-tab]").forEach((b) => b.addEventListener("click", () => { admin.tab = b.dataset.tab; renderAdmin(); }));
     $("#adminLogout").addEventListener("click", () => { setAdminKey(""); admin.orders = []; renderAdmin(); });
-    $("#adminReload").addEventListener("click", () => (tab === "orders" ? loadAdmin() : loadStats()));
+    $("#adminReload").addEventListener("click", () => (tab === "orders" ? loadAdmin() : tab === "stats" ? loadStats() : loadAlarm()));
     if (tab === "orders") {
       $("#adminSearch").addEventListener("input", (e) => { admin.q = e.target.value.trim(); drawAdmin(); });
       loadAdmin();
-    } else {
+    } else if (tab === "stats") {
       loadStats();
+    } else {
+      loadAlarm();
     }
   }
 
@@ -1351,6 +1354,47 @@
     if (s[0] === "guide" && s[1]) { const g = (typeof findGuide === "function" ? findGuide(s[1]) : GUIDES.find((x) => x.id === s[1])); return "설명서 · " + (g ? g.title : s[1]); }
     return names[s[0]] || "/" + s.join("/");
   }
+  // ---------- 새 주문 텔레그램 알림 (order-lookup.gs 의 admin_tg) ----------
+  async function loadAlarm(req) {
+    const box = $("#adminAlarm");
+    if (!box) return;
+    if (!req) box.innerHTML = '<p class="muted">불러오는 중...</p>';
+    let d;
+    try { d = await adminCall(Object.assign({ mode: "admin_tg" }, req || {})); }
+    catch (e) { box.innerHTML = '<div class="notice">연결에 실패했어요. 잠시 후 새로고침해주세요.</div>'; return; }
+    if (!$("#adminAlarm")) return;
+    if (!d.ok) {
+      if (d.error === "auth") { setAdminKey(""); toast("다시 로그인해주세요"); renderAdmin(); return; }
+      if (d.error === "bad_request") {
+        box.innerHTML = '<div class="notice warn">Apps Script 가 아직 알림 기능이 없는 예전 버전이에요. 새 order-lookup.gs 를 붙여넣고 새 버전으로 배포해주세요.</div>';
+        return;
+      }
+      toast(d.detail ? "텔레그램 오류: " + d.detail : "처리하지 못했어요");
+      if (!req) box.innerHTML = `<div class="notice warn">${esc(d.detail || d.error || "오류")}</div>`;
+      return;
+    }
+    if (req && req.act === "find") {
+      const list = d.chats || [];
+      const el = $("#tgChats");
+      if (el) el.innerHTML = list.length
+        ? list.map((c) => `<button type="button" class="btn ghost block mt8" data-chat="${esc(c.id)}" data-name="${esc(c.name)}">${esc(c.name)} 에게 알림 보내기</button>`).join("")
+        : '<p class="muted small">찾은 대화방이 없어요. 텔레그램에서 봇에게 아무 말이나 보낸 뒤 다시 눌러주세요.</p>';
+      $all("[data-chat]", box).forEach((b) => b.addEventListener("click", () => loadAlarm({ act: "connect", chat: b.dataset.chat, name: b.dataset.name })));
+      return;
+    }
+    if (req && req.act === "test") toast("시험 메시지를 보냈어요");
+    if (req && req.act === "connect") toast("알림이 연결됐어요");
+    const trig = d.trigger ? "" : '<div class="notice warn">주문 접수 트리거가 아직 없어요. Apps Script 편집기에서 <b>setupOrderAlert</b> 함수를 한 번 실행해주세요.</div>';
+    box.innerHTML = '<div class="box"><div class="box-title">새 주문 텔레그램 알림</div>' + (d.state === "no_token"
+      ? '<p>봇 토큰이 아직 없어요. Apps Script 의 ⚙ 프로젝트 설정 → 스크립트 속성에 <b>TELEGRAM_BOT_TOKEN</b> 을 넣어주세요.</p>' + trig
+      : d.state === "on"
+        ? `<p><b>${esc(d.name || "대화방")}</b>(으)로 새 주문 알림을 보내고 있어요.</p>${trig}${d.error ? `<div class="notice warn">최근 알림을 보내지 못했어요: ${esc(d.error)}</div>` : ""}
+           <div class="btn-row"><button type="button" class="btn ghost" data-tg="off">알림 끄기</button><button type="button" class="btn" data-tg="test">시험 메시지 보내기</button></div>`
+        : `<p>텔레그램에서 만든 봇에게 아무 말이나 보낸 뒤 아래 버튼을 누르세요.</p>${trig}<button type="button" class="btn block" data-tg="find">대화방 찾기</button><div id="tgChats" class="mt16"></div>`)
+      + '<p class="muted small mt16">알림에는 연락처와 주소가 들어가지 않아요 (이름은 가려서 표시).</p></div>';
+    $all("[data-tg]", box).forEach((b) => b.addEventListener("click", () => loadAlarm({ act: b.dataset.tg })));
+  }
+
   async function loadStats() {
     const box = $("#adminStats");
     if (!box) return;

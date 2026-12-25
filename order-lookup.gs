@@ -22,6 +22,12 @@
  * - GET  ?mode=stock               : 재고 차감용 (주문 시각과 상품명·수량만, 개인정보 없음 / '취소' 주문 제외)
  * - POST {mode:"admin_list", key}  : 관리자 주문 목록 (비밀번호 필요)
  * - POST {mode:"admin_update", key, row, no, status, carrier, tracking, memo} : 관리자 상태 저장
+ * - POST {mode:"admin_tg", key, act} : 새 주문 텔레그램 알림 설정 (find / connect / test / off)
+ *
+ * 새 주문 텔레그램 알림
+ * - 텔레그램 @BotFather 에서 봇을 만들고 받은 토큰을 ⚙ 프로젝트 설정 → 스크립트 속성 → TELEGRAM_BOT_TOKEN 에 넣기
+ * - 편집기 위쪽 함수 목록에서 setupOrderAlert 를 골라 ▶ 실행 (권한 허용 + 주문 접수 트리거 만들기, 한 번만)
+ * - 봇에게 아무 말이나 보낸 뒤, 관리자 화면 → 알림 → 대화방 찾기 에서 받을 대화방 고르기
  *
  * 처리상태 값: 주문 접수(빈칸) → 주문확인 → 입금확인 → 택배발송 / 주문 취소
  */
@@ -70,6 +76,7 @@ function handlePost(e) {
   if (body.mode === "admin_update") return adminUpdate(body);
   if (body.mode === "admin_ping") return json({ ok: true });
   if (body.mode === "admin_stats") return adminStats(body);
+  if (body.mode === "admin_tg") return adminTelegram(body);
   return json({ ok: false, error: "bad_request" });
 }
 
@@ -411,4 +418,101 @@ function adminStats(b) {
     devices: devices,
     downloads: Object.keys(dlAll).map(function (k) { return [k, dl30[k] || 0, dlAll[k]]; }).sort(function (a, b) { return b[2] - a[2]; })
   });
+}
+
+// ---------------------------------------------------------------- 새 주문 텔레그램 알림
+//  봇 토큰: ⚙ 프로젝트 설정 → 스크립트 속성 TELEGRAM_BOT_TOKEN (GitHub 에는 올리지 마세요)
+//  받을 대화방: 관리자 화면 → 알림 → 대화방 찾기 (스크립트 속성 TG_CHAT 에 저장됨)
+//  알림에는 연락처 · 주소를 넣지 않음 (이름은 가림). 알림이 실패해도 주문 접수에는 영향 없음
+var TELEGRAM_BOT_TOKEN = "";   // 스크립트 속성 대신 여기에 넣어도 됨 (GitHub 에는 비워 두세요)
+
+function props() { return PropertiesService.getScriptProperties(); }
+function botToken() { return String(props().getProperty("TELEGRAM_BOT_TOKEN") || TELEGRAM_BOT_TOKEN || "").trim(); }
+
+function telegram(method, body) {
+  var r = UrlFetchApp.fetch("https://api.telegram.org/bot" + botToken() + "/" + method, {
+    method: "post", contentType: "application/json", payload: JSON.stringify(body), muteHttpExceptions: true
+  });
+  var d = {};
+  try { d = JSON.parse(r.getContentText()); } catch (e) { d = {}; }
+  if (!d.ok) throw new Error(String(d.description || r.getResponseCode()).slice(0, 150));
+  return d.result;
+}
+
+function hasOrderTrigger() {
+  return ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === "onOrderSubmit"; });
+}
+function safeTrigger() { try { return hasOrderTrigger(); } catch (e) { return false; } }
+
+// 편집기에서 한 번 실행: 권한 허용 + 폼 제출(주문 접수) 트리거 만들기
+function setupOrderAlert() {
+  if (!hasOrderTrigger()) ScriptApp.newTrigger("onOrderSubmit").forSpreadsheet(getSS()).onFormSubmit().create();
+  UrlFetchApp.fetch("https://api.telegram.org", { muteHttpExceptions: true });   // 외부 요청 권한 확인용
+  Logger.log("주문 알림 트리거: " + (hasOrderTrigger() ? "있음" : "없음") + " / 봇 토큰: " + (botToken() ? "있음" : "없음 (스크립트 속성 TELEGRAM_BOT_TOKEN)"));
+}
+
+// 구글폼 응답이 시트에 들어올 때 실행 (setupOrderAlert 가 만든 트리거)
+function onOrderSubmit(e) {
+  try {
+    if (!botToken()) return;
+    var chat = props().getProperty("TG_CHAT");
+    if (!chat) return;
+    var v = (e && e.namedValues) || {};
+    if (!v["주문번호"] && e && e.range) {   // 질문 제목이 달라 namedValues 로 못 찾으면 시트 1행 제목으로
+      var sh = e.range.getSheet();
+      var head = sh.getRange(1, 1, 1, sh.getLastColumn()).getDisplayValues()[0];
+      var row = sh.getRange(e.range.getRow(), 1, 1, sh.getLastColumn()).getDisplayValues()[0];
+      v = {};
+      head.forEach(function (h, i) { v[String(h).trim()] = [row[i]]; });
+    }
+    var g = function (k) { return String((v[k] && v[k][0]) || "").trim(); };
+    var lines = ["🛒 EV 공작소 새 주문"];
+    if (g("주문번호")) lines.push("주문번호: " + g("주문번호"));
+    if (g("이름")) lines.push("주문자: " + mask(g("이름")));
+    if (g("주문내역")) lines.push("", g("주문내역"));
+    if (g("총 결제금액")) lines.push("", "총 결제금액: " + g("총 결제금액"));
+    if (g("요청사항")) lines.push("요청사항 있음");
+    lines.push("", "관리자 화면: https://azure93.github.io/#/admin");
+    var err = "";
+    try {
+      telegram("sendMessage", { chat_id: chat, text: lines.join("\n").slice(0, 4000), disable_web_page_preview: true });
+    } catch (x) {
+      err = Utilities.formatDate(new Date(), "Asia/Seoul", "MM-dd HH:mm") + " " + x.message;
+    }
+    props().setProperty("TG_ERROR", err);
+  } catch (x2) {
+    console.error("telegram " + x2);
+  }
+}
+
+function adminTelegram(b) {
+  if (!botToken()) return json({ ok: true, state: "no_token", trigger: safeTrigger() });
+  try {
+    if (b.act === "find") {   // 봇에게 말을 건 대화방 찾기
+      var seen = {}, order = [];
+      telegram("getUpdates", { limit: 100, timeout: 0 }).forEach(function (u) {
+        var m = u.message || u.my_chat_member || u.channel_post;
+        var c = m && m.chat;
+        if (!c) return;
+        if (!seen[c.id]) order.push(c.id);
+        seen[c.id] = { id: String(c.id), name: c.title || [c.first_name, c.last_name].filter(Boolean).join(" ") || c.username || String(c.id) };
+      });
+      return json({ ok: true, chats: order.reverse().map(function (k) { return seen[k]; }) });
+    }
+    var p = props();
+    if (b.act === "connect") {
+      if (!/^-?\d{3,20}$/.test(String(b.chat))) return json({ ok: false, error: "bad_chat" });
+      telegram("sendMessage", { chat_id: String(b.chat), text: "✅ EV 공작소 주문 알림이 연결됐어요. 새 주문이 들어오면 여기로 알려드릴게요." });
+      p.setProperties({ TG_CHAT: String(b.chat), TG_NAME: String(b.name || "").slice(0, 60), TG_ERROR: "" });
+    } else if (b.act === "test") {
+      telegram("sendMessage", { chat_id: p.getProperty("TG_CHAT"), text: "🔔 EV 공작소 알림 시험입니다." });
+      p.setProperty("TG_ERROR", "");
+    } else if (b.act === "off") {
+      p.deleteProperty("TG_CHAT");
+    }
+    var chat = p.getProperty("TG_CHAT");
+    return json({ ok: true, state: chat ? "on" : "off", name: p.getProperty("TG_NAME") || "", error: p.getProperty("TG_ERROR") || "", trigger: safeTrigger() });
+  } catch (x) {
+    return json({ ok: false, error: "telegram", detail: x.message });
+  }
 }
