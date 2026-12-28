@@ -423,6 +423,7 @@
             ? '<button class="btn block" disabled>품절</button>'
             : '<div class="btn-row"><button type="button" class="btn ghost" id="addCart">장바구니 담기</button><button type="button" class="btn" id="buyNow">바로 구매</button></div>'}
           ${disclaimerLine()}
+          <a class="ask-link" href="#/contact/${encodeURIComponent(p.id)}">💬 이 상품 문의하기</a>
         </div>
       </div>
       ${videos.length ? `<section class="more"><h2>동영상</h2><div class="videos">${videos.join("")}</div></section>` : ""}
@@ -912,6 +913,122 @@
     $("#copyAcct").addEventListener("click", () => copyText(b.number || ""));
   }
 
+  // ---------- 화면: 의견 · 문의 (#/contact, #/contact/상품id) ----------
+  //  order-lookup.gs 의 mode "contact" 로 보내 '의견문의' 시트에 쌓고, 텔레그램 알림이 켜져 있으면 함께 알림
+  const CONTACT_TYPES = ["제품 문의", "주문 · 배송", "불량 · A/S", "의견 · 제안"];
+  const CONTACT_LAST = "shop_contact_last_v1";
+
+  function renderContact(pid) {
+    const pre = findProduct(pid);
+    let type = pre ? "제품 문의" : CONTACT_TYPES[0];
+    if (!CFG.lookupUrl) {
+      app.innerHTML = `<div class="wrap narrow"><h1>의견 · 문의</h1><div class="notice">문의 접수 기능이 아직 준비되지 않았어요. 판매자에게 직접 연락해주세요.</div></div>`;
+      return;
+    }
+    app.innerHTML = `<div class="wrap narrow">
+      <h1>의견 · 문의</h1>
+      <p class="muted">제품 · 주문 · 설치에 대한 질문이나 바라는 점을 남겨 주세요. 남겨 주신 연락처로 답변드립니다.</p>
+      <form id="contactForm" novalidate>
+        <div class="field">
+          <label>종류<span class="req">*</span></label>
+          <div class="ct-types" id="ctTypes">${CONTACT_TYPES.map((t) => `<button type="button" class="chip${t === type ? " on" : ""}" data-type="${esc(t)}">${esc(t)}</button>`).join("")}</div>
+        </div>
+        <div class="field">
+          <label for="f_product">관련 상품</label>
+          <select id="f_product" name="product">
+            <option value="">선택 안 함</option>
+            ${PRODUCTS.map((p) => `<option value="${esc(p.name)}"${pre && pre.id === p.id ? " selected" : ""}>${esc(p.name)}</option>`).join("")}
+            <option value="기타">기타 (설명서 · 앱 등)</option>
+          </select>
+        </div>
+        <div class="field" id="ctOrderField" hidden>
+          <label for="f_orderNo">주문번호</label>
+          <input id="f_orderNo" name="orderNo" type="text" placeholder="예) 261228-10473215 (모르면 비워 두세요)" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="f_message">내용<span class="req">*</span></label>
+          <textarea id="f_message" name="message" rows="7" maxlength="2000" placeholder="궁금한 점이나 의견을 자세히 적어 주세요."></textarea>
+          <div class="ct-count"><span id="ctCount">0</span> / 2000</div>
+          <div class="err">내용을 5자 이상 입력해주세요</div>
+        </div>
+        ${field("name", "이름 (선택)", "text", "홍길동", false, "", "name")}
+        <div class="field">
+          <label for="f_contact">답변 받을 연락처 (선택)</label>
+          <input id="f_contact" name="contact" type="text" placeholder="휴대폰 번호 또는 이메일" autocomplete="off">
+          <div class="err">휴대폰 번호(010-1234-5678)나 이메일 주소를 정확히 입력해주세요</div>
+        </div>
+        <div class="hp-field" aria-hidden="true"><label>홈페이지 <input name="homepage" type="text" tabindex="-1" autocomplete="off"></label></div>
+        <div class="consent" id="ctConsent" hidden>
+          <div class="consent-text">답변을 위해 이름과 연락처를 받습니다. 답변 외의 목적으로 쓰지 않으며, 처리가 끝나면 1년 안에 지웁니다.</div>
+          <label class="check"><input type="checkbox" id="f_ctconsent"> 개인정보 수집 · 이용에 동의합니다 <span class="req">*</span></label>
+          <div class="err">연락처를 남기려면 동의가 필요합니다</div>
+        </div>
+        <div class="notice" id="ctNoReply">연락처를 비워 두면 따로 답변드릴 수 없어요. 의견은 그대로 잘 전달됩니다.</div>
+        <button type="submit" class="btn block" id="ctSubmit">보내기</button>
+      </form>
+      <div id="ctDone"></div>
+    </div>`;
+
+    const form = $("#contactForm");
+    const sync = () => {
+      const c = form.elements.contact.value.trim();
+      $("#ctConsent").hidden = !c;
+      $("#ctNoReply").hidden = !!c;
+      $("#ctOrderField").hidden = !(type === "주문 · 배송" || type === "불량 · A/S");
+    };
+    $all("[data-type]", form).forEach((b) => b.addEventListener("click", () => {
+      type = b.dataset.type;
+      $all("[data-type]", form).forEach((x) => x.classList.toggle("on", x === b));
+      sync();
+    }));
+    form.elements.contact.addEventListener("input", sync);
+    form.elements.message.addEventListener("input", () => { $("#ctCount").textContent = form.elements.message.value.length; });
+    sync();
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const v = (k) => (form.elements[k] ? form.elements[k].value.trim() : "");
+      const msg = v("message"), contact = v("contact");
+      let first = null;
+      const mark = (el, bad) => { el.closest(".field, .consent").classList.toggle("invalid", bad); if (bad && !first) first = el; };
+      mark(form.elements.message, msg.length < 5);
+      const okContact = !contact || /^01[016789]\d{7,8}$/.test(digits(contact)) && !/[^\d\s-]/.test(contact) || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact);
+      mark(form.elements.contact, !okContact);
+      if (contact) mark($("#f_ctconsent"), !$("#f_ctconsent").checked);
+      if (first) { first.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+
+      const last = Number(store.get(CONTACT_LAST, 0));
+      if (Date.now() - last < 30000) { toast("방금 보냈어요. 잠시 후 다시 보내주세요"); return; }
+
+      const btn = $("#ctSubmit");
+      btn.disabled = true; btn.textContent = "보내는 중...";
+      const fail = (m) => { btn.disabled = false; btn.textContent = "보내기"; toast(m); };
+      try {
+        const r = await fetch(CFG.lookupUrl, { method: "POST", body: JSON.stringify({
+          mode: "contact", type, product: v("product"), orderNo: $("#ctOrderField").hidden ? "" : v("orderNo"),
+          message: msg, name: v("name"), contact: /@/.test(contact) ? contact : (contact ? formatPhone(contact) : ""),
+          homepage: v("homepage")
+        }) });
+        const d = await r.json();
+        if (!d.ok) {
+          fail(d.error === "rate" ? "지금은 문의가 많아요. 잠시 후 다시 보내주세요" : d.error === "bad_request" || d.error === "auth" ? "문의 접수 기능을 준비하고 있어요. 잠시 후 다시 시도해주세요" : "보내지 못했어요 (" + (d.error || "오류") + ")");
+          return;
+        }
+        store.set(CONTACT_LAST, Date.now());
+        form.remove();
+        $("#ctDone").innerHTML = `<div class="done"><div class="check">✓</div><h2>잘 받았어요</h2>
+            <p class="muted">${contact ? "남겨 주신 연락처로 답변드릴게요." : "소중한 의견 고맙습니다."}</p></div>
+          <div class="box">${row("접수번호", `<b>${esc(d.no || "")}</b>`)}${row("종류", esc(type))}</div>
+          <a class="btn block" href="#/">홈으로</a>
+          <button type="button" class="btn ghost block mt8" id="ctAgain">다른 문의 남기기</button>`;
+        $("#ctAgain").addEventListener("click", () => renderContact(pid));
+        window.scrollTo(0, 0);
+      } catch (err) {
+        fail("연결에 실패했어요. 잠시 후 다시 시도해주세요");
+      }
+    });
+  }
+
   // ---------- 화면: 주문내역 / 조회 ----------
   function renderOrders() {
     const list = store.get(ORDERS_KEY, []);
@@ -926,6 +1043,7 @@
           <button class="btn" type="submit">조회</button>
         </form>
         <div id="lookupResult"></div>
+        <p class="muted small mt16">주문 · 배송에 대해 궁금한 점은 <a href="#/contact">의견 · 문의</a>로 남겨 주세요.</p>
       </div>` : '<div class="notice">주문 진행상태 조회(주문확인 · 입금확인 · 택배발송)는 준비 중입니다. 궁금한 점은 판매자에게 문의해주세요.</div>'}
       <div class="box-title mt24">이 기기에서 주문한 내역</div>
       ${list.length ? list.map((o) => `
@@ -1104,7 +1222,7 @@
         const btn = e.target.querySelector("button"); btn.disabled = true; btn.textContent = "확인 중...";
         try {
           const d = await adminCall({ mode: "admin_ping" });
-          if (!d.ok) { setAdminKey(""); toast("비밀번호가 맞지 않아요"); btn.disabled = false; btn.textContent = "로그인"; return; }
+          if (!d.ok) { setAdminKey(""); toast(d.error === "locked" ? "비밀번호를 여러 번 틀려 15분 동안 잠겼어요" : "비밀번호가 맞지 않아요"); btn.disabled = false; btn.textContent = "로그인"; return; }
           renderAdmin();
         } catch (err) { setAdminKey(""); toast("연결에 실패했어요"); btn.disabled = false; btn.textContent = "로그인"; }
       });
@@ -1118,22 +1236,25 @@
       <div class="admin-switch">
         <button type="button" class="chip${tab === "orders" ? " on" : ""}" data-tab="orders">주문 관리</button>
         <button type="button" class="chip${tab === "stats" ? " on" : ""}" data-tab="stats">방문 · 다운로드 통계</button>
+        <button type="button" class="chip${tab === "contact" ? " on" : ""}" data-tab="contact">의견 · 문의</button>
         <button type="button" class="chip${tab === "alarm" ? " on" : ""}" data-tab="alarm">알림</button>
       </div>
       ${tab === "orders" ? `<div id="adminStock" class="stk-list"></div><div class="admin-tools">
         <div class="admin-tabs" id="adminTabs"></div>
         <input id="adminSearch" placeholder="이름 · 연락처 · 주문번호 검색" value="${esc(admin.q)}">
       </div>
-      <div id="adminList"><p class="muted">불러오는 중...</p></div>` : tab === "stats" ? '<div id="adminStats"><p class="muted">불러오는 중...</p></div>' : '<div id="adminAlarm"><p class="muted">불러오는 중...</p></div>'}
+      <div id="adminList"><p class="muted">불러오는 중...</p></div>` : tab === "stats" ? '<div id="adminStats"><p class="muted">불러오는 중...</p></div>' : tab === "contact" ? '<div class="admin-tools"><div class="admin-tabs" id="ctTabs"></div></div><div id="adminContact"><p class="muted">불러오는 중...</p></div>' : '<div id="adminAlarm"><p class="muted">불러오는 중...</p></div>'}
     </div>`;
     $all("[data-tab]").forEach((b) => b.addEventListener("click", () => { admin.tab = b.dataset.tab; renderAdmin(); }));
     $("#adminLogout").addEventListener("click", () => { setAdminKey(""); admin.orders = []; renderAdmin(); });
-    $("#adminReload").addEventListener("click", () => (tab === "orders" ? loadAdmin() : tab === "stats" ? loadStats() : loadAlarm()));
+    $("#adminReload").addEventListener("click", () => (tab === "orders" ? loadAdmin() : tab === "stats" ? loadStats() : tab === "contact" ? loadContacts() : loadAlarm()));
     if (tab === "orders") {
       $("#adminSearch").addEventListener("input", (e) => { admin.q = e.target.value.trim(); drawAdmin(); });
       loadAdmin();
     } else if (tab === "stats") {
       loadStats();
+    } else if (tab === "contact") {
+      loadContacts();
     } else {
       loadAlarm();
     }
@@ -1253,6 +1374,100 @@
           toast(d.error === "bad_request" ? "Apps Script 를 새 버전으로 배포해야 삭제할 수 있어요" : d.error === "not_found" ? "시트에서 이 주문을 찾지 못했어요. 새로고침해주세요" : "삭제 실패: " + (d.error || "오류"));
         } catch (e) { toast("삭제 실패: 연결 오류"); }
         drawAdmin();
+      });
+    });
+  }
+
+  // ---------- 관리자: 의견 · 문의 (order-lookup.gs 의 admin_contacts / admin_contact_update / admin_contact_delete) ----------
+  const CT_STATUSES = ["새 문의", "확인 중", "답변 완료"];
+  const actState = { list: [], filter: "all" };
+
+  async function loadContacts() {
+    const box = $("#adminContact");
+    if (!box) return;
+    box.innerHTML = '<p class="muted">불러오는 중...</p>';
+    try {
+      const d = await adminCall({ mode: "admin_contacts" });
+      if (!$("#adminContact")) return;
+      if (!d.ok) {
+        if (d.error === "auth") { setAdminKey(""); toast("다시 로그인해주세요"); renderAdmin(); return; }
+        box.innerHTML = d.error === "bad_request"
+          ? '<div class="notice warn">Apps Script 가 의견 · 문의 기능이 없는 예전 버전이에요. 새 order-lookup.gs 를 붙여넣고 새 버전으로 배포해주세요.</div>'
+          : `<div class="notice">불러오지 못했어요 (${esc(d.error || "오류")}).</div>`;
+        return;
+      }
+      actState.list = d.items || [];
+      drawContacts();
+    } catch (e) {
+      box.innerHTML = '<div class="notice">연결에 실패했어요. 잠시 후 새로고침해주세요.</div>';
+    }
+  }
+
+  function drawContacts() {
+    const tabs = $("#ctTabs"), box = $("#adminContact");
+    if (!tabs || !box) return;
+    const all = actState.list;
+    const count = (s) => all.filter((x) => s === "all" || x.status === s).length;
+    tabs.innerHTML = ["all"].concat(CT_STATUSES).map((s) =>
+      `<button type="button" class="chip${actState.filter === s ? " on" : ""}" data-cf="${esc(s)}">${s === "all" ? "전체" : esc(s)} <b>${count(s)}</b></button>`).join("");
+    $all("[data-cf]", tabs).forEach((b) => b.addEventListener("click", () => { actState.filter = b.dataset.cf; drawContacts(); }));
+    const list = all.filter((x) => actState.filter === "all" || x.status === actState.filter);
+    if (!list.length) { box.innerHTML = '<p class="muted">해당하는 문의가 없어요.</p>'; return; }
+
+    box.innerHTML = list.map((x) => {
+      const i = all.indexOf(x);
+      const si = CT_STATUSES.indexOf(x.status);
+      const c = x.contact || "";
+      const link = /@/.test(c) ? `<a href="mailto:${esc(c)}">${esc(c)}</a>` : c ? `<a href="tel:${esc(digits(c))}">${esc(c)}</a> · <a href="sms:${esc(digits(c))}">문자</a>` : '<span class="muted">없음 (답변 불가)</span>';
+      return `<div class="box adm-ct s${si < 0 ? 0 : si}" data-i="${i}">
+        <div class="adm-top"><b>${esc(x.type)}</b><span class="muted small">${esc(x.date)} · ${esc(x.no)}</span><span class="adm-st">${esc(x.status)}</span></div>
+        ${x.product ? row("관련 상품", esc(x.product)) : ""}
+        ${x.orderNo ? row("주문번호", esc(x.orderNo)) : ""}
+        ${row("이름", esc(x.name || "-"))}
+        ${row("연락처", link)}
+        <div class="ct-msg">${esc(x.message)}</div>
+        <div class="adm-form">
+          <div class="adm-two">
+            <label>처리상태<select name="status">${CT_STATUSES.map((s) => `<option${s === x.status ? " selected" : ""}>${esc(s)}</option>`).join("")}</select></label>
+            <label>관리메모<input name="memo" value="${esc(x.memo)}"></label>
+          </div>
+          <div class="btn-row">
+            ${x.status !== "답변 완료" ? '<button type="button" class="btn ghost" data-done>→ 답변 완료</button>' : ""}
+            <button type="button" class="btn" data-save>저장</button>
+          </div>
+          ${x.changed ? `<p class="muted small">처리: ${esc(x.changed)}</p>` : ""}
+          <button type="button" class="adm-del" data-del>문의 삭제</button>
+        </div>
+      </div>`;
+    }).join("");
+
+    $all(".adm-ct", box).forEach((el) => {
+      const x = actState.list[Number(el.dataset.i)];
+      const save = async (status) => {
+        if (status) el.querySelector('[name="status"]').value = status;
+        const st = el.querySelector('[name="status"]').value, memo = el.querySelector('[name="memo"]').value.trim();
+        $all("button", el).forEach((b) => (b.disabled = true));
+        try {
+          const d = await adminCall({ mode: "admin_contact_update", row: x.row, no: x.no, status: st, memo });
+          if (d.ok) { Object.assign(x, { row: d.row, status: st, memo, changed: d.changed || x.changed }); toast(`${x.no} → ${st} 저장됨`); }
+          else if (d.error === "auth") { setAdminKey(""); renderAdmin(); return; }
+          else toast("저장 실패: " + (d.error === "not_found" ? "시트에서 찾지 못했어요. 새로고침해주세요" : d.error || "오류"));
+        } catch (e) { toast("저장 실패: 연결 오류"); }
+        drawContacts();
+      };
+      el.querySelector("[data-save]").addEventListener("click", () => save());
+      const db = el.querySelector("[data-done]");
+      if (db) db.addEventListener("click", () => save("답변 완료"));
+      el.querySelector("[data-del]").addEventListener("click", async () => {
+        if (!confirm(`${x.no} 문의를 시트에서 지울까요? 되돌릴 수 없어요.`)) return;
+        $all("button", el).forEach((b) => (b.disabled = true));
+        try {
+          const d = await adminCall({ mode: "admin_contact_delete", row: x.row, no: x.no });
+          if (d.ok) { toast("삭제했어요"); loadContacts(); return; }
+          if (d.error === "auth") { setAdminKey(""); renderAdmin(); return; }
+          toast("삭제 실패: " + (d.error || "오류"));
+        } catch (e) { toast("삭제 실패: 연결 오류"); }
+        drawContacts();
       });
     });
   }
@@ -1408,7 +1623,7 @@
   function pageLabel(p) {
     const s = String(p || "/").split("/").filter(Boolean);
     if (!s.length) return "홈";
-    const names = { cart: "장바구니", checkout: "주문서 작성", done: "주문 완료", orders: "주문내역", guide: "설명서 목록", notice: "구매 전 유의사항" };
+    const names = { cart: "장바구니", checkout: "주문서 작성", done: "주문 완료", orders: "주문내역", guide: "설명서 목록", notice: "구매 전 유의사항", contact: "의견 · 문의" };
     if (s[0] === "product") { const pr = PRODUCTS.find((x) => x.id === s[1]) || (window.PRODUCTS || []).find((x) => x.id === s[1]); return "상품 · " + (pr ? pr.name : s[1]); }
     if (s[0] === "guide" && s[1]) { const g = (typeof findGuide === "function" ? findGuide(s[1]) : GUIDES.find((x) => x.id === s[1])); return "설명서 · " + (g ? g.title : s[1]); }
     return names[s[0]] || "/" + s.join("/");
@@ -1450,7 +1665,7 @@
         ? `<p><b>${esc(d.name || "대화방")}</b>(으)로 새 주문 알림을 보내고 있어요.</p>${trig}${d.error ? `<div class="notice warn">최근 알림을 보내지 못했어요: ${esc(d.error)}</div>` : ""}
            <div class="btn-row"><button type="button" class="btn ghost" data-tg="off">알림 끄기</button><button type="button" class="btn" data-tg="test">시험 메시지 보내기</button></div>`
         : `<p>텔레그램에서 만든 봇에게 아무 말이나 보낸 뒤 아래 버튼을 누르세요.</p>${trig}<button type="button" class="btn block" data-tg="find">대화방 찾기</button><div id="tgChats" class="mt16"></div>`)
-      + '<p class="muted small mt16">알림에는 연락처와 주소가 들어가지 않아요 (이름은 가려서 표시).</p></div>';
+      + '<p class="muted small mt16">새 의견 · 문의도 같은 대화방으로 알려드려요. 알림에는 연락처와 주소가 들어가지 않아요 (이름은 가려서 표시).</p></div>';
     $all("[data-tg]", box).forEach((b) => b.addEventListener("click", () => loadAlarm({ act: b.dataset.tg })));
   }
 
@@ -1524,6 +1739,7 @@
       case "orders": renderOrders(); break;
       case "admin": renderAdmin(); break;
       case "notice": renderNotice(); break;
+      case "contact": renderContact(arg); break;
       default: renderHome();
     }
     const navPage = page === "product" || page === "checkout" || page === "done" ? (page === "product" ? "" : "cart") : page;
@@ -1558,9 +1774,10 @@
     tm.innerHTML = nl2br(CFG.trademarkNote);
     $(".footer").appendChild(tm);
   }
-  if (DISC) {
+  {
     const fl = document.createElement("p");
-    fl.innerHTML = `<a class="footer-link" href="#/notice">${esc(DISC.title || "구매 전 유의사항")}</a>`;
+    fl.innerHTML = (DISC ? `<a class="footer-link" href="#/notice">${esc(DISC.title || "구매 전 유의사항")}</a> · ` : "") +
+      '<a class="footer-link" href="#/contact">의견 · 문의</a>';
     $(".footer").appendChild(fl);
   }
 

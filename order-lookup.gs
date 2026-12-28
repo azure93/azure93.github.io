@@ -26,6 +26,11 @@
  * - POST {mode:"admin_tg", key, act} : 새 주문 텔레그램 알림 설정 (find / connect / test / off)
  * - POST {mode:"order", action, entries, lines} : 주문 접수 — 재고 · 품절 옵션을 확인한 뒤 구글폼으로 넘김
  *                                   (사이트가 만든 stock.json 기준. 못 읽으면 확인 없이 넘김)
+ * - POST {mode:"contact", type, product, orderNo, message, name, contact} : 손님 의견 · 문의 ('의견문의' 시트, 텔레그램 알림)
+ * - POST {mode:"admin_contacts", key} / {mode:"admin_contact_update", key, row, no, status, memo} / {mode:"admin_contact_delete", key, row, no}
+ *
+ * 보안
+ * - 관리자 비밀번호를 15분 안에 20번 틀리면 15분 동안 관리자 기능을 잠급니다 (대입 공격 방지)
  *
  * 새 주문 텔레그램 알림
  * - 텔레그램 @BotFather 에서 봇을 만들고 받은 토큰을 ⚙ 프로젝트 설정 → 스크립트 속성 → TELEGRAM_BOT_TOKEN 에 넣기
@@ -42,6 +47,8 @@ var MAX_RESULTS = 10;       // 고객 조회 최대 건수
 var ADMIN_MAX = 300;        // 관리자 목록 최대 건수 (최근 주문부터)
 var ADMIN_PASSWORD = "";    // ← 관리자 비밀번호 (GitHub 에 올리는 파일에는 비워 두세요)
 var BRIDGE_PASSWORD = "";   // ← BRIDGE 모드 진입 비밀번호. SHIFTER 주문을 조회한 고객에게만 보여 줌 (GitHub 에는 비워 두세요)
+
+var ADMIN_MAX_FAILS = 20;   // 관리자 비밀번호를 15분 안에 이만큼 틀리면 15분 잠금
 
 var STATUS_LIST = ["주문 접수", "주문확인", "입금확인", "택배발송", "주문 취소"];
 var ADMIN_COLS = ["처리상태", "택배사", "송장번호", "관리메모", "상태변경일시"];
@@ -71,9 +78,17 @@ function handlePost(e) {
   var body = {};
   try { body = JSON.parse((e && e.postData && e.postData.contents) || "{}"); } catch (err) { body = {}; }
 
-  if (body.mode === "order") return placeOrder(body);   // 손님 주문 (비밀번호 없음)
+  if (body.mode === "order") return placeOrder(body);       // 손님 주문 (비밀번호 없음)
+  if (body.mode === "contact") return placeContact(body);   // 손님 의견 · 문의 (비밀번호 없음)
 
+  var cache = CacheService.getScriptCache();
+  var fails = Number(cache.get("adm_fail") || 0);
+  if (fails >= ADMIN_MAX_FAILS) {   // 너무 많이 틀리면 잠시 잠금
+    Utilities.sleep(800);
+    return json({ ok: false, error: "locked" });
+  }
   if (!checkKey(body.key)) {
+    cache.put("adm_fail", String(fails + 1), 900);
     Utilities.sleep(800);   // 비밀번호 대입 시도를 느리게
     return json({ ok: false, error: "auth" });
   }
@@ -83,6 +98,9 @@ function handlePost(e) {
   if (body.mode === "admin_ping") return json({ ok: true });
   if (body.mode === "admin_stats") return adminStats(body);
   if (body.mode === "admin_tg") return adminTelegram(body);
+  if (body.mode === "admin_contacts") return adminContacts();
+  if (body.mode === "admin_contact_update") return adminContactUpdate(body);
+  if (body.mode === "admin_contact_delete") return adminContactDelete(body);
   return json({ ok: false, error: "bad_request" });
 }
 
@@ -647,6 +665,146 @@ function adminDelete(b) {
       }
       if (!rowNo) return json({ ok: false, error: "not_found" });
     }
+    sh.deleteRow(rowNo);
+    return json({ ok: true });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// ---------------------------------------------------------------- 의견 · 문의
+//  사이트 #/contact 에서 보낸 글을 '의견문의' 시트에 쌓고, 텔레그램 알림이 켜져 있으면 같은 대화방으로 알림
+//  (알림에는 이름 · 연락처를 넣지 않음). 자동 등록 방지: 숨은 칸(homepage) + 10분에 30건 제한
+var CONTACT_SHEET = "의견문의";
+var CONTACT_TYPES = ["제품 문의", "주문 · 배송", "불량 · A/S", "의견 · 제안"];
+var CONTACT_STATUSES = ["새 문의", "확인 중", "답변 완료"];
+var CONTACT_HEAD = ["접수일시", "접수번호", "종류", "관련 상품", "이름", "연락처", "주문번호", "내용", "처리상태", "관리메모", "처리일시"];
+
+function contactSheet(create) {
+  var ss = getSS();
+  var sh = ss.getSheetByName(CONTACT_SHEET);
+  if (!sh && create) {
+    sh = ss.insertSheet(CONTACT_SHEET);
+    sh.appendRow(CONTACT_HEAD);
+    sh.setFrozenRows(1);
+    sh.setColumnWidth(8, 420);
+  }
+  return sh;
+}
+
+// 시트에서 수식으로 읽히지 않게 (= + - @ 로 시작하면 앞에 ' 붙임)
+function cellText(v, max) {
+  var s = String(v == null ? "" : v).replace(/\r\n?/g, "\n").trim().slice(0, max);
+  return /^[=+\-@]/.test(s) ? "'" + s : s;
+}
+
+function placeContact(b) {
+  if (String(b.homepage || "").trim()) return json({ ok: true, no: "-" });   // 숨은 칸을 채운 자동 등록: 저장하지 않음
+  var msg = cellText(b.message, 2000);
+  if (msg.replace(/\s/g, "").length < 5) return json({ ok: false, error: "bad_request" });
+  var type = CONTACT_TYPES.indexOf(String(b.type)) !== -1 ? String(b.type) : "의견 · 제안";
+
+  var cache = CacheService.getScriptCache();
+  var n = Number(cache.get("ct_n") || 0);
+  if (n >= 30) return json({ ok: false, error: "rate" });
+  cache.put("ct_n", String(n + 1), 600);
+
+  var product = cellText(b.product, 60), name = cellText(b.name, 40), contact = cellText(b.contact, 80), orderNo = cellText(b.orderNo, 40);
+  var now = new Date();
+  var no = "Q" + Utilities.formatDate(now, "Asia/Seoul", "yyMMdd-HHmmss") + Math.floor(Math.random() * 90 + 10);
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var sh = contactSheet(true);
+    sh.appendRow([Utilities.formatDate(now, "Asia/Seoul", "yyyy-MM-dd HH:mm:ss"), no, type, product, name, contact, orderNo, msg, "새 문의", "", ""]);
+  } finally {
+    lock.releaseLock();
+  }
+
+  try {   // 텔레그램 알림 (실패해도 접수에는 영향 없음)
+    var chat = props().getProperty("TG_CHAT");
+    if (botToken() && chat) {
+      var lines = ["💬 EV 공작소 새 의견 · 문의", "종류: " + type];
+      if (product) lines.push("관련 상품: " + product);
+      if (orderNo) lines.push("주문번호: " + orderNo);
+      lines.push("답변 연락처: " + (contact ? "있음" : "없음"), "", msg.slice(0, 1500), "", "관리자 화면: https://azure93.github.io/#/admin");
+      telegram("sendMessage", { chat_id: chat, text: lines.join("\n"), disable_web_page_preview: true });
+    }
+  } catch (x) {
+    props().setProperty("TG_ERROR", Utilities.formatDate(new Date(), "Asia/Seoul", "MM-dd HH:mm") + " " + x.message);
+  }
+  return json({ ok: true, no: no });
+}
+
+function contactCols(sh) {
+  var head = sh.getRange(1, 1, 1, sh.getLastColumn()).getDisplayValues()[0].map(function (h) { return String(h).trim(); });
+  var c = {};
+  CONTACT_HEAD.forEach(function (t) { c[t] = head.indexOf(t); });
+  return c;
+}
+
+function adminContacts() {
+  var sh = contactSheet(false);
+  if (!sh || sh.getLastRow() < 2) return json({ ok: true, items: [] });
+  var c = contactCols(sh);
+  var data = sh.getRange(1, 1, sh.getLastRow(), sh.getLastColumn()).getDisplayValues();
+  var out = [];
+  for (var i = data.length - 1; i >= 1 && out.length < ADMIN_MAX; i--) {
+    var r = data[i];
+    var g = function (t) { return c[t] >= 0 ? String(r[c[t]] || "").trim() : ""; };
+    if (!g("접수번호")) continue;
+    out.push({
+      row: i + 1, no: g("접수번호"), date: g("접수일시"), type: g("종류"), product: g("관련 상품"), name: g("이름"),
+      contact: g("연락처"), orderNo: g("주문번호"), message: g("내용"), status: g("처리상태") || "새 문의", memo: g("관리메모"), changed: g("처리일시")
+    });
+  }
+  return json({ ok: true, items: out });
+}
+
+// 행 번호와 접수번호가 맞는지 확인 (그 사이 시트가 바뀌었으면 접수번호로 다시 찾기)
+function findContactRow(sh, c, rowNo, no) {
+  var col = c["접수번호"] + 1;
+  if (rowNo >= 2 && rowNo <= sh.getLastRow() && String(sh.getRange(rowNo, col).getDisplayValue()).trim() === no) return rowNo;
+  var nos = sh.getRange(1, col, sh.getLastRow(), 1).getDisplayValues();
+  for (var i = nos.length - 1; i >= 1; i--) if (String(nos[i][0]).trim() === no) return i + 1;
+  return 0;
+}
+
+function adminContactUpdate(b) {
+  var no = String(b.no || "").trim(), status = String(b.status || "");
+  if (!no || CONTACT_STATUSES.indexOf(status) === -1) return json({ ok: false, error: "bad_request" });
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var sh = contactSheet(false);
+    if (!sh) return json({ ok: false, error: "not_found" });
+    var c = contactCols(sh);
+    var rowNo = findContactRow(sh, c, Number(b.row) || 0, no);
+    if (!rowNo) return json({ ok: false, error: "not_found" });
+    var old = String(sh.getRange(rowNo, c["처리상태"] + 1).getDisplayValue()).trim();
+    sh.getRange(rowNo, c["처리상태"] + 1).setValue(status);
+    sh.getRange(rowNo, c["관리메모"] + 1).setValue(cellText(b.memo, 500));
+    var changed = "";
+    if (old !== status) {
+      changed = Utilities.formatDate(new Date(), "Asia/Seoul", "yyyy-MM-dd HH:mm") + " " + status;
+      sh.getRange(rowNo, c["처리일시"] + 1).setValue(changed);
+    }
+    return json({ ok: true, row: rowNo, changed: changed });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function adminContactDelete(b) {
+  var no = String(b.no || "").trim();
+  if (!no) return json({ ok: false, error: "bad_request" });
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var sh = contactSheet(false);
+    if (!sh) return json({ ok: false, error: "not_found" });
+    var rowNo = findContactRow(sh, contactCols(sh), Number(b.row) || 0, no);
+    if (!rowNo) return json({ ok: false, error: "not_found" });
     sh.deleteRow(rowNo);
     return json({ ok: true });
   } finally {
