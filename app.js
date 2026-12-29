@@ -210,6 +210,18 @@
     </div>`;
   }
 
+  // ---------- 개인정보 처리방침 ----------
+  function renderPrivacy() {
+    const P = CFG.privacyPolicy;
+    if (!P) { renderHome(); return; }
+    app.innerHTML = `<div class="wrap narrow">
+      <h1>개인정보 처리방침</h1>
+      <p class="muted">시행일 ${esc(P.date)}</p>
+      ${P.sections.map((s) => `<div class="box"><div class="box-title">${esc(s.title)}</div><ul class="pv-list">${s.items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}
+      <a class="btn ghost block mt24" href="#/contact">의견 · 문의 보내기</a>
+    </div>`;
+  }
+
   // ---------- 장바구니 ----------
   let cart = store.get(CART_KEY, []).filter((c) => findProduct(c.pid));
 
@@ -1283,6 +1295,7 @@
       <div class="admin-switch">
         <button type="button" class="chip${tab === "orders" ? " on" : ""}" data-tab="orders">주문 관리</button>
         <button type="button" class="chip${tab === "stats" ? " on" : ""}" data-tab="stats">방문 · 다운로드 통계</button>
+        <button type="button" class="chip${tab === "app" ? " on" : ""}" data-tab="app">앱 사용 통계</button>
         <button type="button" class="chip${tab === "contact" ? " on" : ""}" data-tab="contact">의견 · 문의</button>
         <button type="button" class="chip${tab === "alarm" ? " on" : ""}" data-tab="alarm">알림</button>
       </div>
@@ -1290,16 +1303,18 @@
         <div class="admin-tabs" id="adminTabs"></div>
         <input id="adminSearch" placeholder="이름 · 연락처 · 주문번호 검색" value="${esc(admin.q)}">
       </div>
-      <div id="adminList"><p class="muted">불러오는 중...</p></div>` : tab === "stats" ? '<div id="adminStats"><p class="muted">불러오는 중...</p></div>' : tab === "contact" ? '<div class="admin-tools"><div class="admin-tabs" id="ctTabs"></div></div><div id="adminContact"><p class="muted">불러오는 중...</p></div>' : '<div id="adminAlarm"><p class="muted">불러오는 중...</p></div>'}
+      <div id="adminList"><p class="muted">불러오는 중...</p></div>` : tab === "stats" ? '<div id="adminStats"><p class="muted">불러오는 중...</p></div>' : tab === "app" ? '<div id="adminApp" class="st-page"><p class="muted">불러오는 중...</p></div>' : tab === "contact" ? '<div class="admin-tools"><div class="admin-tabs" id="ctTabs"></div></div><div id="adminContact"><p class="muted">불러오는 중...</p></div>' : '<div id="adminAlarm"><p class="muted">불러오는 중...</p></div>'}
     </div>`;
     $all("[data-tab]").forEach((b) => b.addEventListener("click", () => { admin.tab = b.dataset.tab; renderAdmin(); }));
     $("#adminLogout").addEventListener("click", () => { setAdminKey(""); admin.orders = []; renderAdmin(); });
-    $("#adminReload").addEventListener("click", () => (tab === "orders" ? loadAdmin() : tab === "stats" ? loadStats() : tab === "contact" ? loadContacts() : loadAlarm()));
+    $("#adminReload").addEventListener("click", () => (tab === "orders" ? loadAdmin() : tab === "stats" ? loadStats() : tab === "app" ? loadAppStats() : tab === "contact" ? loadContacts() : loadAlarm()));
     if (tab === "orders") {
       $("#adminSearch").addEventListener("input", (e) => { admin.q = e.target.value.trim(); drawAdmin(); });
       loadAdmin();
     } else if (tab === "stats") {
       loadStats();
+    } else if (tab === "app") {
+      loadAppStats();
     } else if (tab === "contact") {
       loadContacts();
     } else {
@@ -1670,11 +1685,42 @@
   function pageLabel(p) {
     const s = String(p || "/").split("/").filter(Boolean);
     if (!s.length) return "홈";
-    const names = { cart: "장바구니", checkout: "주문서 작성", done: "주문 완료", orders: "주문내역", guide: "설명서 목록", notice: "구매 전 유의사항", contact: "의견 · 문의" };
+    const names = { cart: "장바구니", checkout: "주문서 작성", done: "주문 완료", orders: "주문내역", guide: "설명서 목록", notice: "구매 전 유의사항", contact: "의견 · 문의", privacy: "개인정보 처리방침" };
     if (s[0] === "product") { const pr = PRODUCTS.find((x) => x.id === s[1]) || (window.PRODUCTS || []).find((x) => x.id === s[1]); return "상품 · " + (pr ? pr.name : s[1]); }
     if (s[0] === "guide" && s[1]) { const g = (typeof findGuide === "function" ? findGuide(s[1]) : GUIDES.find((x) => x.id === s[1])); return "설명서 · " + (g ? g.title : s[1]); }
     return names[s[0]] || "/" + s.join("/");
   }
+  // ---------- EVG 오버레이 앱 사용 통계 (order-lookup.gs 의 admin_app) ----------
+  async function loadAppStats() {
+    const box = $("#adminApp");
+    if (!box) return;
+    box.innerHTML = '<p class="muted">불러오는 중...</p>';
+    let d = null;
+    try { d = await adminCall({ mode: "admin_app" }); } catch (e) {}
+    if (d && d.error === "auth") { setAdminKey(""); toast("다시 로그인해주세요"); renderAdmin(); return; }
+    if (!$("#adminApp")) return;
+    box.innerHTML = appStatsHtml(d);
+  }
+  function appStatsHtml(d) {
+    if (!d || !d.ok) return `<div class="notice">앱 사용 통계를 불러오지 못했어요${d && d.error ? " (" + esc(String(d.error).slice(0, 80)) + ")" : ""}. Apps Script 를 새 버전으로 배포했는지 확인해주세요.</div>`;
+    const n = (x) => Number(x || 0).toLocaleString("ko-KR");
+    const card = (label, v, unit, note) => `<div class="st-card"><span>${label}</span><b>${n(v)}<small>${unit}</small></b><em>${note}</em></div>`;
+    const bars = (rows) => {
+      const max = Math.max(1, ...rows.map((r) => r[1]));
+      return rows.length ? rows.map((r) => `<div class="st-h"><span>${esc(r[0])}</span><div><i style="width:${Math.round(r[1] / max * 100)}%"></i></div><b>${n(r[1])}명</b></div>`).join("") : '<p class="muted small">아직 기록이 없어요.</p>';
+    };
+    const box = (title, body, note) => `<div class="box"><div class="box-title">${title}</div>${body}${note ? `<p class="muted small">${note}</p>` : ""}</div>`;
+    const pick = (o, names) => names.map(([k, t]) => [t, Number((o || {})[k] || 0)]);
+    const days = d.days || [], max = Math.max(1, ...days.map((x) => x.users || 0)), dist = d.dist || [];
+    const vers = Object.keys(d.vers || {}).sort((a, b) => b.localeCompare(a, "en", { numeric: true })).map((k) => [k, d.vers[k]]);
+    return `<div class="st-cards">${card("어제 사용자", d.yesterday, "명", "통계에 동의한 사람")}${card("최근 7일", d.d7, "명", "하루 평균 " + n(d.avg7) + "명")}${card("최근 30일", d.d30, "명", "새 사용자 " + n(d.new30) + "명")}${card("하루 사용 시간", d.min, "분", "1인 하루 평균 " + n(d.uses) + "회")}</div>
+      ${box("일별 사용자 (최근 30일)", `<div class="st-bars">${days.map((x) => `<div class="st-bar" title="${esc(x.d)} · ${n(x.users)}명"><i style="height:${Math.round((x.users || 0) / max * 100)}%"></i><span>${x.users || ""}</span><em>${esc(String(x.d).slice(8))}</em></div>`).join("")}</div>`, "막대 = 그날 앱을 사용한 사람 수 (동의한 사람만, 재설치하면 새 사용자로 셉니다). 앱이 다음 날 요약을 보내므로 어제까지 나오고, 최근 며칠은 나중에 늘 수 있어요.")}
+      <div class="st-grid">${box("함께 쓰는 내비 (30일)", bars(pick(d.navi, [["naver", "네이버 지도"], ["tmap", "티맵"], ["kakao", "카카오"], ["other", "기타 앱"], ["none", "연동 안 함"]])), "'앱 연동'에서 고른 앱 기준입니다.")}
+      ${box("켜 둔 기능 (30일)", bars(pick(d.feats, [["cam", "과속카메라 대응"], ["eco", "에너지 코치"], ["snd", "가상 주행 사운드"], ["sec", "구간단속 관리"], ["car", "차량 직접 연결"]])), "한 사람이 여러 기능을 켤 수 있습니다.")}</div>
+      <div class="st-grid">${box("하루 사용 시간 분포 (30일)", bars([["30분 미만", dist[0] || 0], ["30분~1시간", dist[1] || 0], ["1~2시간", dist[2] || 0], ["2시간 이상", dist[3] || 0]]))}
+      ${box("앱 버전 (30일)", bars(vers), "통계 기능이 들어간 버전부터 표시됩니다.")}</div>`;
+  }
+
   // ---------- 새 주문 텔레그램 알림 (order-lookup.gs 의 admin_tg) ----------
   async function loadAlarm(req) {
     const box = $("#adminAlarm");
@@ -1786,6 +1832,7 @@
       case "orders": renderOrders(); break;
       case "admin": renderAdmin(); break;
       case "notice": renderNotice(); break;
+      case "privacy": renderPrivacy(); break;
       case "contact": renderContact(arg); break;
       default: renderHome();
     }
@@ -1824,7 +1871,8 @@
   {
     const fl = document.createElement("p");
     fl.innerHTML = (DISC ? `<a class="footer-link" href="#/notice">${esc(DISC.title || "구매 전 유의사항")}</a> · ` : "") +
-      '<a class="footer-link" href="#/contact">의견 · 문의</a>';
+      '<a class="footer-link" href="#/contact">의견 · 문의</a>' +
+      (CFG.privacyPolicy ? ' · <a class="footer-link" href="#/privacy">개인정보 처리방침</a>' : "");
     $(".footer").appendChild(fl);
   }
 

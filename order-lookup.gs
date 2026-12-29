@@ -20,6 +20,9 @@
  * - GET  ?mode=hit&t=view|download|flash&p=페이지&v=방문자ID… : 방문·다운로드 기록 (방문기록 시트)
  * - POST {mode:"admin_stats", key, days} : 관리자 방문·다운로드 통계
  * - GET  ?mode=stock               : 재고 차감용 (주문 시각과 상품명·수량만, 개인정보 없음 / '취소' 주문 제외)
+ * - GET  ?mode=app_use&id&d&n&m&nav&f&ver : EVG 오버레이 앱이 보내는 하루 사용 요약 (동의한 사용자만, 별도 스프레드시트)
+ * - GET  ?mode=app_forget&id=임의ID : 사용자가 동의를 끄면 그 ID 의 기록을 모두 삭제
+ * - POST {mode:"admin_app", key}   : 관리자 앱 사용 통계
  * - POST {mode:"admin_list", key}  : 관리자 주문 목록 (비밀번호 필요)
  * - POST {mode:"admin_update", key, row, no, status, carrier, tracking, memo} : 관리자 상태 저장
  * - POST {mode:"admin_delete", key, row, no} : 관리자 주문 삭제 (시트에서 그 행을 지움, 되돌릴 수 없음)
@@ -59,6 +62,8 @@ function doGet(e) {
     var p = (e && e.parameter) || {};
     if (p.mode === "hit") return logHit(p);
     if (p.mode === "stock") return stockSold();
+    if (p.mode === "app_use") return appUse(p);
+    if (p.mode === "app_forget") return appForget(p);
     return customerLookup(p);
   } catch (err) {
     return json({ ok: false, error: String(err && err.message || err) });
@@ -97,6 +102,7 @@ function handlePost(e) {
   if (body.mode === "admin_delete") return adminDelete(body);
   if (body.mode === "admin_ping") return json({ ok: true });
   if (body.mode === "admin_stats") return adminStats(body);
+  if (body.mode === "admin_app") return adminAppStats();
   if (body.mode === "admin_tg") return adminTelegram(body);
   if (body.mode === "admin_contacts") return adminContacts();
   if (body.mode === "admin_contact_update") return adminContactUpdate(body);
@@ -441,6 +447,143 @@ function adminStats(b) {
     refs: top(refs, 10),
     devices: devices,
     downloads: Object.keys(dlAll).map(function (k) { return [k, dl30[k] || 0, dlAll[k]]; }).sort(function (a, b) { return b[2] - a[2]; })
+  });
+}
+
+// ---------------------------------------------------------------- EVG 오버레이 앱 사용 통계
+// 동의한 사용자의 앱이 하루 한 번 보내는 전날 요약. 주문 정보와 섞이지 않게 별도 스프레드시트에 저장
+// (처음 받을 때 내 드라이브에 자동으로 만들고, 주소는 스크립트 속성 APP_STATS_ID 에 기억)
+// 받는 것: 임의 ID, 날짜, 사용 횟수, 사용 시간(분), 연동 내비 종류, 켜 둔 기능, 앱 버전. 그 밖의 값은 버림
+// 1년이 지난 기록은 자동 삭제. 항목이나 기간을 바꾸면 앱의 동의 화면과 사이트 처리방침(#/privacy)도 같이 바꿀 것
+var APP_KEEP_DAYS = 365;
+var APP_NAVS = ["naver", "tmap", "kakao", "other", "none"];
+var APP_FEATS = ["cam", "sec", "eco", "snd", "car"];
+var APP_ID_RE = /^u[0-9a-f]{32}$/;
+
+function appSheet(create) {
+  var pr = PropertiesService.getScriptProperties();
+  var id = String(pr.getProperty("APP_STATS_ID") || "").trim();
+  if (id) return SpreadsheetApp.openById(id).getSheets()[0];
+  if (!create) return null;
+  var ss = SpreadsheetApp.create("EVG 오버레이 앱 사용 통계");
+  var sh = ss.getSheets()[0];
+  sh.getRange("A:H").setNumberFormat("@");   // 날짜·버전이 숫자로 바뀌지 않게 글자로 저장
+  sh.appendRow(["날짜", "임의ID", "횟수", "분", "내비", "기능", "버전", "받은날"]);
+  sh.setFrozenRows(1);
+  pr.setProperty("APP_STATS_ID", ss.getId());
+  return sh;
+}
+
+function appDay(ms) { return Utilities.formatDate(new Date(ms), "Asia/Seoul", "yyyy-MM-dd"); }
+function appInt(v, max) { var n = Math.floor(Number(v)); return n >= 0 ? Math.min(n, max) : 0; }
+
+function appRows(sh) {
+  if (!sh || sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, 8).getDisplayValues();
+}
+
+/** 조건에 맞는 줄만 삭제 (아래에서부터) */
+function appDeleteRows(sh, test) {
+  var rows = appRows(sh), n = 0;
+  if (rows.length && rows.every(test)) sh.insertRowAfter(sh.getLastRow());   // 고정 행만 남기고 모두 지울 수는 없어서
+  for (var i = rows.length - 1; i >= 0; i--) {
+    if (!test(rows[i])) continue;
+    var end = i;
+    while (i > 0 && test(rows[i - 1])) i--;
+    sh.deleteRows(i + 2, end - i + 1);
+    n += end - i + 1;
+  }
+  return n;
+}
+
+function appPurge(sh) {
+  var today = appDay(Date.now());
+  var pr = PropertiesService.getScriptProperties();
+  if (pr.getProperty("APP_PURGED") === today) return;   // 하루 한 번
+  var old = appDay(Date.now() - APP_KEEP_DAYS * 86400000);
+  appDeleteRows(sh, function (r) { return r[0] < old; });
+  pr.setProperty("APP_PURGED", today);
+}
+
+function appUse(p) {
+  var id = String(p.id || ""), d = String(p.d || "");
+  var now = Date.now();
+  if (!APP_ID_RE.test(id) || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return json({ ok: false, error: "bad_request" });
+  // 너무 오래되었거나 미래인 날짜는 저장하지 않고 받은 것으로 처리 (앱이 계속 다시 보내지 않게)
+  if (d < appDay(now - 40 * 86400000) || d > appDay(now + 86400000)) return json({ ok: true, skip: "date" });
+  var nav = APP_NAVS.indexOf(String(p.nav)) >= 0 ? String(p.nav) : "none";
+  var feats = String(p.f || "").split(",").filter(function (x, i, a) { return APP_FEATS.indexOf(x) >= 0 && a.indexOf(x) === i; }).join(",");
+  var ver = (String(p.ver || "").match(/^\d+(\.\d+){0,3}/) || ["?"])[0];
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(8000)) return json({ ok: false, error: "busy" });   // 앱이 30분 뒤 다시 보냄
+  try {
+    var sh = appSheet(true);
+    appPurge(sh);
+    if (sh.getLastRow() > STATS_MAX_ROWS) return json({ ok: false, error: "full" });
+    sh.appendRow([d, id, appInt(p.n, 500), appInt(p.m, 1440), nav, feats, "v" + ver, appDay(now)]);
+  } finally {
+    lock.releaseLock();
+  }
+  return json({ ok: true });
+}
+
+function appForget(p) {
+  var id = String(p.id || "");
+  if (!APP_ID_RE.test(id)) return json({ ok: false, error: "bad_request" });
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(8000)) return json({ ok: false, error: "busy" });
+  try {
+    var sh = appSheet(false);
+    var n = sh ? appDeleteRows(sh, function (r) { return r[1] === id; }) : 0;
+    return json({ ok: true, deleted: n });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function adminAppStats() {
+  var sh = appSheet(false);
+  if (sh) {
+    var lock = LockService.getScriptLock();
+    if (lock.tryLock(8000)) { try { appPurge(sh); } finally { lock.releaseLock(); } }
+  }
+  var now = Date.now(), DAY = 86400000, keys = [], i;
+  for (i = 30; i >= 1; i--) keys.push(appDay(now - i * DAY));   // 앱은 전날 요약을 보내므로 어제까지
+  var from7 = keys[23], from30 = keys[0], yday = keys[29];
+  // 같은 날·같은 ID 가 두 번 들어왔으면(응답이 끊겨 다시 보낸 경우) 나중 것만
+  var uniq = {}, first = {};
+  appRows(sh).forEach(function (r) {
+    uniq[r[0] + "|" + r[1]] = r;
+    if (!first[r[1]] || r[0] < first[r[1]]) first[r[1]] = r[0];
+  });
+  var days = {}, u7 = {}, u30 = {}, nMin = 0, nUse = 0, nDays = 0;
+  keys.forEach(function (k) { days[k] = 0; });
+  Object.keys(uniq).sort().forEach(function (k) {   // 날짜순
+    var r = uniq[k], d = r[0], id = r[1], m = Number(r[3]) || 0;
+    if (d < from30 || d > yday) return;
+    days[d]++;
+    if (d >= from7) u7[id] = 1;
+    var u = u30[id] || (u30[id] = { m: 0, d: 0, f: {} });
+    u.m += m; u.d++; u.nav = r[4]; u.ver = r[6];     // 내비·버전은 가장 최근 값
+    String(r[5]).split(",").forEach(function (f) { if (f) u.f[f] = 1; });
+    nMin += m; nUse += Number(r[2]) || 0; nDays++;
+  });
+  var ids = Object.keys(u30), navi = {}, feats = {}, vers = {}, dist = [0, 0, 0, 0];
+  var add = function (o, k) { o[k] = (o[k] || 0) + 1; };
+  ids.forEach(function (id) {
+    var u = u30[id], a = u.m / u.d;
+    add(navi, u.nav); add(vers, String(u.ver).replace(/^v/, ""));
+    Object.keys(u.f).forEach(function (f) { add(feats, f); });
+    dist[a < 30 ? 0 : a < 60 ? 1 : a < 120 ? 2 : 3]++;
+  });
+  var sum7 = keys.slice(23).reduce(function (s, k) { return s + days[k]; }, 0);
+  return json({
+    ok: true,
+    days: keys.map(function (k) { return { d: k, users: days[k] }; }),
+    yesterday: days[yday], d7: Object.keys(u7).length, avg7: Math.round(sum7 / 7),
+    d30: ids.length, new30: ids.filter(function (id) { return first[id] >= from30; }).length,
+    min: nDays ? Math.round(nMin / nDays) : 0, uses: nDays ? Math.round(nUse / nDays * 10) / 10 : 0,
+    navi: navi, feats: feats, vers: vers, dist: dist
   });
 }
 

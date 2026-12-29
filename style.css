@@ -598,8 +598,14 @@ html.lb-lock, html.lb-lock body { overflow: hidden; }
 /* ---------- 관리자: 방문 · 다운로드 통계 ---------- */
 .admin-switch { display: flex; gap: 8px; margin: 16px 0 4px; flex-wrap: wrap; }
 .admin-switch .chip { font-size: 14px; padding: 8px 16px; }
-#adminStats { display: flex; flex-direction: column; gap: 16px; margin-top: 14px; }
-#adminStats .box { margin: 0; }
+#adminStats, .st-page { display: flex; flex-direction: column; gap: 16px; margin-top: 14px; }
+#adminStats .box, .st-page .box { margin: 0; }
+.st-page .box .small { margin: 10px 0 0; }
+.st-h { display: grid; grid-template-columns: 130px 1fr 56px; gap: 10px; align-items: center; font-size: 14px; padding: 6px 0; }
+.st-h i { display: block; height: 14px; background: var(--accent); border-radius: 0 4px 4px 0; }
+.st-h b { text-align: right; }
+.pv-list { margin: 0; padding-left: 18px; font-size: 14px; }
+.pv-list li { margin: 6px 0; word-break: keep-all; overflow-wrap: anywhere; }
 .st-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .st-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .st-card span { font-size: 13px; font-weight: 700; color: var(--sub); }
