@@ -634,6 +634,7 @@ window.GUIDES = [
     relatedTitle: "오버레이와 함께 쓰면 좋은 제품",
     cover: "images/guides/overlay-cover.jpg",
     video: "https://youtu.be/RmjeA35ihN0",
+    introImage: "images/guides/overlay-at-a-glance.jpg",
     pdf: "",
     parts: [
       "안드로이드 8.0 이상 휴대폰 (블루투스 지원)",
