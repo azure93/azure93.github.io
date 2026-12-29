@@ -19,6 +19,7 @@ window.PRODUCTS = [
     subtitle: "조립·펌웨어 설치 완료 · 스토크(레버)형 3방향 입력",
     badge: "NEW",
     price: 35000,
+    thumb: "images/evg-shifter-hero2.webp",   // 첫 화면 상품 카드용 사진 (배경 없는 사진이면 잘리지 않게 통째로 보여 줌, 없으면 images 첫 장)
     images: [
       "images/evg-shifter-lineup-photo.jpg",
       "images/evg-shifter-lineup2.jpg",

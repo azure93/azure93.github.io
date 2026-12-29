@@ -330,8 +330,8 @@
   function renderHome() {
     const cards = PRODUCTS.map((p) => `
       <a class="card" href="#/product/${encodeURIComponent(p.id)}">
-        <div class="thumb">
-          ${imgTag(p.images && p.images[0], p.name)}
+        <div class="thumb${p.thumb ? " fit" : ""}">
+          ${imgTag(p.thumb || (p.images && p.images[0]), p.name)}
           ${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ""}
           ${isSoldOut(p) ? '<span class="soldout">품절</span>' : ""}
         </div>

@@ -181,6 +181,7 @@ main { min-height: 70vh; }
 }
 .thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
 .card:hover .thumb img { transform: scale(1.05); }
+.thumb.fit img { object-fit: contain; padding: 14% 8% 10%; filter: drop-shadow(0 10px 12px rgba(0, 0, 0, .16)); }
 .thumb::before {
   content: counter(item, decimal-leading-zero); position: absolute; top: 14px; right: 16px; z-index: 1;
   font-size: 13px; font-weight: 800; color: var(--sub);
