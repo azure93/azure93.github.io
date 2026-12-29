@@ -129,7 +129,7 @@ window.GUIDES = [
           },
           {
             text: "내부 축을 조립합니다.\n레버와 내부 축(흰색)을 볼트·너트로 연결합니다. (스프링은 들어가지 않습니다)\n나사는 레버가 부드럽게 움직일 정도로만 조이고, 심하게 조이지 마세요.",
-            image: "images/guides/shifter-asm-12.jpg",
+            image: "images/evg-shifter-inside-3.jpg",
             caption: "내부 축 — 레버가 부드럽게 움직이게 살짝만 조임"
           },
           {
