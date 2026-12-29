@@ -558,6 +558,7 @@
           ${st.link && st.link.href ? `<a class="gs-link" href="${esc(st.link.href)}"${linkAttrs(st.link.href)}>${esc(st.link.text || "바로가기")} →</a>` : ""}
           ${stepImages(st, i)}
           ${stepVideos(st)}
+          ${stepSounds(st)}
         </div>
       </li>`).join("")}</ol>`;
   }
@@ -1169,6 +1170,52 @@
     const list = [].concat(st.videos || [], st.video || []).map(videoTag).filter(Boolean); // video: "주소" 또는 video: ["주소1", "주소2"] 모두 가능
     return list.length ? `<div class="gs-videos">${list.join("")}</div>` : "";
   }
+  // 설명서 단계의 소리 미리 듣기: sounds: { phases: [[초, "구간"], ...], groups: [{ title, items: [{ src, name, text }] }] }
+  function stepSounds(st) {
+    const s = st.sounds;
+    if (!s || !(s.groups || []).length) return "";
+    return `<div class="gs-sounds" data-phases="${esc(JSON.stringify(s.phases || []))}">
+      <div class="snd-now"><b>소리를 고르세요</b><span></span></div>
+      <div class="snd-bar"><i></i></div>
+      ${s.groups.map((g) => `<p class="snd-group">${esc(g.title || "")}</p><div class="snd-list">${(g.items || []).map((x) =>
+        `<button type="button" class="snd" data-snd="${esc(x.src)}" aria-pressed="false"><span class="snd-ic" aria-hidden="true"></span><span class="snd-tx"><b>${esc(x.name)}</b><small>${esc(x.text || "")}</small></span></button>`).join("")}</div>`).join("")}
+    </div>`;
+  }
+  // 소리는 한 번에 하나만 재생. 다른 화면으로 가면 멈춤
+  const snd = { au: null, btn: null };
+  function sndDraw() {
+    const { au, btn } = snd;
+    const box = btn && btn.closest(".gs-sounds");
+    if (!box) return;
+    const on = !au.paused && !au.ended;
+    $all(".snd", box).forEach((b) => { const p = on && b === btn; b.classList.toggle("on", p); b.setAttribute("aria-pressed", String(p)); if (!p) b.dataset.phase = ""; });
+    const now = au.ended ? 0 : au.currentTime;
+    const phase = JSON.parse(box.dataset.phases || "[]").filter((x) => x[0] <= now).pop();
+    $(".snd-now b", box).textContent = $("b", btn).textContent;
+    $(".snd-now span", box).textContent = on && phase ? phase[1] : "멈춤";
+    $(".snd-bar i", box).style.width = (au.duration ? now / au.duration * 100 : 0) + "%";
+    if (on) btn.dataset.phase = phase ? phase[1] : "";   // 목록을 내려도 지금 구간이 보이게 버튼에도 표시
+  }
+  function sndStop() { if (snd.au) snd.au.pause(); }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest("[data-snd]");
+    if (!b) return;
+    if (!snd.au) {
+      snd.au = new Audio();
+      ["timeupdate", "play", "pause", "ended"].forEach((n) => snd.au.addEventListener(n, sndDraw));
+    }
+    const au = snd.au;
+    if (snd.btn === b && !au.paused) { au.pause(); return; }
+    snd.btn = b;
+    au.src = b.dataset.snd;
+    au.play().catch((err) => {
+      if (err.name === "AbortError") return;
+      const box = b.closest(".gs-sounds");
+      if (box) $(".snd-now span", box).textContent = "재생하지 못했습니다. 다시 눌러 주세요";
+    });
+  });
+  window.addEventListener("hashchange", sndStop);
+
   // 단계 바로가기 링크: 사이트 안(#/)은 그대로, 파일(zip·apk·bin·pdf 등)은 내려받기, 그 밖의 외부 주소는 새 탭
   function linkAttrs(href) {
     const h = String(href || "");
