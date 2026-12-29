@@ -134,7 +134,7 @@ window.GUIDES = [
           },
           {
             text: "베이스에 연결합니다.\n흰색 작은 원통은 X축을 늘려 주는 연장 부품입니다. 내부 축을 베이스에 넣을 때 X축 구멍에 이어지도록 함께 넣고, 옆면 볼트로 고정합니다.\n고정만 되도록 하고 세게 조이지 마세요.",
-            image: "images/guides/shifter-asm-13.jpg",
+            image: "images/evg-shifter-inside-1.jpg",
             caption: "베이스에 연결 — 고정만, 세게 조이지 않기"
           },
           {
