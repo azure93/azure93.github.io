@@ -139,7 +139,7 @@ window.GUIDES = [
           },
           {
             text: "뚜껑에 네오디움 자석을 넣습니다.\n레버의 자석과 극성이 맞도록(서로 붙는 방향) 확인한 뒤 끼우세요. 스프링 없이 이 자석의 힘만으로 레버가 제자리로 돌아오므로, 극성이 반대면 레버가 복귀하지 않습니다.",
-            image: "images/guides/shifter-asm-14.jpg",
+            image: "images/evg-shifter-inside-2.jpg",
             caption: "뚜껑 자석 — 극성 확인"
           },
           {
