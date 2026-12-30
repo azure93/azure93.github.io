@@ -1,4 +1,23 @@
-# EV 공작소 — 주문 사이트 (GitHub Pages + 구글폼 + 구글 시트)
+# EV 공작소 — 테슬라를 위한 3D 프린팅 · DIY 액세서리
+
+**사이트: https://azure93.github.io**
+
+[![EVG 오버레이 한눈에 보기](images/guides/overlay-at-a-glance.jpg)](https://azure93.github.io/evg-overlay)
+
+| | 무엇인가요 | 바로가기 |
+|---|---|---|
+| 📱 **EVG 오버레이** (무료 안드로이드 앱) | 테슬라 S3XY Commander에 블루투스로 연결해 속도 · FSD · 배터리 · 공기압을 티맵 · 네이버 지도 · 카카오맵 위에 작은 계기판으로 띄웁니다. 과속카메라 앞 Autopilot · FSD 자동 감속, 프랭크 모드, 목적지 연동, 가상 주행 사운드 | [소개](https://azure93.github.io/evg-overlay) · [설명서](https://azure93.github.io/#/guide/evg-overlay-usage) · [최신 APK 받기](https://github.com/azure93/azure93.github.io/releases/latest/download/EVG-Overlay.apk) |
+| 📲 **LineageOS 삼성폰 설정 키트** (무료) | 갤럭시 공기계를 테슬라 차량용 내비 폰으로. setup.bat 하나로 루팅(Magisk) · 앱 설치 · 충전기 꽂으면 자동 켜짐 · 40초 부팅 (S10e 기준) · 차량용 매크로 | [소개](https://azure93.github.io/lineageos-setupkit) · [설명서](https://azure93.github.io/#/guide/lineageos-setupkit) |
+| 🕹️ **EVG SHIFTER** | S3XY Commander용 스토크(레버)형 3방향 버튼 (완제품 · DIY 키트) | [상품 보기](https://azure93.github.io/#/product/evg-shifter) |
+
+내려받을 파일은 [Releases](https://github.com/azure93/azure93.github.io/releases)에 있습니다. 문의: https://azure93.github.io/#/contact
+
+> Enhance S3XY Commander 호환 제품이며, Tesla 및 Enhance와는 관계가 없습니다.
+
+---
+
+## 사이트 운영 메모 (주문 사이트 구조)
+
 
 서버 없이 동작하는 소규모 주문 사이트입니다.
 
