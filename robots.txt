@@ -2,3 +2,5 @@ User-agent: *
 Allow: /
 
 Sitemap: https://azure93.github.io/sitemap.xml
+
+#DaumWebMasterTool:158fbf55415f7784730dfb90218e00f27b1056fb827f18fa86f8e5f4fe84bcaf:rLrYyw4MxGhimmzPahYVGQ==
