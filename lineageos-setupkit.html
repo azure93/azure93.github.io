@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>갤럭시 공기계를 테슬라 차량용 내비로 — LineageOS 삼성폰 설정 키트 (충전기 꽂으면 40초 부팅, 무료)</title>
+  <meta name="description" content="LineageOS를 설치한 삼성 갤럭시 공기계를 PC에 연결하고 setup.bat 하나로 루팅(Magisk), 앱 설치, 충전 시 자동 켜짐, 부팅 최적화, 차량용 매크로까지 적용하는 무료 키트. 충전기 연결 후 40초 안에 내비가 뜹니다 (Galaxy S10e 기준).">
+  <meta name="keywords" content="갤럭시 공기계 내비, 공폰 내비, 차량용 거치 폰, LineageOS 삼성, LineageOS 갤럭시 설치, Magisk 루팅, 충전 시 자동 켜짐, 테슬라 내비 폰, Galaxy S10e">
+  <link rel="canonical" href="https://azure93.github.io/lineageos-setupkit">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="EV 공작소">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:url" content="https://azure93.github.io/lineageos-setupkit">
+  <meta property="og:title" content="갤럭시 공기계를 테슬라 차량용 내비로 — LineageOS 삼성폰 설정 키트 (충전기 꽂으면 40초 부팅, 무료)">
+  <meta property="og:description" content="LineageOS를 설치한 삼성 갤럭시 공기계를 PC에 연결하고 setup.bat 하나로 루팅(Magisk), 앱 설치, 충전 시 자동 켜짐, 부팅 최적화, 차량용 매크로까지 적용하는 무료 키트. 충전기 연결 후 40초 안에 내비가 뜹니다 (Galaxy S10e 기준).">
+  <meta property="og:image" content="https://azure93.github.io/images/guides/setupkit-overview.jpg">
+  <meta property="og:image:alt" content="LineageOS 삼성폰 설정 키트 — setup.bat 하나로 루팅, 앱 설치, 자동 켜짐, 부팅 최적화">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="갤럭시 공기계를 테슬라 차량용 내비로 — LineageOS 삼성폰 설정 키트 (충전기 꽂으면 40초 부팅, 무료)">
+  <meta name="twitter:description" content="LineageOS를 설치한 삼성 갤럭시 공기계를 PC에 연결하고 setup.bat 하나로 루팅(Magisk), 앱 설치, 충전 시 자동 켜짐, 부팅 최적화, 차량용 매크로까지 적용하는 무료 키트. 충전기 연결 후 40초 안에 내비가 뜹니다 (Galaxy S10e 기준).">
+  <meta name="twitter:image" content="https://azure93.github.io/images/guides/setupkit-overview.jpg">
+  <link rel="icon" href="/favicon.ico?v=3" sizes="any">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+  <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "LineageOS 삼성폰 설정 키트 (SetupKit)", "operatingSystem": "Windows 10, Windows 11, Android (LineageOS)", "applicationCategory": "UtilitiesApplication", "description": "LineageOS를 설치한 삼성 휴대폰을 PC에 USB로 연결하고 setup.bat 하나만 실행하면 루팅(Magisk), 앱 설치, 충전기 꽂으면 자동 켜짐, 부팅 최적화, 차량용 매크로까지 한 번에 적용하는 무료 키트입니다. 극한의 최적화로 충전기가 연결되면 40초 이내에 부팅이 끝나 내비가 바로 뜹니다 (Galaxy S10e 기준). 차량 거치용 폰(내비·오버레이 전용)을 만들 때 좋습니다. (Galaxy S10e에서 확인)", "url": "https://azure93.github.io/lineageos-setupkit", "image": "https://azure93.github.io/images/guides/setupkit-overview.jpg", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}, "publisher": {"@type": "Organization", "name": "EV 공작소", "url": "https://azure93.github.io"}}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "무료인가요?", "acceptedAnswer": {"@type": "Answer", "text": "네, 무료입니다. 키트에는 앱 파일이 들어 있지 않고, Magisk와 앱은 공식 GitHub·F-Droid·Play 스토어에서 받아 설치합니다."}}, {"@type": "Question", "name": "어떤 휴대폰에서 확인했나요?", "acceptedAnswer": {"@type": "Answer", "text": "Galaxy S10e에서 확인했습니다. LineageOS가 설치되고 부트로더가 언락된 삼성 휴대폰이 대상입니다."}}, {"@type": "Question", "name": "무엇이 필요하나요?", "acceptedAnswer": {"@type": "Answer", "text": "인터넷이 연결된 Windows 10 / 11 PC와 데이터 전송이 되는 USB 케이블이 필요합니다. MacroDroid를 쓰려면 LineageOS 설치 때 구글 앱(GApps)도 함께 설치합니다."}}, {"@type": "Question", "name": "휴대폰 데이터가 지워지나요?", "acceptedAnswer": {"@type": "Answer", "text": "LineageOS를 처음 설치할 때(설명서 1부) 휴대폰이 초기화됩니다. 이미 LineageOS가 설치된 폰에 키트만 적용할 때는 setup.bat을 한 번 실행하면 됩니다."}}, {"@type": "Question", "name": "LineageOS를 업데이트하면 설정이 풀리지 않나요?", "acceptedAnswer": {"@type": "Answer", "text": "보통은 루팅과 자동 켜짐 설정이 풀리지만, 이 키트는 업데이트 때마다 자동으로 다시 적용합니다."}}, {"@type": "Question", "name": "충전기를 꽂으면 정말 저절로 켜지나요?", "acceptedAnswer": {"@type": "Answer", "text": "꺼진 폰에 충전기를 연결하면 저절로 켜지고, 충전 화면을 거치지 않고 바로 부팅해 40초 이내에 부팅이 끝납니다 (Galaxy S10e 기준)."}}]}]</script>
+  <style>
+:root{--bg:#f5f6f8;--surface:#fff;--ink:#14171c;--sub:#5b6472;--line:#e3e6eb;--accent:#3b6cf6;--soft:#eef1f6}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1218;--surface:#171b22;--ink:#eef1f5;--sub:#9aa4b2;--line:#262c36;--accent:#6c95ff;--soft:#1d222b}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;line-height:1.65;word-break:keep-all}
+a{color:var(--accent)}
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .in{max-width:1040px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:16px}
+.logo{font-weight:800;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:8px}.logo i{width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block}
+.top nav{margin-left:auto;display:flex;gap:14px;font-size:14px}.top nav a{color:var(--sub);text-decoration:none}.top nav a:hover{color:var(--ink)}
+main{max-width:1040px;margin:0 auto;padding:28px 20px 60px}
+.eyebrow{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--accent);background:var(--soft);border-radius:999px;padding:5px 12px}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.25;margin:14px 0 12px;letter-spacing:-.02em}
+.lead{font-size:clamp(16px,2.2vw,19px);color:var(--sub);max-width:780px;margin:0}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 26px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 20px;border-radius:14px;font-weight:800;text-decoration:none;border:1.5px solid var(--accent);font-size:15px}
+.btn.p{background:var(--accent);color:#fff}.btn.g{color:var(--accent);background:transparent}
+.hero{margin:0;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--soft)}.hero img{display:block;width:100%;height:auto}
+.hero figcaption{font-size:13px;color:var(--sub);padding:10px 14px;background:var(--surface)}
+h2{font-size:clamp(21px,3vw,27px);margin:46px 0 14px;letter-spacing:-.01em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 18px 16px}
+.card h3{margin:0 0 6px;font-size:17px;display:flex;gap:8px;align-items:center}.card p{margin:0;color:var(--sub);font-size:15px}
+.list{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:6px 18px;margin:0;list-style:none}
+.list li{padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}.list li:last-child{border-bottom:0}
+.video{display:block;position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);max-width:720px}
+.video img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.video span{position:absolute;inset:auto 0 0 0;padding:12px 16px;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;font-weight:700}
+.video b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:68px;height:48px;border-radius:12px;background:#f00;display:grid;place-items:center;color:#fff;font-size:22px}
+details{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:8px}
+summary{font-weight:800;cursor:pointer}details p{margin:10px 0 0;color:var(--sub)}
+.box{background:var(--soft);border-radius:16px;padding:18px 20px;margin-top:12px}
+.rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.rel a{display:block;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;text-decoration:none;color:var(--ink)}
+.rel a b{display:block;margin-bottom:4px}.rel a span{color:var(--sub);font-size:14px}
+@media (max-width:520px){.top nav a.w{display:none}.top nav{gap:10px;font-size:13px}}
+footer{border-top:1px solid var(--line);color:var(--sub);font-size:13px;text-align:center;padding:26px 20px 40px}
+</style>
+</head>
+<body>
+  <header class="top"><div class="in">
+    <a class="logo" href="/"><i></i>EV 공작소</a>
+    <nav><a class="w" href="/#/">제품</a><a class="w" href="/#/guide">설명서</a><a href="/evg-overlay">EVG 오버레이</a><a href="/lineageos-setupkit">공폰 내비 키트</a></nav>
+  </div></header>
+  <main>
+    <span class="eyebrow">무료 키트 · Windows PC + 삼성 갤럭시</span>
+    <h1>갤럭시 공기계를 차량용 내비로<br>LineageOS 삼성폰 설정 키트</h1>
+    <p class="lead">LineageOS를 설치한 삼성 휴대폰을 PC에 USB로 연결하고 setup.bat 하나만 실행하면 루팅(Magisk), 앱 설치, 충전기 꽂으면 자동 켜짐, 부팅 최적화, 차량용 매크로까지 한 번에 적용하는 무료 키트입니다. 극한의 최적화로 충전기가 연결되면 40초 이내에 부팅이 끝나 내비가 바로 뜹니다 (Galaxy S10e 기준). 차량 거치용 폰(내비·오버레이 전용)을 만들 때 좋습니다. (Galaxy S10e에서 확인)</p>
+    <div class="cta"><a class="btn p" href="/#/guide/lineageos-setupkit">📖 설치 방법 보기 (무료 다운로드 포함)</a><a class="btn g" href="/evg-overlay">EVG 오버레이 함께 쓰기</a></div>
+    <figure class="hero"><img src="/images/guides/setupkit-overview.jpg" alt="LineageOS 삼성폰 설정 키트 — setup.bat 하나로 루팅, 앱 설치, 자동 켜짐, 부팅 최적화" width="1600" height="900"><figcaption>LineageOS 삼성폰 설정 키트 — setup.bat 하나로 루팅, 앱 설치, 자동 켜짐, 부팅 최적화</figcaption></figure>
+
+    <h2>주요 기능</h2>
+    <div class="grid"><div class="card"><h3><span aria-hidden="true">🔓</span>루팅 자동 설치</h3><p>Magisk 최신판을 공식 GitHub에서 받아 설치합니다. 리커버리 진입부터 설치, 권한 확인까지 화면 안내만 따라 누르면 됩니다.</p></div><div class="card"><h3><span aria-hidden="true">📦</span>필요한 앱 자동 설치</h3><p>Key Mapper · KISS 런처는 F-Droid 공식 저장소에서 받아 설치하고, MacroDroid는 Play 스토어 설치 화면을 열어 줍니다. 키트에는 앱 파일이 들어 있지 않습니다.</p></div><div class="card"><h3><span aria-hidden="true">🔌</span>충전기 꽂으면 40초 안에 부팅 완료</h3><p>꺼진 폰에 충전기를 연결하면 저절로 켜지고, 극한의 최적화로 40초 이내에 부팅이 끝납니다 (Galaxy S10e 기준). 삼성 커널 패치로 충전 화면을 거치지 않고 바로 부팅해 약 15초를 줄였습니다. 차 시동과 함께 폰이 켜지는 구성에 알맞습니다.</p></div><div class="card"><h3><span aria-hidden="true">🔄</span>업데이트해도 그대로</h3><p>LineageOS를 업데이트하면 보통 루팅과 자동 켜짐 설정이 풀리는데, 키트가 업데이트 때마다 자동으로 다시 적용합니다.</p></div><div class="card"><h3><span aria-hidden="true">⚡</span>가벼운 부팅</h3><p>부팅 때 같이 실행되는 불필요한 구성요소를 끄고, 업데이트 뒤에는 SystemUI와 런처를 미리 최적화해 첫 부팅 버벅임을 줄입니다.</p></div><div class="card"><h3><span aria-hidden="true">🖼️</span>부팅 로고 바꾸기</h3><p>configs\bootlogo\logo.png 그림으로 LineageOS 부팅 화면을 바꿉니다. 가로 화면용 로고가 기본으로 들어 있고, 원하는 그림으로 바꿔 넣을 수 있습니다.</p></div><div class="card"><h3><span aria-hidden="true">🚗</span>차량용 매크로 · 리모컨</h3><p>부팅하면 내비(네이버 지도·티맵)나 S3XY Buttons를 자동으로 띄우고, 리모컨·빅스비 버튼으로 앱 바꾸기·전원 끄기, 배터리 30% 아래면 자동 종료까지 해 주는 MacroDroid 매크로와 Key Mapper 설정이 들어 있습니다.</p></div><div class="card"><h3><span aria-hidden="true">📱</span>S10e 가로 화면 꽉 채우기</h3><p>Galaxy S10e는 가로 화면에서 카메라 구멍 쪽까지 화면을 쓰도록 바꿔, 내비 지도를 더 넓게 볼 수 있습니다.</p></div></div>
+
+    <h2>영상으로 보기</h2><a class="video" href="https://youtu.be/w6NsUN9h2hc" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/w6NsUN9h2hc/hqdefault.jpg" alt="LineageOS 삼성폰 설정 키트 (SetupKit) 영상" loading="lazy"><b>▶</b><span>LineageOS 삼성폰 설정 키트 (SetupKit) — 유튜브에서 보기</span></a>
+
+    <h2>준비물</h2>
+    <ul class="list"><li>Windows 10 / 11 PC (인터넷 연결)</li><li>데이터 전송이 되는 USB 케이블</li><li>LineageOS가 설치된 삼성 휴대폰 (부트로더 언락 상태)</li><li>LineageOS_Samsung_SetupKit.zip</li><li>(MacroDroid를 쓰려면) Play 스토어 — LineageOS 설치 때 구글 앱(GApps)을 함께 설치</li><li>(선택) 블루투스 리모컨 AB Shutter3</li></ul>
+    <div class="box">설치부터 기능별 설정까지 사진과 함께 단계별로 정리한 설명서가 있습니다. <a href="/#/guide/lineageos-setupkit"><b>전체 설명서 보기 →</b></a></div>
+
+    <h2>자주 묻는 질문</h2>
+    <details><summary>무료인가요?</summary><p>네, 무료입니다. 키트에는 앱 파일이 들어 있지 않고, Magisk와 앱은 공식 GitHub·F-Droid·Play 스토어에서 받아 설치합니다.</p></details><details><summary>어떤 휴대폰에서 확인했나요?</summary><p>Galaxy S10e에서 확인했습니다. LineageOS가 설치되고 부트로더가 언락된 삼성 휴대폰이 대상입니다.</p></details><details><summary>무엇이 필요하나요?</summary><p>인터넷이 연결된 Windows 10 / 11 PC와 데이터 전송이 되는 USB 케이블이 필요합니다. MacroDroid를 쓰려면 LineageOS 설치 때 구글 앱(GApps)도 함께 설치합니다.</p></details><details><summary>휴대폰 데이터가 지워지나요?</summary><p>LineageOS를 처음 설치할 때(설명서 1부) 휴대폰이 초기화됩니다. 이미 LineageOS가 설치된 폰에 키트만 적용할 때는 setup.bat을 한 번 실행하면 됩니다.</p></details><details><summary>LineageOS를 업데이트하면 설정이 풀리지 않나요?</summary><p>보통은 루팅과 자동 켜짐 설정이 풀리지만, 이 키트는 업데이트 때마다 자동으로 다시 적용합니다.</p></details><details><summary>충전기를 꽂으면 정말 저절로 켜지나요?</summary><p>꺼진 폰에 충전기를 연결하면 저절로 켜지고, 충전 화면을 거치지 않고 바로 부팅해 40초 이내에 부팅이 끝납니다 (Galaxy S10e 기준).</p></details>
+
+    <h2>함께 보면 좋은 것</h2>
+    <div class="rel"><a href="/evg-overlay"><b>EVG 오버레이</b><span>내비 위에 테슬라 정보를 띄우는 무료 앱</span></a><a href="/#/product/evg-shifter"><b>EVG SHIFTER</b><span>S3XY Commander용 3방향 레버 버튼 (완제품 · DIY 키트)</span></a><a href="/#/guide/lineageos-setupkit"><b>전체 설명서</b><span>LineageOS 설치부터 키트 적용까지</span></a></div>
+  </main>
+  <footer>EV 공작소 · <a href="/">azure93.github.io</a> · <a href="/#/contact">의견 · 문의</a><br>Enhance S3XY Commander 호환 제품이며, Tesla 및 Enhance와는 관계가 없습니다.</footer>
+</body>
+</html>
