@@ -723,3 +723,19 @@ html.lb-lock, html.lb-lock body { overflow: hidden; }
 .snd-tx b { display: block; font-size: 15px; }
 .snd-tx small { display: block; font-size: 13px; line-height: 1.4; color: var(--sub); }
 .snd.on::after { content: attr(data-phase); flex: 0 0 auto; margin-left: auto; font-size: 13px; font-weight: 700; color: var(--accent); }
+
+/* ---------- 내 문의 · 대화 ---------- */
+.ct-mine { display: flex; justify-content: space-between; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); margin-bottom: 18px; }
+.ct-item { display: block; text-decoration: none; color: var(--ink); }
+.ct-item .row + .row { margin-top: 4px; }
+.dot-new { display: inline-block; background: var(--danger); color: #fff; font-size: 12px; font-weight: 800; border-radius: 999px; padding: 2px 9px; }
+.ct-hint { margin: 6px 0 0; }
+.footer-link.has-new { color: var(--danger); font-weight: 800; }
+.chat { display: flex; flex-direction: column; gap: 10px; margin: 14px 0 16px; }
+.bub { max-width: 86%; padding: 10px 14px 12px; border-radius: 16px; font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; background: var(--surface); border: 1px solid var(--line); }
+.bub.me { align-self: flex-end; background: var(--accent); color: #fff; border-color: transparent; border-bottom-right-radius: 6px; }
+.bub.them { align-self: flex-start; border-bottom-left-radius: 6px; }
+.bub-who { font-size: 12px; font-weight: 700; opacity: .75; margin-bottom: 4px; }
+.ct-reply { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.ct-reply textarea { width: 100%; border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; font: inherit; background: var(--surface); color: var(--ink); resize: vertical; }
+.ct-reply .btn { align-self: flex-end; }

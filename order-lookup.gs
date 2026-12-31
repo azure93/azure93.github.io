@@ -29,7 +29,10 @@
  * - POST {mode:"admin_tg", key, act} : 새 주문 텔레그램 알림 설정 (find / connect / test / off)
  * - POST {mode:"order", action, entries, lines} : 주문 접수 — 재고 · 품절 옵션을 확인한 뒤 구글폼으로 넘김
  *                                   (사이트가 만든 stock.json 기준. 못 읽으면 확인 없이 넘김)
- * - POST {mode:"contact", type, product, orderNo, message, name, contact} : 손님 의견 · 문의 ('의견문의' 시트, 텔레그램 알림)
+ * - POST {mode:"contact", type, product, orderNo, message, name, contact, pw} : 손님 의견 · 문의 ('의견문의' 시트, 텔레그램 알림)
+ * - POST {mode:"contact_view", no, pw} / {mode:"contact_follow", no, pw, text} / {mode:"contact_check", items:[{no,pw}]}
+ *        : 손님이 사이트의 '내 문의'에서 답변을 보고 이어서 글을 남김 ('문의대화' 시트)
+ * - POST {mode:"admin_contact_reply", key, row, no, text} : 판매자 답변 (처리상태 → 답변 완료)
  * - POST {mode:"admin_contacts", key} / {mode:"admin_contact_update", key, row, no, status, memo} / {mode:"admin_contact_delete", key, row, no}
  *
  * 보안
@@ -85,6 +88,9 @@ function handlePost(e) {
 
   if (body.mode === "order") return placeOrder(body);       // 손님 주문 (비밀번호 없음)
   if (body.mode === "contact") return placeContact(body);   // 손님 의견 · 문의 (비밀번호 없음)
+  if (body.mode === "contact_view") return contactView(body);     // 손님: 내 문의 보기 (접수번호 + 문의 비밀번호)
+  if (body.mode === "contact_follow") return contactFollow(body); // 손님: 이어서 글 남기기
+  if (body.mode === "contact_check") return contactCheck(body);   // 손님: 이 기기의 문의 답변 여부
 
   var cache = CacheService.getScriptCache();
   var fails = Number(cache.get("adm_fail") || 0);
@@ -107,6 +113,7 @@ function handlePost(e) {
   if (body.mode === "admin_contacts") return adminContacts();
   if (body.mode === "admin_contact_update") return adminContactUpdate(body);
   if (body.mode === "admin_contact_delete") return adminContactDelete(body);
+  if (body.mode === "admin_contact_reply") return adminContactReply(body);
   return json({ ok: false, error: "bad_request" });
 }
 
@@ -818,10 +825,15 @@ function adminDelete(b) {
 // ---------------------------------------------------------------- 의견 · 문의
 //  사이트 #/contact 에서 보낸 글을 '의견문의' 시트에 쌓고, 텔레그램 알림이 켜져 있으면 같은 대화방으로 알림
 //  (알림에는 이름 · 연락처를 넣지 않음). 자동 등록 방지: 숨은 칸(homepage) + 10분에 30건 제한
+//  손님과 판매자가 주고받는 글은 '문의대화' 시트에 한 줄씩 쌓임 (접수번호 · 일시 · 보낸이 · 내용)
+//  손님은 접수번호 + 문의 비밀번호로 사이트의 '내 문의'에서 답변을 보고 이어서 글을 남김
 var CONTACT_SHEET = "의견문의";
+var THREAD_SHEET = "문의대화";
 var CONTACT_TYPES = ["제품 문의", "주문 · 배송", "불량 · A/S", "의견 · 제안"];
 var CONTACT_STATUSES = ["새 문의", "확인 중", "답변 완료"];
-var CONTACT_HEAD = ["접수일시", "접수번호", "종류", "관련 상품", "이름", "연락처", "주문번호", "내용", "처리상태", "관리메모", "처리일시"];
+var CONTACT_HEAD = ["접수일시", "접수번호", "종류", "관련 상품", "이름", "연락처", "주문번호", "내용", "처리상태", "관리메모", "처리일시", "비밀번호"];
+var THREAD_HEAD = ["접수번호", "일시", "보낸이", "내용"];
+var CONTACT_PW_FAILS = 6;   // 같은 접수번호로 비밀번호를 이만큼 틀리면 15분 잠금
 
 function contactSheet(create) {
   var ss = getSS();
@@ -832,7 +844,28 @@ function contactSheet(create) {
     sh.setFrozenRows(1);
     sh.setColumnWidth(8, 420);
   }
+  if (sh) ensureHead(sh, CONTACT_HEAD);
   return sh;
+}
+
+function threadSheet(create) {
+  var ss = getSS();
+  var sh = ss.getSheetByName(THREAD_SHEET);
+  if (!sh && create) {
+    sh = ss.insertSheet(THREAD_SHEET);
+    sh.appendRow(THREAD_HEAD);
+    sh.setFrozenRows(1);
+    sh.setColumnWidth(4, 520);
+  }
+  return sh;
+}
+
+// 예전에 만든 시트에 없는 머리글(예: 비밀번호)은 오른쪽 끝에 붙여 줌
+function ensureHead(sh, head) {
+  var last = Math.max(sh.getLastColumn(), 1);
+  var cur = sh.getRange(1, 1, 1, last).getDisplayValues()[0].map(function (h) { return String(h).trim(); });
+  var missing = head.filter(function (h) { return cur.indexOf(h) === -1; });
+  if (missing.length) sh.getRange(1, last + 1, 1, missing.length).setValues([missing]);
 }
 
 // 시트에서 수식으로 읽히지 않게 (= + - @ 로 시작하면 앞에 ' 붙임)
@@ -841,10 +874,32 @@ function cellText(v, max) {
   return /^[=+\-@]/.test(s) ? "'" + s : s;
 }
 
+function pwHash(no, pw) {
+  var raw = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, "evg|" + no + "|" + pw, Utilities.Charset.UTF_8);
+  return raw.map(function (b) { return ("0" + (b & 255).toString(16)).slice(-2); }).join("");
+}
+
+function validPw(pw) {
+  pw = String(pw || "");
+  return pw.length >= 4 && pw.length <= 20;
+}
+
+function now_() { return Utilities.formatDate(new Date(), "Asia/Seoul", "yyyy-MM-dd HH:mm:ss"); }
+
+function tgNotify(lines) {
+  try {   // 텔레그램 알림 (실패해도 접수에는 영향 없음)
+    var chat = props().getProperty("TG_CHAT");
+    if (botToken() && chat) telegram("sendMessage", { chat_id: chat, text: lines.join("\n"), disable_web_page_preview: true });
+  } catch (x) {
+    props().setProperty("TG_ERROR", Utilities.formatDate(new Date(), "Asia/Seoul", "MM-dd HH:mm") + " " + x.message);
+  }
+}
+
 function placeContact(b) {
   if (String(b.homepage || "").trim()) return json({ ok: true, no: "-" });   // 숨은 칸을 채운 자동 등록: 저장하지 않음
   var msg = cellText(b.message, 2000);
   if (msg.replace(/\s/g, "").length < 5) return json({ ok: false, error: "bad_request" });
+  if (!validPw(b.pw)) return json({ ok: false, error: "pw" });
   var type = CONTACT_TYPES.indexOf(String(b.type)) !== -1 ? String(b.type) : "의견 · 제안";
 
   var cache = CacheService.getScriptCache();
@@ -859,23 +914,23 @@ function placeContact(b) {
   lock.waitLock(10000);
   try {
     var sh = contactSheet(true);
-    sh.appendRow([Utilities.formatDate(now, "Asia/Seoul", "yyyy-MM-dd HH:mm:ss"), no, type, product, name, contact, orderNo, msg, "새 문의", "", ""]);
+    var c = contactCols(sh);
+    var row = [];
+    for (var i = 0; i < sh.getLastColumn(); i++) row.push("");
+    var put = function (t, v) { if (c[t] >= 0) row[c[t]] = v; };
+    put("접수일시", Utilities.formatDate(now, "Asia/Seoul", "yyyy-MM-dd HH:mm:ss")); put("접수번호", no); put("종류", type);
+    put("관련 상품", product); put("이름", name); put("연락처", contact); put("주문번호", orderNo); put("내용", msg);
+    put("처리상태", "새 문의"); put("비밀번호", pwHash(no, String(b.pw)));
+    sh.appendRow(row);
   } finally {
     lock.releaseLock();
   }
 
-  try {   // 텔레그램 알림 (실패해도 접수에는 영향 없음)
-    var chat = props().getProperty("TG_CHAT");
-    if (botToken() && chat) {
-      var lines = ["💬 EV 공작소 새 의견 · 문의", "종류: " + type];
-      if (product) lines.push("관련 상품: " + product);
-      if (orderNo) lines.push("주문번호: " + orderNo);
-      lines.push("답변 연락처: " + (contact ? "있음" : "없음"), "", msg.slice(0, 1500), "", "관리자 화면: https://azure93.github.io/#/admin");
-      telegram("sendMessage", { chat_id: chat, text: lines.join("\n"), disable_web_page_preview: true });
-    }
-  } catch (x) {
-    props().setProperty("TG_ERROR", Utilities.formatDate(new Date(), "Asia/Seoul", "MM-dd HH:mm") + " " + x.message);
-  }
+  var lines = ["💬 EV 공작소 새 의견 · 문의", "종류: " + type];
+  if (product) lines.push("관련 상품: " + product);
+  if (orderNo) lines.push("주문번호: " + orderNo);
+  lines.push("접수번호: " + no, "", msg.slice(0, 1500), "", "답변하기: https://azure93.github.io/#/admin");
+  tgNotify(lines);
   return json({ ok: true, no: no });
 }
 
@@ -886,11 +941,131 @@ function contactCols(sh) {
   return c;
 }
 
+// 접수번호로 행 찾기 (행 번호를 알면 먼저 확인)
+function findContactRow(sh, c, rowNo, no) {
+  var col = c["접수번호"] + 1;
+  if (rowNo >= 2 && rowNo <= sh.getLastRow() && String(sh.getRange(rowNo, col).getDisplayValue()).trim() === no) return rowNo;
+  var nos = sh.getRange(1, col, sh.getLastRow(), 1).getDisplayValues();
+  for (var i = nos.length - 1; i >= 1; i--) if (String(nos[i][0]).trim() === no) return i + 1;
+  return 0;
+}
+
+function readContact(sh, c, rowNo) {
+  var r = sh.getRange(rowNo, 1, 1, sh.getLastColumn()).getDisplayValues()[0];
+  var g = function (t) { return c[t] >= 0 ? String(r[c[t]] || "").trim() : ""; };
+  return {
+    row: rowNo, no: g("접수번호"), date: g("접수일시"), type: g("종류"), product: g("관련 상품"), name: g("이름"),
+    contact: g("연락처"), orderNo: g("주문번호"), message: g("내용"), status: g("처리상태") || "새 문의",
+    memo: g("관리메모"), changed: g("처리일시"), pw: g("비밀번호")
+  };
+}
+
+// 문의대화 시트 → { 접수번호: [{at, from, text}] }
+function threadsByNo(only) {
+  var sh = threadSheet(false);
+  var out = {};
+  if (!sh || sh.getLastRow() < 2) return out;
+  var data = sh.getRange(2, 1, sh.getLastRow() - 1, 4).getDisplayValues();
+  data.forEach(function (r) {
+    var no = String(r[0]).trim();
+    if (!no || (only && only[no] !== true)) return;
+    (out[no] = out[no] || []).push({ at: String(r[1]), from: String(r[2]) === "판매자" ? "seller" : "customer", text: String(r[3]) });
+  });
+  return out;
+}
+
+function addThread(no, who, text) {
+  var sh = threadSheet(true);
+  sh.appendRow([no, now_(), who, text]);
+}
+
+// 손님 확인: 접수번호 + 비밀번호
+function customerAuth(b) {
+  var no = String(b.no || "").trim().toUpperCase();
+  var pw = String(b.pw || "");
+  if (!/^Q\d{6}-\d{6,8}$/.test(no) || !validPw(pw)) return { error: "bad_request" };
+  var cache = CacheService.getScriptCache();
+  var fk = "ctf_" + no;
+  var fails = Number(cache.get(fk) || 0);
+  if (fails >= CONTACT_PW_FAILS) return { error: "locked" };
+  var sh = contactSheet(false);
+  if (!sh) return { error: "not_found" };
+  var c = contactCols(sh);
+  var rowNo = findContactRow(sh, c, 0, no);
+  var item = rowNo ? readContact(sh, c, rowNo) : null;
+  if (!item || !item.pw || item.pw !== pwHash(no, pw)) {
+    cache.put(fk, String(fails + 1), 900);
+    Utilities.sleep(500);
+    return { error: item ? "auth" : "not_found" };
+  }
+  cache.remove(fk);
+  return { sh: sh, c: c, row: rowNo, item: item };
+}
+
+function publicItem(it) {
+  return { no: it.no, date: it.date, type: it.type, product: it.product, orderNo: it.orderNo, message: it.message, status: it.status };
+}
+
+function contactView(b) {
+  var a = customerAuth(b);
+  if (a.error) return json({ ok: false, error: a.error });
+  var only = {}; only[a.item.no] = true;
+  return json({ ok: true, item: publicItem(a.item), thread: threadsByNo(only)[a.item.no] || [] });
+}
+
+function contactFollow(b) {
+  var text = cellText(b.text, 2000);
+  if (text.replace(/\s/g, "").length < 2) return json({ ok: false, error: "bad_request" });
+  var a = customerAuth(b);
+  if (a.error) return json({ ok: false, error: a.error });
+  var cache = CacheService.getScriptCache();
+  var n = Number(cache.get("ct_n") || 0);
+  if (n >= 30) return json({ ok: false, error: "rate" });
+  cache.put("ct_n", String(n + 1), 600);
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    addThread(a.item.no, "손님", text);
+    a.sh.getRange(a.row, a.c["처리상태"] + 1).setValue("새 문의");
+  } finally {
+    lock.releaseLock();
+  }
+  tgNotify(["💬 문의에 손님 글이 추가됐어요", "접수번호: " + a.item.no + " (" + a.item.type + ")", "", text.slice(0, 1500), "", "답변하기: https://azure93.github.io/#/admin"]);
+  var only = {}; only[a.item.no] = true;
+  return json({ ok: true, thread: threadsByNo(only)[a.item.no] || [] });
+}
+
+// 이 기기에 저장된 문의들의 답변 여부를 한 번에 확인 (최대 10건)
+function contactCheck(b) {
+  var list = (b.items || []).slice(0, 10);
+  var sh = contactSheet(false);
+  if (!sh || !list.length) return json({ ok: true, items: [] });
+  var c = contactCols(sh);
+  var only = {}, rows = {};
+  var data = sh.getRange(1, 1, sh.getLastRow(), sh.getLastColumn()).getDisplayValues();
+  for (var i = 1; i < data.length; i++) rows[String(data[i][c["접수번호"]]).trim()] = data[i];
+  var out = [];
+  list.forEach(function (x) {
+    var no = String(x.no || "").trim().toUpperCase(), r = rows[no];
+    if (!r || c["비밀번호"] < 0 || String(r[c["비밀번호"]]) !== pwHash(no, String(x.pw || ""))) return;
+    only[no] = true;
+    out.push({ no: no, status: String(r[c["처리상태"]] || "새 문의") });
+  });
+  var th = threadsByNo(only);
+  out.forEach(function (o) {
+    var t = th[o.no] || [];
+    o.replies = t.filter(function (m) { return m.from === "seller"; }).length;
+    o.last = t.length ? t[t.length - 1].from : "";
+  });
+  return json({ ok: true, items: out });
+}
+
 function adminContacts() {
   var sh = contactSheet(false);
   if (!sh || sh.getLastRow() < 2) return json({ ok: true, items: [] });
   var c = contactCols(sh);
   var data = sh.getRange(1, 1, sh.getLastRow(), sh.getLastColumn()).getDisplayValues();
+  var th = threadsByNo(null);
   var out = [];
   for (var i = data.length - 1; i >= 1 && out.length < ADMIN_MAX; i--) {
     var r = data[i];
@@ -898,19 +1073,11 @@ function adminContacts() {
     if (!g("접수번호")) continue;
     out.push({
       row: i + 1, no: g("접수번호"), date: g("접수일시"), type: g("종류"), product: g("관련 상품"), name: g("이름"),
-      contact: g("연락처"), orderNo: g("주문번호"), message: g("내용"), status: g("처리상태") || "새 문의", memo: g("관리메모"), changed: g("처리일시")
+      contact: g("연락처"), orderNo: g("주문번호"), message: g("내용"), status: g("처리상태") || "새 문의", memo: g("관리메모"),
+      changed: g("처리일시"), web: !!g("비밀번호"), thread: th[g("접수번호")] || []
     });
   }
   return json({ ok: true, items: out });
-}
-
-// 행 번호와 접수번호가 맞는지 확인 (그 사이 시트가 바뀌었으면 접수번호로 다시 찾기)
-function findContactRow(sh, c, rowNo, no) {
-  var col = c["접수번호"] + 1;
-  if (rowNo >= 2 && rowNo <= sh.getLastRow() && String(sh.getRange(rowNo, col).getDisplayValue()).trim() === no) return rowNo;
-  var nos = sh.getRange(1, col, sh.getLastRow(), 1).getDisplayValues();
-  for (var i = nos.length - 1; i >= 1; i--) if (String(nos[i][0]).trim() === no) return i + 1;
-  return 0;
 }
 
 function adminContactUpdate(b) {
@@ -938,6 +1105,30 @@ function adminContactUpdate(b) {
   }
 }
 
+// 판매자 답변: 문의대화에 한 줄 추가하고 처리상태를 '답변 완료'로
+function adminContactReply(b) {
+  var no = String(b.no || "").trim();
+  var text = cellText(b.text, 2000);
+  if (!no || text.replace(/\s/g, "").length < 1) return json({ ok: false, error: "bad_request" });
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var sh = contactSheet(false);
+    if (!sh) return json({ ok: false, error: "not_found" });
+    var c = contactCols(sh);
+    var rowNo = findContactRow(sh, c, Number(b.row) || 0, no);
+    if (!rowNo) return json({ ok: false, error: "not_found" });
+    addThread(no, "판매자", text);
+    var changed = Utilities.formatDate(new Date(), "Asia/Seoul", "yyyy-MM-dd HH:mm") + " 답변 완료";
+    sh.getRange(rowNo, c["처리상태"] + 1).setValue("답변 완료");
+    sh.getRange(rowNo, c["처리일시"] + 1).setValue(changed);
+    var only = {}; only[no] = true;
+    return json({ ok: true, row: rowNo, changed: changed, thread: threadsByNo(only)[no] || [] });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 function adminContactDelete(b) {
   var no = String(b.no || "").trim();
   if (!no) return json({ ok: false, error: "bad_request" });
@@ -949,6 +1140,11 @@ function adminContactDelete(b) {
     var rowNo = findContactRow(sh, contactCols(sh), Number(b.row) || 0, no);
     if (!rowNo) return json({ ok: false, error: "not_found" });
     sh.deleteRow(rowNo);
+    var th = threadSheet(false);   // 대화도 함께 삭제 (아래에서부터)
+    if (th && th.getLastRow() >= 2) {
+      var nos = th.getRange(2, 1, th.getLastRow() - 1, 1).getDisplayValues();
+      for (var i = nos.length - 1; i >= 0; i--) if (String(nos[i][0]).trim() === no) th.deleteRow(i + 2);
+    }
     return json({ ok: true });
   } finally {
     lock.releaseLock();
