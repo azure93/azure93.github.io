@@ -25,7 +25,7 @@ window.COLORS = {
 //  - 여기에 없는 상품은 수량 제한 없이 판매됩니다.
 //  - 특정 상품만 옵션 재고를 다르게 하려면 colors 를 추가: { qty: 10, since: "...", colors: { "레드": 0 } }
 window.STOCK = {
-  "evg-shifter":       { qty: 8, since: "2026-12-15 12:00" },
+  "evg-shifter":       { qty: 2, since: "2026-12-31 17:22" },
   "evg-shifter-diy":    { qty: 20, since: "2026-12-05 18:30" },
   "dc-combo-cover":     { qty: 8, since: "2026-12-05 23:00" }
 };
