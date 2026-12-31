@@ -27,7 +27,7 @@ window.COLORS = {
 window.STOCK = {
   "evg-shifter":       { qty: 2, since: "2026-12-31 17:22" },
   "evg-shifter-diy":    { qty: 20, since: "2026-12-05 18:30" },
-  "dc-combo-cover":     { qty: 8, since: "2026-12-05 23:00" }
+  "dc-combo-cover":     { qty: 2, since: "2026-12-31 17:22" }
 };
 
 // 품절일 때 상품 화면에 보여 줄 안내 문구
